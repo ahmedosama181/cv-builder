@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Make the README images. SVGs are written by hand here; the before/after picture is drawn from the benchmark's invented
-people with Typst. Run: .venv/bin/python docs/images/src/make_images.py   (needs a benchmark build: see benchmarks/README.md)"""
+"""Make the README images. SVGs are written by hand here; the before/after picture shows an invented
+developer's old CV and the one the skill built from it. Run: .venv/bin/python docs/images/src/make_images.py"""
 from __future__ import annotations
 
 import os
@@ -88,40 +88,66 @@ def how() -> None:
                                         "delivers a PDF. Anything without a source is asked about or left out.", b))
 
 
+def old_cv(text: str) -> str:
+    """The old CV the way people really make them: a plain Word look."""
+    esc = lambda t: "".join("\\" + c if c in "\\#$*_`<>@[]=~" else c for c in t)               # noqa: E731
+    out = ["""#set page(paper: "a4", margin: (x: 2.3cm, y: 1.9cm))
+#set text(font: "Libertinus Serif", size: 11.2pt)
+#set par(leading: 0.62em, spacing: 0.62em)
+#set list(indent: 1em, spacing: 0.62em)"""]
+    for i, line in enumerate(text.splitlines()):
+        if i < 2:
+            out.append(f"#align(center, text(size: {18 if i == 0 else 13}pt, weight: \"bold\")[{esc(line)}])")
+        elif not line.strip():
+            out.append("#v(0.55em)")
+        elif line.isupper():
+            out.append(f"#underline(text(weight: \"bold\")[{esc(line)}])\n")
+        elif line.startswith("- "):
+            out.append(f"- {esc(line[2:])}")
+        elif "(20" in line:
+            out.append(f"*{esc(line)}*\n")
+        else:
+            out.append(esc(line) + "\n")
+    return "\n".join(out)
+
+
 def before_after() -> None:
-    """The chef's rough notes next to the first page of the CV the skill built from them."""
-    who = REPO / "benchmarks" / "people" / "chef"
+    """An invented developer's old CV next to the one the skill built (data: docs/images/src/developer/)."""
+    who = HERE / "developer"
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
         env = dict(os.environ, CV_DATA_ROOT=str(t / "data"), CVB_UPDATE_CHECK="off")
         import shutil
-        shutil.copytree(who / "result", t / "data" / "chef")
-        r = subprocess.run([sys.executable, str(REPO / "scripts" / "cvb.py"), "build", "chef"], env=env, capture_output=True, text=True)
+        shutil.copytree(who / "result", t / "data" / "developer")
+        r = subprocess.run([sys.executable, str(REPO / "scripts" / "cvb.py"), "build", "developer"], env=env, capture_output=True, text=True)
         assert r.returncode == 0, r.stdout
-        pdf = next((t / "data" / "chef" / "output").glob("*.pdf"))
-        pdfium.PdfDocument(str(pdf))[0].render(scale=3).to_pil().save(t / "after.png")
-        (t / "notes.txt").write_text((who / "cv.txt").read_text(encoding="utf-8"), encoding="utf-8")
-        (t / "x.typ").write_text('''#set page(width: 1200pt, height: 790pt, margin: 0pt, fill: rgb("#F3F6FA"))
-#set text(font: "Lato", fill: rgb("#16202C"))
-#let card(x, w, label, sub, body) = {
-  place(dx: x, dy: 34pt, text(size: 23pt, weight: "bold", label) + h(10pt) + text(size: 17pt, fill: rgb("#5A6778"), sub))
-  place(dx: x, dy: 78pt, block(width: w, height: 712pt, clip: true, fill: white, stroke: 1pt + rgb("#D5DDE7"), body))
-}
-#card(44pt, 520pt, "Before", "his own notes", pad(30pt, {
-  set text(size: 15.5pt, fill: rgb("#38434F"))
-  set par(leading: 8pt, spacing: 8pt)
-  for l in read("notes.txt").split("\\n") { if l == "" { v(5pt) } else { block(l) } }
-}))
-#card(604pt, 552pt, "After", "built by cv-builder", place(top + left, image("after.png", width: 552pt, height: 781pt)))
-''', encoding="utf-8")
-        typst.compile(str(t / "x.typ"), output=str(t / "o.png"), root=td, format="png", ppi=110,
-                      font_paths=[str(REPO / "assets" / "fonts" / "lato")])
-        from PIL import Image
-        Image.open(t / "o.png").convert("RGB").quantize(160, dither=Image.Dither.NONE).save(OUT / "before-after.png", optimize=True)
+        pdf = next((t / "data" / "developer" / "output").glob("*.pdf"))
+        (t / "old.typ").write_text(old_cv((who / "cv.txt").read_text(encoding="utf-8")), encoding="utf-8")
+        typst.compile(str(t / "old.typ"), output=str(t / "old.pdf"), root=td)
+        from PIL import Image, ImageDraw, ImageFont
+        fonts = REPO / "assets" / "fonts" / "lato"
+        bold, plain = ImageFont.truetype(str(fonts / "Lato-Bold.ttf"), 46), ImageFont.truetype(str(fonts / "Lato-Regular.ttf"), 38)
+        w, shown, top, gap = 1020, 1010, 150, 50              # page width, visible height (the empty foot runs off the edge)
+        im = Image.new("RGB", (2 * w + 3 * gap, top + shown), "#E3EAF3")
+        d = ImageDraw.Draw(im)
+        for i, (f, label, sub, colour) in enumerate(((t / "old.pdf", "Before", "his old CV", "#7C8797"),
+                                                     (pdf, "After", "built with cv-builder", "#2E9E6B"))):
+            x = gap + i * (w + gap)
+            page = pdfium.PdfDocument(str(f))[0]
+            pic = page.render(scale=4).to_pil().convert("RGB")
+            pic = pic.resize((w, round(pic.height * w / pic.width)), Image.Resampling.LANCZOS).crop((0, 0, w, shown))
+            tw = d.textlength(label, font=bold)
+            d.rounded_rectangle((x, 40, x + tw + 48, 112), 14, fill=colour)
+            d.text((x + 24, 76), label, font=bold, fill="white", anchor="lm")
+            d.text((x + tw + 72, 77), sub, font=plain, fill="#4A5768", anchor="lm")
+            d.rectangle((x + 8, top + 8, x + w + 8, top + shown), fill="#C6D1DF")
+            im.paste(pic, (x, top))
+            d.rectangle((x, top, x + w, top + shown + 2), outline="#B7C4D3", width=2)
+        im.quantize(220, dither=Image.Dither.NONE).save(OUT / "before-after.png", optimize=True)
 
 
 if __name__ == "__main__":
     banner()
     how()
-    if (REPO / "benchmarks/people/chef/result").exists():
+    if (HERE / "developer" / "result").exists():
         before_after()

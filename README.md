@@ -34,9 +34,10 @@ them is required:
 
 Want to see it work first? Type `/cv-builder try the sample`. It builds the CV of Jordan Avery, who is invented.
 
-<img src="docs/images/before-after.png" alt="Before: a chef's rough notes. After: a one-page CV built from them." width="100%">
+<img src="docs/images/before-after.png" alt="Before: a developer's old CV with vague duties. After: a one-page CV with results, built by cv-builder from the same person's answers." width="100%">
 
-*Luis is invented. Left: everything he handed over. Right: the CV the skill built from that and his answers to 12 short questions.*
+*Adam is invented. Left: the old CV he handed over. Right: what the skill built from it and his answers to two short rounds of questions. Same jobs, same title,
+nothing made up: it left out Kubernetes, Go and Terraform because he doesn't use them.*
 
 ## Who it's for
 - You have an old CV and want a better one without starting over.

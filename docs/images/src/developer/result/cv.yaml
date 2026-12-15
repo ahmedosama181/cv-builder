@@ -1,0 +1,52 @@
+sources:
+  cv: sources/old-cv.txt
+  ans: sources/answers.md
+numbers:
+  "2 million": {src: ans, quote: "takes about 2 million requests a day"}
+  "3": {src: ans, quote: "it went from 3 hours to 40 minutes"}
+  "40": {src: ans, quote: "it went from 3 hours to 40 minutes"}
+  "2": {src: ans, quote: "mentors 2 junior developers"}
+  "12": {src: ans, quote: "about 12 client websites"}
+  "35%": {src: ans, quote: "went from 35% to 80% in 2024"}
+  "80%": {src: ans, quote: "went from 35% to 80% in 2024"}
+  "7+": {from_dates: true}
+meta:
+  name: Adam Velmont
+  headline: Software Developer | Python Backend and Payments
+  headline_src: cv ans
+  location: Manchester, UK
+  phone: "07700 900532"
+  email: adam.velmont@example.com
+  website: github.com/adam-velmont-example
+summary:
+  src: cv ans
+  text: >-
+    Software developer with 7+ years of experience across backend and web development, now working on
+    a payments API in Python (FastAPI), PostgreSQL and AWS. Combines REST API design, message queues,
+    automated testing and CI/CD with code reviews and mentoring. Ready to step up to Senior Backend Engineer.
+experience:
+  - company: Tillwren Payments
+    location: Manchester, UK
+    src: cv ans
+    roles:
+      - {title: Software Developer, start: Mar 2022, end: Present}
+    bullets:
+      - {src: ans, text: "Cut the nightly settlement job *from 3 hours to 40 minutes* by moving it to a message queue on AWS SQS."}
+      - {src: "cv ans", text: "Design REST API endpoints and build features for a *payments API handling about 2 million requests a day*, in Python (FastAPI) and PostgreSQL."}
+      - {src: ans, text: "Wrote most of the automated tests that took *coverage on the payments API from 35% to 80%* in 2024."}
+      - {src: ans, text: "Set up the *CI/CD pipeline* in GitHub Actions."}
+      - {src: ans, text: "*Mentor 2 junior developers* and regularly review other developers' code."}
+      - {src: "cv ans", text: "Use *Docker and AWS ECS* for backend development, and provide on-call support one week in five."}
+  - company: Fennick Lowe Digital
+    location: Leeds, UK
+    src: cv ans
+    roles:
+      - {title: Junior Developer, start: Jul 2019, end: Feb 2022}
+    bullets:
+      - {src: "cv ans", text: "Built and maintained about *12 client websites* in PHP (Laravel) and JavaScript, covering both server-side and front-end work."}
+skills:
+  - {group: Languages, src: cv, items: "Python, SQL, PHP, JavaScript"}
+  - {group: Backend, src: ans, items: "FastAPI, PostgreSQL, Laravel, REST API design, message queues (SQS), automated testing"}
+  - {group: Cloud and delivery, src: "cv ans", items: "AWS (ECS, SQS), Docker, CI/CD (GitHub Actions), Git, Linux"}
+education:
+  - {degree: BSc Computer Science, school: University of Thornbridge, start: "2016", end: "2019", src: cv}

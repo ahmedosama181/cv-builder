@@ -1,0 +1,36 @@
+ADAM VELMONT
+CURRICULUM VITAE
+
+Address: 14 Larch Street, Manchester
+Date of birth: 14/02/1997
+Marital status: Single
+Phone: 07700 900532
+Email: adam.velmont@example.com
+
+OBJECTIVE
+To obtain a challenging position in a reputable company where I can utilise my skills and grow with the organisation.
+
+WORK EXPERIENCE
+
+Software Developer, Tillwren Payments, Manchester (2022 - present)
+- Responsible for backend development
+- Worked on the payments API
+- Fixing bugs and adding new features
+- Worked with Docker and AWS
+- Attending daily stand up meetings
+
+Junior Developer, Fennick Lowe Digital, Leeds (2019 - 2022)
+- Responsible for websites for different clients
+- Wrote code in PHP and JavaScript
+- Helped other team members
+
+EDUCATION
+BSc Computer Science, University of Thornbridge, 2016 - 2019
+
+SKILLS
+Python, PHP, JavaScript, HTML, CSS, SQL, Docker, AWS, Git, Linux, Microsoft Word, Teamwork, Hard working, Fast learner
+
+HOBBIES
+Football, gaming, travelling
+
+References available on request
