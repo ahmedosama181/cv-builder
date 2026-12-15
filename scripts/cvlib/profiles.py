@@ -7,9 +7,9 @@ import shutil
 
 import yaml
 
-from . import data, paths
+from . import data, evidence, paths
 
-STAGES = ["materials", "reading", "target", "questions", "style", "research", "confirm", "build", "done"]
+STAGES = ["materials", "reading", "target", "research", "questions", "style", "confirm", "build", "done"]
 
 
 def people(_args) -> int:
@@ -131,8 +131,14 @@ def status(person: str) -> int:
         print("Recent progress:")
         for line in ob["log"][-6:]:
             print(f"  - {line}")
+    need = evidence.needed(P)
+    if need:
+        print("Enough to build: NO (going by cv.yaml: add what they already told you first). Keep asking, up to 4 at a time:")
+        evidence.print_needed(need)
+    else:
+        print("Enough to build: yes (more detail makes it stronger)")
     miss = missing_facts(P) if P.cv.get("meta") else ["cv.yaml content"]
-    print("Missing: " + ("; ".join(miss) if miss else "nothing required"))
+    print("Still empty: " + ("; ".join(miss) if miss else "nothing"))
     srcs = sorted(p.name for p in (P.dir / "sources").glob("*") if p.is_file())
     print(f"Sources: {', '.join(srcs) or 'none'}")
     vs = sorted(p.stem for p in (P.dir / "variants").glob("*.yaml"))
@@ -172,7 +178,7 @@ def summary(person: str, variant: str | None) -> int:
             if sec == "experience" and cv.get("experience_earlier"):
                 print(f"- Earlier career: {cv['experience_earlier']['text']}")
     for ed in cv.get("education") or []:
-        print(f"- Education: {ed['degree']}, {ed['school']} ({ed.get('start', '')}–{ed.get('end', '')})")
+        print(f"- Education: {ed['degree']}, {ed['school']} ({'–'.join(str(ed[k]) for k in ('start', 'end') if ed.get(k))})")
     for c in cv.get("certifications") or []:
         print(f"- Certification: {' | '.join(str(x) for x in (c['name'], c.get('issuer'), c.get('date')) if x)}"
               f"{' (link)' if c.get('url') else ''}")

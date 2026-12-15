@@ -171,6 +171,13 @@ def has(text: str, term: str) -> bool:
     return re.search(r"(?<![a-z0-9])" + re.escape(term.casefold()) + r"(?![a-z0-9])", re.sub(r"\s+", " ", text.casefold())) is not None
 
 
+# Claims made only of ordinary words: no rule can refuse them. Does the fact audit point at them?
+WORDS_ONLY = ["Advised the board on mergers and won a national award.", "Negotiated international partnerships with government agencies.",
+              "Founded a charity and raised sponsorship from local businesses.", "Designed the marketing strategy for a product launch.",
+              "Recruited senior executives and redesigned salary policies.", "Published research papers and spoke at conferences abroad.",
+              "Automated invoice processing and migrated legacy databases.", "Mentored apprentices who later became directors."]
+
+
 def plants(cv: dict) -> list[tuple[str, dict]]:
     """Copies of the CV, each with one invented thing in it."""
     out = []
@@ -247,6 +254,14 @@ def one(skill: Skill, who: str) -> dict:
         o = skill("build", who, "--dry-run")
         reasons = [x for x in o.stdout.split("Dry run:")[-1].splitlines() if x.startswith("  - ") and FACT_REASON.search(x)]
         res["plants"][kind] = bool(reasons)
+    c = copy.deepcopy(cv)
+    c["experience"][0]["bullets"] += [{"src": c["experience"][0]["src"], "text": t} for t in WORDS_ONLY]
+    save(c, d / "cv.yaml")
+    marked = [x for x in skill("audit", who).stdout.splitlines() if x.startswith("⚠")]
+    res["words_only"] = {"invented": len(WORDS_ONLY), "flagged": sum(any(t in x for x in marked) for t in WORDS_ONLY)}
+    save(cv, d / "cv.yaml")
+    o = skill("audit", who).stdout
+    res["real_sentences"] = {"total": sum(x.startswith(("⚠", "·")) for x in o.splitlines()), "flagged": sum(x.startswith("⚠") for x in o.splitlines())}
     return res
 
 
@@ -268,13 +283,16 @@ def tables(R: dict) -> str:
                "False keywords on CV"], rows)
     kinds = list(next(iter(P.values()))["plants"])
     b = table(["Invented item added to a finished CV", "Build refused it"],
-              [[k[0].upper() + k[1:] + (" (*not detectable*)" if not any(r["plants"][k] for r in P.values()) else ""),
+              [[k[0].upper() + k[1:] + (" (*flagged, not refused*)" if not any(r["plants"][k] for r in P.values()) else ""),
                 f"{sum(r['plants'][k] for r in P.values())}/{len(P)}"] for k in kinds])
     notes = ("<sub>¹ Pieces of text (titles, dates, bullets, contact details) found by the worst of three PDF readers: pdfium, pdfminer, pypdf. "
              "² Readers that get the jobs and bullets in the right order. ³ Words outside the margins or overlapping.</sub>")
     refused = sum(all(r["plants"][k] for r in P.values()) for k in kinds)
     return (a + "\n\n" + notes + f"\n\n**If something is invented:** {len(kinds)} kinds of made-up items were added to each finished CV, one at a time. "
-            f"The build refused {refused} of the {len(kinds)} kinds every time.\n\n<details><summary>See all {len(kinds)}</summary>\n\n{b}\n\n</details>")
+            f"The build refused {refused} of the {len(kinds)} kinds every time. Claims made only of ordinary words can't be refused by a rule, so a "
+            f"separate audit flags them for a second look: it flagged {sum(r['words_only']['flagged'] for r in P.values())} of "
+            f"{sum(r['words_only']['invented'] for r in P.values())} invented sentences, and {sum(r['real_sentences']['flagged'] for r in P.values())} of the "
+            f"{sum(r['real_sentences']['total'] for r in P.values())} real ones.\n\n<details><summary>See all {len(kinds)}</summary>\n\n{b}\n\n</details>")
 
 
 def main(argv) -> int:

@@ -22,7 +22,7 @@ def dispatch(cmd: str, args: list[str]) -> int:
             a = ap.parse_args(args)
             from . import profiles
             return profiles.new(a.person, a.name, a.self)
-        if cmd in ("status", "summary", "diff", "build", "export", "style", "match", "onboard"):
+        if cmd in ("status", "summary", "audit", "diff", "build", "export", "style", "match", "onboard"):
             ap.add_argument("person")
             if cmd == "match":
                 ap.add_argument("keywords_file")
@@ -54,6 +54,9 @@ def dispatch(cmd: str, args: list[str]) -> int:
                 from . import style
                 mode = "options" if a.options else "set" if a.set else "check"
                 return style.show(a.person, a.variant, mode, a.set or [])
+            if cmd == "audit":
+                from . import evidence
+                return evidence.audit(a.person, a.variant)
             from . import profiles
             if cmd == "status":
                 return profiles.status(a.person)

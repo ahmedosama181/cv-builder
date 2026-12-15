@@ -35,6 +35,7 @@ It rebuilds the five CVs with the current code and measures:
 | True keywords on CV | Requirements from the ad that are true of the person | higher is better |
 | False keywords on CV | Requirements that are not true of them (traps) | 0 |
 | Invented items refused | 12 kinds of invented facts are added to each finished CV, one at a time. Does the build stop? | see the README |
+| Plain-word claims flagged | 8 invented sentences without numbers or names are added to each CV. Does the audit mark them, and does it leave the real sentences alone? | all, and 0 |
 | Same result twice | Two builds are compared pixel by pixel | identical |
 
 GitHub runs it on every push, on macOS, Windows and Linux.
@@ -56,7 +57,9 @@ This part can't be rerun exactly: Claude's answers vary.
 - The people, the traps and the script were made by the same project that makes the skill.
 - The checkers in part 2 are Claude too, and may share blind spots with the Claude that wrote the CVs.
 - The keyword check looks for the words. It can't judge how well a claim is supported.
-- The automatic check catches invented employers, titles, dates, numbers and similar. It **cannot** tell whether a sentence made only of ordinary
-  words is true. That's why the skill shows you the full text before it builds, and why you must read it.
+- The build refuses invented employers, titles, dates, numbers and similar. It **cannot** refuse a sentence made only of ordinary words.
+  The audit flags those when most of their words never appear in the person's material. The test sentences are clearly foreign to each person, so
+  catching all of them is easier than real life. Small exaggerations that reuse the person's own words are not caught (the two "stretched" claims weren't).
+  That's why the skill shows you the full text before it builds, and why you must read it.
 - Time depends on the model, your connection and how fast you answer.
 - No other tools were compared.

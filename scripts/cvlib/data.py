@@ -96,6 +96,12 @@ def load(person: str, variant: str | None = None, need_cv: bool = True) -> Perso
         cv = deep_merge(cv, {k: v for k, v in (vdata.get("override") or {}).items() if k != "meta"})
         if (vdata.get("override") or {}).get("meta"):
             cv["meta"] = {**cv.get("meta", {}), **vdata["override"]["meta"]}
+    for sec in ("experience", "volunteering", "projects", "education"):      # YAML reads an unquoted 2019 as a number
+        for e in cv.get(sec) or []:
+            for r in [e, *(e.get("roles") or [])]:
+                for k in ("start", "end", "date"):
+                    if isinstance(r.get(k), int):
+                        r[k] = str(r[k])
     overrides = deep_merge(own_style, vdata.get("style") or {})
     style = deep_merge(style_defaults(), overrides)
     style["region"] = "us" if str(profile.get("spelling", "en-GB")) == "en-US" else "gb"

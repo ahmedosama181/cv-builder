@@ -44,9 +44,11 @@ Record the chosen range exactly ("Team size: 2–3 people"). Write it in the CV 
 and never round up.
 
 ## Interview without materials (no CV, no LinkedIn)
-Build the profile in groups of at most 4:
+This is a normal way to start, not a fallback. Start with the target role, then let each answer lead to the next question. After each
+round, `CVB status <p>` says what's still needed. Build the profile in groups of at most 4:
 1. Contact: city and country · email · phone · LinkedIn (each skippable except one way to contact them).
-2. Current or most recent role: title · employer · start month/year · end (or "still there").
+2. Current or most recent role: title · employer · start month/year · end (or "still there"). Dates are a must: if they don't
+   remember, help them estimate and confirm (`standards.md`).
 3. Earlier roles, one group each, newest first. Stop when they say "that's all", or after about 15 years.
    Fresh graduates: internships, part-time jobs, volunteering, student projects.
 4. Education: degree · school · years · grade (optional) · notable projects (fresh graduates).
@@ -71,3 +73,4 @@ they chose to leave off (e.g. LinkedIn) also goes in `excluded_keywords:`, so th
 - Never ask what the materials already answer.
 - Never ask leading questions that invite inflation ("You probably led the team, right?").
 - Never turn "Skip" into a guess.
+- Never stop while a must-have is missing (`standards.md`), and never drag on once they're all there and the person wants to finish.

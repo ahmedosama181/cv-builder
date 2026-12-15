@@ -45,11 +45,12 @@ def banner() -> None:
          f'<text x="234" y="176" font-size="26" fill="{MUTED}">A CV built from your own material.</text>'
          f'<text x="234" y="210" font-size="26" fill="{MUTED}">Every line has a source.</text>')
     # What you give → what you get
-    for i, t in enumerate(["Your old CV", "LinkedIn profile", "Job ad", "Your answers"]):
-        y = 50 + i * 47
-        b += (f'<rect x="690" y="{y}" width="190" height="37" rx="8" fill="{PAPER}" stroke="{LINE}"/>'
-              f'<text x="785" y="{y + 24.5}" font-size="17" text-anchor="middle" fill="{INK}">{t}</text>')
-    b += (f'<path d="M902 139h58m-13-13l13 13-13 13" fill="none" stroke="{NAVY}" stroke-width="4" stroke-linecap="round" '
+    for t, y in (("Your old CV", 32), ("LinkedIn profile", 73), ("Job ad", 114), ("Your answers", 200)):
+        b += (f'<rect x="690" y="{y}" width="190" height="35" rx="8" fill="{PAPER}" stroke="{LINE}"/>'
+              f'<text x="785" y="{y + 23.5}" font-size="17" text-anchor="middle" fill="{INK}">{t}</text>')
+    b += (f'<text x="785" y="169" font-size="15" text-anchor="middle" fill="{MUTED}">any of these, or none</text>'
+          f'<text x="785" y="193" font-size="20" font-weight="600" text-anchor="middle" fill="{NAVY}">+</text>')
+    b += (f'<path d="M902 134h58m-13-13l13 13-13 13" fill="none" stroke="{NAVY}" stroke-width="4" stroke-linecap="round" '
           f'stroke-linejoin="round"/>')
     x, y = 988, 36
     b += (f'<rect x="{x}" y="{y}" width="140" height="186" rx="8" fill="{PAPER}" stroke="{NAVY}" stroke-width="2"/>'
@@ -64,8 +65,8 @@ def banner() -> None:
 
 
 def how() -> None:
-    steps = [("1", "You give", ["old CV, LinkedIn", "PDF, job ad, or", "nothing at all"]),
-             ("2", "It asks", ["only what is", "missing or", "doesn't match"]),
+    steps = [("1", "You give", ["old CV, LinkedIn,", "job ad: any of them,", "or none"]),
+             ("2", "It asks", ["what's missing,", "until there's enough", "for a good CV"]),
              ("3", "It writes", ["a source for every", "bullet, number", "and date"]),
              ("4", "It checks", ["facts, layout and", "reading order;", "fails if one breaks"]),
              ("5", "You get", ["a PDF, plain text,", "and a list of", "honest gaps"])]

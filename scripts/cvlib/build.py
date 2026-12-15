@@ -12,7 +12,7 @@ from pathlib import Path
 import typst
 import yaml
 
-from . import checks, data, leak, paths, pdftext, style
+from . import checks, data, evidence, leak, paths, pdftext, style
 
 
 def _compile(stage: Path, out_pdf: Path) -> str | None:
@@ -44,6 +44,12 @@ def build(person: str, variant: str | None = None, dry_run: bool = False) -> int
     errs = style.validate(P.style)
     if errs:
         print("✗ Style problems (cvb.py style " + person + "):\n  - " + "\n  - ".join(errs))
+        return 1
+    need = evidence.needed(P)
+    if need and not dry_run:
+        print("✗ NEEDS_INFO: not enough for an honest CV yet. Nothing was built. Ask the person:")
+        evidence.print_needed(need)
+        print("  Log the answers in sources/answers.md, add them to cv.yaml, then build again. Never fill these in yourself.")
         return 1
     photo = P.style.get("photo")
     if photo and not (P.dir / photo).is_file():

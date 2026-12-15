@@ -14,10 +14,11 @@ environment that `setup` creates, so the user's own Python packages are never to
   people                         list profiles and who is the default
   try-sample                     build the fictional sample profile (no personal data needed)
   new <person> --name "Full Name" [--self]
-  status <person>                onboarding stage, missing facts, last build
+  status <person>                onboarding stage, whether there's enough to build, what to ask next
   onboard <person> --stage <s> [--note "..."] | --done
   summary <person>               profile summary to confirm before building
   extract <person> <file>...     copy materials into sources/ and extract their text
+  audit <person> [--variant v]   every sentence next to the closest passage in the person's own material
   build <person> [--variant v] [--dry-run]   compile, check, save a new version (dry run: measure only)
   match <person> <keywords-file> [--variant v]   keyword coverage: in CV / supported / gap
   gaps <person> [<market-file>] [--variant v]    CV gap review against the role's ads: ranked fixes + questions

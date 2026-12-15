@@ -24,6 +24,7 @@ from .pdftext import norm
 MONTHS = dict(Jan="January", Feb="February", Mar="March", Apr="April", May="May", Jun="June",
               Jul="July", Aug="August", Sep="September", Oct="October", Nov="November", Dec="December")
 ORDER = {k: i for i, k in enumerate(MONTHS, 1)}
+YEAR_RE = r"(?:19|20)\d\d"
 DATE_RE = r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (19|20)\d\d"
 PAPER = {"a4": (595.3, 841.9), "us-letter": (612.0, 792.0)}
 MX, MY = 1.7 / 2.54 * 72, 1.4 / 2.54 * 72
@@ -51,7 +52,7 @@ recruit hire contribute collaborate facilitate conduct achieve generate expand t
 operate oversee direct supervise treat care administer assist prioritise prioritize restructure acquire collect clean
 engage restructure deploy test review define shape set start found co-found pioneer spearhead champion influence
 convert lower raise boost accelerate consolidate centralise centralize integrate map identify forecast budget source
-procure schedule allocate evaluate validate verify document report track measure quantify inspect examine diagnose
+procure schedule allocate cook wash feed drive accompany remind restock stock fix repair sew paint plant pack sort answer greet welcome help support evaluate validate verify document report track measure quantify inspect examine diagnose
 nurse counsel guide tutor lecture edit curate design illustrate photograph film compose perform record
 deputise deputize cover chair take step act audit""".split()
 IRREGULAR = {"led", "built", "ran", "won", "taught", "wrote", "drove", "grew", "cut", "sold", "made", "set", "began",
@@ -100,9 +101,11 @@ def visible(st: dict, key: str) -> bool:
     return key in st["section_order"] and key not in (st.get("hidden") or [])
 
 
-def ym(d: str):
+def ym(d: str, end: bool = False):
     if d == "Present":
         return (9999, 12)
+    if re.fullmatch(YEAR_RE, d):
+        return (int(d), 12 if end else 1)
     mon, yr = d.split()
     return (int(yr), ORDER[mon])
 
@@ -331,6 +334,7 @@ def run(pdf: Path, P: data.Person) -> Result:
         need_src("earlier career", cv["experience_earlier"])
 
     all_src = " ".join(src_text(k) for k in sources)
+    all_src_lines = [ln for k in sources for ln in src_text(k).splitlines()]
     # Names and places must come from the person's own sources: no invented employer, title, school,
     # degree, certification or location. Word order may differ; every meaningful word must be found.
     from .match import stem
@@ -345,8 +349,12 @@ def run(pdf: Path, P: data.Person) -> Result:
     for c in cv.get("certifications") or []:
         named += [("certification", c.get("name")), ("issuer", c.get("issuer"))]
     named.append(("location", m.get("location")))
+    # Unpaid family care has no employer: these neutral labels need no source (the dates and bullets still do).
+    unpaid = {str(v) for e in (cv.get("experience") or []) + (cv.get("volunteering") or []) for r in data.roles(e)
+              if re.fullmatch(r"(?:Family )?Carer \(unpaid\)|(?:Family )?Caregiver \(unpaid\)", str(r.get("title")))
+              for v in (r.get("title"), e.get("company") if str(e.get("company")) == "Private household" else r.get("title"))}
     for kind, val in named:
-        if not val:
+        if not val or str(val) in unpaid:
             continue
         missing = [w for w in re.findall(r"[a-z0-9&+#]+", norm(str(val)).casefold())
                    if len(w) >= 3 and w not in NAME_STOP and stem(w) not in src_words]
@@ -373,15 +381,19 @@ def run(pdf: Path, P: data.Person) -> Result:
         if m.get(key) and m[key].casefold() not in all_src.casefold():
             R.fail(f"{key} {m[key]} not found in any source")
 
-    starts = []
+    starts, years_only = [], set()
     for sec in ("experience", "volunteering"):
         for e in cv.get(sec) or []:
             for r in data.roles(e):
                 good = True
                 for d in (r["start"], r["end"]):
-                    if sec == "volunteering" and re.fullmatch(r"(?:19|20)\d\d", str(d)):
+                    d = str(d)
+                    if re.fullmatch(YEAR_RE, d):           # years only: fine when the person doesn't remember the month
                         if d not in all_src:
                             R.fail(f"year {d} ({e.get('company')}) not found in any source")
+                        elif sec == "experience" and not any("[estimate]" in ln.casefold() and norm(str(e.get("company"))).casefold()
+                                                             in norm(ln).casefold() for ln in all_src_lines):
+                            years_only.add(str(e.get("company")))
                         continue
                     if d != "Present" and not re.fullmatch(DATE_RE, d):
                         R.fail(f"date {d!r} ({e.get('company')}) is not in 'Mon YYYY' form")
@@ -391,13 +403,14 @@ def run(pdf: Path, P: data.Person) -> Result:
                         mon, yr = d.split()
                         if f"{MONTHS[mon]} {yr}" not in all_src and d not in all_src:
                             R.fail(f"date {d} ({e.get('company')}) not found in any source")
-                if not good or sec == "volunteering" and not all(
-                        re.fullmatch(DATE_RE, str(x)) or x == "Present" for x in (r["start"], r["end"])):
+                if not good:
                     continue
-                if ym(r["start"]) > ym(r["end"]):
+                if ym(str(r["start"])) > ym(str(r["end"]), end=True):
                     R.fail(f"{e.get('company')}: start {r['start']} is after end {r['end']}")
                 if sec == "experience":
-                    starts.append((ym(r["start"]), e.get("company")))
+                    starts.append((ym(str(r["start"])), e.get("company")))
+    if years_only:
+        R.warn(f"years without months: {', '.join(sorted(years_only))}. Ask once; if they don't remember, years are fine")
     if [s for s, _ in starts] != sorted([s for s, _ in starts], reverse=True):
         R.warn("experience is not newest-first: " + ", ".join(str(c) for _, c in starts))
     for ed in cv.get("education") or []:
@@ -413,6 +426,8 @@ def run(pdf: Path, P: data.Person) -> Result:
     import datetime as _dt
     earliest = [ym(r["start"]) for e in cv.get("experience") or [] for r in data.roles(e)
                 if re.fullmatch(DATE_RE, str(r.get("start", "")))]
+    earliest += [(int(r["start"]), 12) for e in cv.get("experience") or [] for r in data.roles(e)   # month unknown: count late
+                 if re.fullmatch(YEAR_RE, str(r.get("start", "")))]
     early_years = re.findall(r"(?<!\d)(?:19|20)\d\d(?!\d)", str((cv.get("experience_earlier") or {}).get("text", "")))
     if early_years:                       # an "Earlier career (2002–2010)" line counts from January of its first year
         earliest.append((int(min(early_years)), 1))
@@ -454,6 +469,69 @@ def run(pdf: Path, P: data.Person) -> Result:
         elif t not in registered:
             R.fail(f"number {t!r} has no registered claim in cv.yaml `numbers:`")
     R.lines.append(f"• facts: {len(tokens)} distinct numbers, {len(registry)} registered claims, sources and dates checked")
+
+    from . import evidence
+    rows = evidence.check(P)
+    flagged = [r for r in rows if r["flag"]]
+    R.lines.append(f"• wording: {len(rows)} sentences compared with the person's material, {len(flagged)} to look at again")
+    if flagged:
+        R.warn(f"{len(flagged)} sentence(s) say things in words the person never used. Check each one (cvb.py audit) and fix, ask or cut: "
+               + " | ".join(f"\"{r['text'][:70]}\" ({', '.join(r['new'][:4])})" for r in flagged[:5]))
+
+    estimates = [ln.strip(" -*") for k in sources for ln in src_text(k).splitlines() if "[estimate]" in ln.casefold()]
+    if estimates:
+        R.warn(f"{len(estimates)} date(s) are the person's own estimates: list them in the report so they can check them before applying: "
+               + " | ".join(e[:80] for e in estimates[:6]))
+
+    # ── 6b. standards every CV must meet ────────────────────────────────────
+    claims = [(e.get("company") or e.get("name"), norm(b.get("text", ""))) for sec in ("experience", "volunteering", "projects")
+              for e in cv.get(sec) or [] for b in e.get("bullets") or []]
+    summ = norm((cv.get("summary") or {}).get("text", ""))
+    hit = re.search(r"<[A-Za-z][^>]*>|\[(?:insert|your|todo|tbc|name|company|x+)\b[^\]]*\]|\b(?:TODO|TBC|TBD|XX+%?)\b|lorem ipsum", body)
+    if hit:
+        R.fail(f"unfinished text left in the CV: {hit.group(0)!r}")
+    first_person = re.compile(r"\bI(?:'m|'ve|'d|'ll)\b|(?:^|[.!?;,] )I [a-z]|\b[Mm]y(?:self)?\b")
+    for who, t in claims:
+        if first_person.search(t):
+            R.fail(f"bullet in the first person ({who}): {t[:60]!r}. Start with a verb instead")
+    for sec in ("experience", "volunteering"):
+        for e in cv.get(sec) or []:
+            for v in [e.get("company"), *(r.get("title") for r in data.roles(e))]:
+                if re.search(r"\b(?:my|our)\b", str(v or ""), re.I):
+                    R.fail(f"'{v}' is written in the first person: use a plain title such as 'Family Carer (unpaid)'")
+    short = [t for _, t in claims if len(t.split()) < 5]
+    if short:
+        R.warn(f"{len(short)} bullet(s) of only a few words ({', '.join(repr(t) for t in short[:3])}): join related ones, or ask for a detail")
+    if first_person.search(summ):
+        R.warn("the summary uses 'I' or 'my': reword it, unless the person wrote it themselves and wants to keep it")
+    if m.get("email") and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}", str(m["email"])):
+        R.fail(f"the email address doesn't look right: {m['email']}")
+    if m.get("phone") and len(re.sub(r"\D", "", str(m["phone"]))) < 7:
+        R.fail(f"the phone number looks incomplete: {m['phone']}")
+    now = (today.year, today.month)
+    for sec in ("experience", "volunteering"):
+        for e in cv.get(sec) or []:
+            for r in data.roles(e):
+                for k in ("start", "end"):
+                    v = str(r.get(k) or "")
+                    if re.fullmatch(f"{DATE_RE}|{YEAR_RE}", v) and ym(v) > now:
+                        R.fail(f"{e.get('company')}: {k} date {v} is in the future (use 'Present' for a current job)")
+            if sec == "experience" and not e.get("bullets"):
+                R.warn(f"nothing said about the job at {e.get('company')}: ask for one thing they did there")
+            if len(e.get("bullets") or []) > 8:
+                R.warn(f"{len(e['bullets'])} bullets at {e.get('company')}: keep the best 4 to 6")
+    texts = [t.casefold() for _, t in claims]
+    twice = sorted({t[:60] for t in texts if texts.count(t) > 1})
+    if twice:
+        R.warn(f"the same bullet appears more than once: {twice[:3]}")
+    n_words = len(summ.split())
+    if summ and not 12 <= n_words <= 90:
+        R.warn(f"the summary has {n_words} words: 2 to 4 lines (about 30 to 70 words) reads best")
+    private = re.search(r"\b(?:date of birth|born (?:on|in)|marital status|married|single|religion|passport (?:no|number)|national id|"
+                        r"social security|salary)\b", body, re.I)
+    if private:
+        R.warn(f"private detail on the CV ({private.group(0)!r}): leave it off unless the person asked for it")
+    R.lines.append("• standards: contact, dates, wording, length and private details checked")
 
     # ── 7. confidentiality ──────────────────────────────────────────────────
     blocked = [str(t) for t in (profile.get("confidential") or []) + (profile.get("never_on_cv") or []) if t]

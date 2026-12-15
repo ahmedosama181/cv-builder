@@ -86,7 +86,7 @@ languages: {src: ans, text: "English (native), French (B2)"}
 additional: [{src: ans, text: "Full UK driving licence."}]
 ```
 Build rules:
-- Job dates are `Mon YYYY` or `Present`. Each must appear in a source (as "March 2022" or "Mar 2022"); start ≤ end;
+- Job dates are required: `Mon YYYY` or `Present`, or a year alone if the person can't remember the month. Each must appear in a source (as "March 2022" or "Mar 2022"); start ≤ end;
   newest first (warning).
 - Every `src` names at least one key from `sources:`. Contact details must appear in a source.
 - Years of experience may use `{from_dates: true}`. The build checks that the figure is no more than the years since the

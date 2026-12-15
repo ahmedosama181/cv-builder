@@ -15,6 +15,10 @@ These keep CVs honest, ATS-readable and easy for a recruiter to scan in under a 
 A positioning title for the target role, close to the person's real title. If it differs from their actual job
 title, note the trade-off in the report: better ATS matching, but a background check shows the real title.
 
+### First job in a field
+If they have never held the target title, don't use it as theirs: "Aspiring Care Assistant | Family carer and kitchen assistant", or lead with what they
+are ("Maths Teacher | Moving into data analysis").
+
 ### Step-up targets (applying one level up)
 Keep the real title in the headline and add the target area after a bar ("Senior Staff Nurse | Ward leadership").
 Name the target role in the summary's first line ("…ready to step up to Ward Manager"). Show the step-up evidence in
@@ -39,6 +43,27 @@ A positioning statement, not a recap of the bullets. In this order:
 - Prefer outcomes to duties: "cut reporting time by 40%" beats "responsible for reporting". The build warns about
   weak openings and clichés ("responsible for", "results-driven", "team player", "spearheaded", "leveraged").
 - A bullet that could sit on anyone's CV needs a detail or should go. Ask; never invent.
+
+### Plain words in, professional words out
+People describe their work modestly, most of all when they have no old CV. Keep their facts exactly and lift the wording to how the field says it. One
+short fact per bullet looks thin: join related ones.
+
+| They said | On the CV | Why it's still true |
+|---|---|---|
+| "helped her wash and get dressed, every day" | Provided daily personal care, including washing and dressing | "Personal care" is the field's name for exactly that |
+| "reminded her about tablets, took her to the doctors" | Gave medication reminders and accompanied her to medical appointments | Same two tasks, joined |
+| "did the till and filled shelves" | Served customers, handled till payments and restocked shelves | Nothing bigger than the till |
+| "sorted out the rota" | Planned the team's weekly rota | Only if it was weekly: ask |
+
+Not allowed: "managed medication" (they only reminded), "led patient care", "ensured excellence". If a stronger word adds a duty, a scope or a result, ask first
+or leave it.
+
+**Unpaid, family and informal work** gets a proper entry: a plain title ("Volunteer Football Coach", "Shop Assistant"), a neutral second line, dates and
+bullets. For looking after a relative use `title: Family Carer (unpaid)` and `company: Private household`: the build accepts exactly these two without
+a source, while the dates and bullets still need one. Never "my grandmother" or a relative's name.
+
+**A career break** (children, health, study, travel) goes in `additional` as one neutral line, only if they want it: "Career break for family reasons,
+2021 to present."
 
 ## Length: one page preferred, two pages maximum
 | Level | Typical | Pages |
@@ -88,7 +113,8 @@ It prints as "Earlier career: …" under Experience. Ask before condensing.
 ## Spelling and format
 - `en-GB`: analyse, modelling, behaviour, prioritise, centre. `en-US`: analyze, modeling, behavior, prioritize, center.
   The build enforces the variant.
-- Job dates are `Mon YYYY` (Jan…Dec), or `Present`. Education can use years only.
+- Every job has a start and an end: `Mon YYYY` (Jan…Dec), or `Present`. Use years only when the person can't remember the month.
+  Education can use years only.
 - Contact line: city and country, phone, email, LinkedIn, optional website.
 - Professional registration (nursing, medical, legal, engineering): name the registration and year ("NMC Registered
   Nurse (Adult), 2015"). Print the registration number only if the person asks. For regulated professions, offer the

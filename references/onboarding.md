@@ -9,7 +9,7 @@ Save progress: when you **start** a stage, run `CVB onboard <person> --stage <th
 If the conversation stops, `CVB status <person>` shows where to resume and what was decided.
 Answers also live in `sources/answers.md`, so nothing is asked twice.
 
-Stages: `materials → reading → target → questions → style → research → confirm → build → done`
+Stages: `materials → reading → target → research → questions → style → confirm → build → done`
 
 **Every answer** goes in `sources/answers.md` under a dated heading, including "who" and the name, the moment the
 profile exists.
@@ -36,7 +36,8 @@ Then ask for their full name as it should appear on the CV, unless you already k
 
 Ask once, in one message, for everything they have. Say that everything is optional:
 
-> To write your CV I'll use whatever you already have. Anything helps, nothing is required:
+> To write your CV I'll use whatever you already have. The more you share, the more accurate it gets, but nothing is
+> required. If you have nothing, I'll ask you questions instead:
 > 1. Old CVs (PDF or Word; several versions are fine, even old ones)
 > 2. LinkedIn: your profile link, or better the PDF export (LinkedIn → your profile → **More** → **Save to PDF**)
 > 3. Portfolio or personal website, GitHub
@@ -45,6 +46,16 @@ Ask once, in one message, for everything they have. Say that everything is optio
 > 6. Anything else: performance reviews, award letters, project write-ups
 >
 > Drag files here or paste paths/links. If you have nothing, just say so and I'll ask a few questions instead.
+
+**Whatever comes back, carry on.** Don't ask again for an item they don't have, and don't make them feel it's a problem:
+
+| They have | Do this |
+|---|---|
+| An old CV, LinkedIn and a job ad | Read everything, ask about conflicts and gaps |
+| Only an old CV, or only LinkedIn | Use it as the base. Ask what changed since, then about gaps |
+| Only a job ad | The ad sets the target. Build their side from the interview, starting with what the ad asks for |
+| Only notes or a voice-style message | Treat it as a source: save it, pull out the facts, ask for the rest |
+| Nothing | The interview in `questions.md`, until `CVB status` says **Enough to build: yes** |
 
 They can attach files or give paths. Save attachments to a temporary place first, then run
 `CVB extract <person> <file>...`. Links (LinkedIn, GitHub, portfolio, job ads) are read with the browser or fetch
@@ -85,16 +96,20 @@ Set these from the region without asking, unless it's unclear:
 Students and fresh graduates get education before experience: `CVB style <p> --set section_order=[summary, education,
 experience, volunteering, projects, skills, certifications, awards, publications, languages, additional]`.
 
-**Research comes next, before the questions.** Once the target is agreed, do the research in "Stage 6" below
+**Research comes next, before the questions.** Once the target is agreed, do the research in "Research" below
 (`--stage research`, without writing `cv.yaml` yet). Counting what the ads ask for first lets the discovery questions
 in stage 4 aim at it (languages, systems, budgets, team sizes), so the gap review after the build doesn't ask again.
-If research fails, go on with the questions and say so.
+If research fails or there is no web search, log it (`CVB onboard <p> --note "research not possible: <why>"`), go on with the questions, and
+say so in the report. Write no research file.
 
 ## Stage 4: questions (`--stage questions`)
 
 Ask **only** about what's missing, conflicting or weak. Use `references/questions.md`:
 - at most 4 questions at a time, about 6 answers in all;
-- multiple choice, with a recommended option, "Other" and "Skip";
+- multiple choice, with a recommended option, "Other" and "Skip" (a skipped must-have comes back in the next round, asked
+  in an easier way: `standards.md`);
+- after each round, log the answers, update `cv.yaml` and run `CVB status <p>`. While it says **Enough to build: NO**, ask its
+  questions next. Don't move on to the style or the build before it says yes;
 - conflicts first, then missing essentials (dates, titles, contact), then achievements and numbers (discovery questions).
 - Pick discovery questions from what the research says the ads ask for most.
 - Log every answer in `sources/answers.md` with the date, written so a number can be quoted word for word.
@@ -118,25 +133,27 @@ If they customise, follow `references/customization.md`. Show pros and cons, and
 Ask about a photo only if the region usually expects one (GCC, Germany, France), or the research found sources that
 disagree (e.g. the Netherlands): **No photo (Recommended for ATS)** · **Add a photo**.
 
-## Stage 6: research (`--stage research`)
+## Research (`--stage research`), straight after the target
 
-Normally done straight after stage 3 (see there). Run the research step from SKILL.md section 4, so the questions
+It comes here in the file but before stage 4 in practice. Run the research step from SKILL.md section 4, so the questions
 and the summary they approve already use the right wording. Count requirements from real ads as you go
 (`requirements:` in the research file, see `references/gaps.md` step 1); the gap review after the build needs them.
 After the style stage, finish `cv.yaml` (summary, headline, bullets, skills).
 
-Before showing it, reread every sentence of the summary and every bullet. Each claim must come from their materials or
+Before showing it, do the fresh-eyes audit in `standards.md` (`CVB audit <p>`): reread every sentence of the summary and every bullet. Each claim must come from their materials or
 answers. Remove anything you inferred ("clear communicator", "passionate"); the build can't catch adjectives.
 
 ## Stage 7: confirm (`--stage confirm`)
 
 Run `CVB summary <person>` and show it, lightly formatted: it includes every bullet. Ask: **Looks right, build it (Recommended)** ·
-**Change something**. Never build the first PDF before a yes.
+**Change something**. Never build the first PDF before a yes. If the yes comes with a small addition ("and I got a C in maths"), add it, build, and point it
+out when you deliver. A bigger change gets shown again first.
 
 ## Stage 8: build (`--stage build`)
 
 Run the build loop in SKILL.md section 4 (research is already done). Then run the **CV gap review**
-(`references/gaps.md`): `CVB gaps <person> <research-file>`. Do its ADD and REWORD fixes yourself, rebuild, and offer
+(`references/gaps.md`): `CVB gaps <person> <research-file>`. With neither research nor a job ad there's nothing to compare with: skip it, say so,
+and offer to run it when they find an ad they like. Otherwise, do its ADD and REWORD fixes yourself, rebuild, and offer
 the questions that are left: "Your CV now shows about **X%** of what the ads for <role> ask for. N short questions could
 raise it to about **Y%**." Options: **Answer them now (Recommended)** · **Later**. If they said "just build it", don't
 ask; list the questions in the report. Then run `CVB onboard <person> --done`.
@@ -146,14 +163,15 @@ Tell them how to come back:
 
 ## Pace
 
-**"Just build it":** skip the optional questions (style, discovery) and use the defaults. Still show the one-line
+**"Just build it":** if the must-haves are there, skip the optional questions (style, discovery) and use the defaults. If not, say
+exactly what's missing and ask only that. Still show the one-line
 confirmation ("Build it with what we have?"), because a yes is required before the first PDF.
 
 **Interview path (no material):** put employers, schools and places into `wordlist.txt` as you go, just as the reading
 stage would.
 
-A job with no bullets is fine when the person gave no achievements. Show the title, employer and dates, and list the
-missing achievements as gaps. Never invent duties.
+The latest job needs at least 2 things they did. An older job without bullets is fine when the person gave nothing for it: show the
+title, employer and dates, and list it as a gap. Never invent duties.
 
 **Thin CV after they declined more questions:** mention the options once in the report's next steps (more questions
 later, or text size 10.8). Don't ask again.

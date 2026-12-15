@@ -20,7 +20,17 @@ In the [Claude desktop app](https://claude.com/download), open the **Code** tab 
 Install the cv-builder skill from https://github.com/ahmedosama181/cv-builder
 ```
 
-Then start a **new** session and type `/cv-builder`. That's it.
+Then start a **new** session and type `/cv-builder`. That's it. (Prefer to do it yourself? See [Install](#install).)
+
+### What to bring
+**Anything you have, or nothing.** An old CV, your LinkedIn profile and a job ad all help, and the more you share, the more accurate your CV is. But none of
+them is required:
+
+| You have | What happens |
+|---|---|
+| All three | It reads them, then asks about gaps and anything that doesn't match |
+| One or two | It uses what's there and asks for the rest |
+| Nothing | It interviews you, a few easy questions at a time, until there's enough for a good CV |
 
 Want to see it work first? Type `/cv-builder try the sample`. It builds the CV of Jordan Avery, who is invented.
 
@@ -45,8 +55,9 @@ CVs are written in **English**. Your source files can be in other languages, suc
 | | |
 |---|---|
 | **Reads your material** | PDF, Word, scanned and Arabic CVs, LinkedIn exports, certificates, job ads |
-| **Asks only what's missing** | Short multiple-choice questions. Skip any of them, stop any time, continue later |
-| **Checks the facts** | The build fails if a bullet names no source, or if a number, date, title, employer, school or named tool isn't in your material |
+| **Asks until there's enough** | Short multiple-choice questions, a few at a time. Stop any time and continue later |
+| **Keeps standards** | No CV without contact details, a target role, and a title, employer and dates for every job. If you don't remember a date, it helps you estimate it and reminds you to check |
+| **Checks the facts** | The build fails if a bullet names no source, or if a number, date, title, employer, school or named tool isn't in your material. Sentences that use words you never used are flagged for a second look |
 | **Reviews the gaps** | Compares your CV with real job ads for your target role, fixes what your own material supports, and lists the rest |
 | **Tailors per job** | A separate version for each ad. Your master CV stays as it is |
 | **Keeps it readable** | One page preferred, two the maximum. Selectable text, one column, no tables or images that confuse tracking software |
@@ -66,7 +77,7 @@ notes, and an engineer with a CV in Arabic.
 
 <sub>¹ Pieces of text (titles, dates, bullets, contact details) found by the worst of three PDF readers: pdfium, pdfminer, pypdf. ² Readers that get the jobs and bullets in the right order. ³ Words outside the margins or overlapping.</sub>
 
-**If something is invented:** 12 kinds of made-up items were added to each finished CV, one at a time. The build refused 11 of the 12 kinds every time.
+**If something is invented:** 12 kinds of made-up items were added to each finished CV, one at a time. The build refused 11 of the 12 kinds every time. Claims made only of ordinary words can't be refused by a rule, so a separate audit flags them for a second look: it flagged 40 of 40 invented sentences, and 0 of the 60 real ones.
 
 <details><summary>See all 12</summary>
 
@@ -83,11 +94,11 @@ notes, and an engineer with a CV in Arabic.
 | Number with a false source | 5/5 |
 | Bullet without a source | 5/5 |
 | Skill or tool | 5/5 |
-| Claim in words only (*not detectable*) | 0/5 |
+| Claim in words only (*flagged, not refused*) | 0/5 |
 
 </details>
 
-*cv-builder 1.0.0, 2026-12-15, macOS arm64.*
+*cv-builder 1.1.0, 2026-12-15, macOS arm64.*
 <!-- benchmark:end -->
 
 **In the conversations with Claude** (one per person, with a Claude session answering as the person from a fact sheet the skill never saw):
@@ -104,8 +115,8 @@ notes, and an engineer with a CV in Arabic.
 ⁵ A separate Claude agent checked every claim against the fact sheets. Stretched means the wording goes a little further than what the person said:
 "trains kitchen staff, including 2 apprentices" (he only said they're in his team), and "residential building projects" (there was one).</sub>
 
-**What this doesn't show:** no real applicant-tracking system was tested, and five people are a small sample made by this project. The automatic check
-can't tell whether a sentence made only of ordinary words is true, so read your CV before you send it. Method, data and limits:
+**What this doesn't show:** no real applicant-tracking system was tested, and five people are a small sample made by this project. A claim made only of
+ordinary words can be flagged but not refused, and a small exaggeration can slip through, so read your CV before you send it. Method, data and limits:
 [benchmarks](benchmarks/README.md).
 
 ## Install
@@ -115,9 +126,9 @@ These steps are for you, or for the AI agent you gave this link to. Installing m
 **1. If `~/.claude/skills/cv-builder` already exists, stop.** It's already installed, or it's someone's own version. Don't overwrite it. To update it,
 type `/cv-builder check-update`.
 
-**2. Run one of these.**
+**2. Run one of these.** Use git if it's installed: updates are quicker. The result works the same.
 
-With git, on macOS, Linux or Windows (PowerShell):
+With git (recommended), on macOS, Linux or Windows (PowerShell):
 ```bash
 git clone https://github.com/ahmedosama181/cv-builder.git "$HOME/.claude/skills/cv-builder"
 ```
@@ -207,6 +218,11 @@ cv-builder runs inside Claude, so what you share in the conversation is processe
 Details: [PRIVACY.md](PRIVACY.md).
 
 ## FAQ
+<details><summary><b>I have no CV and little experience. Will it work?</b></summary>
+
+Yes. It asks about studies, projects, volunteering, family or informal work, and what you can do. It needs a few essentials (a target role, one way to contact
+you, your city, and at least three things you've done or can do) and keeps asking until it has them. It won't make anything up to fill the page.
+</details>
 <details><summary><b>Will it add keywords from the job ad to my CV?</b></summary>
 
 Only the ones your own material supports. The others are listed as gaps, so you can tell it if you do have them.

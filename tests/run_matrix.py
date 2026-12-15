@@ -727,7 +727,7 @@ def t_b15():
     sb.cvb("onboard", "c", "--stage", "questions", "--note", "asked contact + current role; answered", check=True)
     p = sb.cvb("people").stdout
     s = sb.cvb("status", "c").stdout
-    assert "setup in progress at questions" in p and "asked contact + current role" in s and "Missing:" in s, p + s
+    assert "setup in progress at questions" in p and "asked contact + current role" in s and "Still empty:" in s, p + s
     return "people → 'setup in progress at questions'; status shows the saved log and what's missing"
 
 
@@ -1529,6 +1529,184 @@ def t_gap26():
     g = gaps(sb, m)
     assert "isn't comparable" in g and "Not known yet** (1): IT skills" in g, g
     return "changed list → 'isn't comparable'; 'word for word' isn't Microsoft Word"
+
+
+# ── 1.1.0: minimum information, standards, fact audit ────────────────────────
+def edit(d, fn):
+    cv = yaml.safe_load((d / "cv.yaml").read_text(encoding="utf-8"))
+    fn(cv)
+    save_cv(d, cv)
+
+
+@test("MIN1", 9, "Nothing at all: no CV is built, and the next questions are listed; works up to a real CV from answers only")
+def t_min1():
+    sb = Sandbox("MIN1-nothing")
+    sb.ensure_tools()
+    sb.cvb("new", "nadia", "--name", "Nadia Fenwick", "--self", check=True)
+    d = sb.person("nadia")
+    st = sb.cvb("status", "nadia").stdout
+    for q in ("target role", "a way to contact you", "city and country", "something you have done", "at least 3 things"):
+        assert q in st, st
+    assert "Enough to build: NO" in st
+    r = sb.cvb("build", "nadia")
+    assert r.returncode == 1 and "NEEDS_INFO" in out(r) and "Traceback" not in out(r) and not list((d / "output").glob("*.pdf")), out(r)
+    # the interview, answer by answer
+    with (d / "sources" / "answers.md").open("a", encoding="utf-8") as f:
+        f.write("\n## 2026-12-15\n- Wants a shop assistant job in York, UK. Email nadia.fenwick@example.com.\n- Lives in York, UK.\n"
+                "- Helped in her aunt's bakery, Fenwick Bakes, York, as Shop Helper from 2023 to 2025: served customers, handled cash and stocked shelves.\n"
+                "- [estimate] Fenwick Bakes: Jun 2023 to Aug 2025 (her best estimate, confirmed)\n- Skills: cash handling, customer service, stocking shelves.\n")
+    pr = yaml.safe_load((d / "profile.yaml").read_text(encoding="utf-8"))
+    pr.update(target_role="Shop Assistant", target_region="UK")
+    (d / "profile.yaml").write_text(yaml.safe_dump(pr, sort_keys=False), encoding="utf-8")
+
+    def contact(cv):
+        cv["meta"].update(headline="Shop Assistant", headline_src="ans", location="York, UK", email="nadia.fenwick@example.com")
+        cv["summary"] = {"src": "ans", "text": "Shop helper from a family bakery, looking for a shop assistant job. Used to serving customers, "
+                                               "handling cash and stocking shelves."}
+    edit(d, contact)
+    st = sb.cvb("status", "nadia").stdout
+    assert "something you have done" in st and "target role" not in st and "a way to contact" not in st, st
+
+    def job(cv):
+        cv["experience"] = [{"company": "Fenwick Bakes", "location": "York", "src": "ans", "roles": [{"title": "Shop Helper"}], "bullets": []}]
+    edit(d, job)
+    st = sb.cvb("status", "nadia").stdout
+    assert "start and end date: Shop Helper at Fenwick Bakes" in st and "best estimate" in st and "at least 2 things" in st, st
+    r = sb.cvb("build", "nadia")
+    assert r.returncode == 1 and "NEEDS_INFO" in out(r), out(r)
+
+    def finish(cv):
+        cv["experience"][0]["roles"][0].update(start="Jun 2023", end="Aug 2025")
+        cv["experience"][0]["bullets"] = [{"src": "ans", "text": "Served customers and handled cash."}, {"src": "ans", "text": "Stocked shelves in a family bakery."}]
+        cv["skills"] = [{"group": "Shop", "src": "ans", "items": "Cash handling, customer service, stocking shelves"}]
+    edit(d, finish)
+    (d / "wordlist.txt").write_text("Nadia\nFenwick\nYork\n", encoding="utf-8")
+    assert "Enough to build: yes" in sb.cvb("status", "nadia").stdout
+    r = sb.cvb("build", "nadia")
+    assert r.returncode == 0 and "the person's own estimates" in out(r), out(r)
+    return "no material → NEEDS_INFO with 5 questions → fewer after each answer → CV built; the estimated dates are listed for checking"
+
+
+@test("MIN2", 9, "Each must-have is enforced on an otherwise complete CV")
+def t_min2():
+    sb, d, cv0 = sample("MIN2-each")
+    seen = []
+    cases = {
+        "end date": lambda c: c["experience"][1]["roles"][0].update(end=None),
+        "start date": lambda c: c["experience"][0]["roles"][0].pop("start"),
+        "job title at": lambda c: c["experience"][1]["roles"][0].update(title=""),
+        "a way to contact you": lambda c: (c["meta"].pop("email"), c["meta"].pop("phone")),
+        "city and country": lambda c: c["meta"].update(location=None),
+        "year: BSc": lambda c: c["education"][0].update(start=None, end=None),
+        "at least 2 things": lambda c: c["experience"][0].update(bullets=c["experience"][0]["bullets"][:1]),
+    }
+    for what, change in cases.items():
+        c = yaml.safe_load(yaml.safe_dump(cv0))
+        change(c)
+        save_cv(d, c)
+        r = sb.cvb("build", "jordan-avery")
+        assert r.returncode == 1 and "NEEDS_INFO" in out(r) and what in out(r) and "Traceback" not in out(r), (what, out(r))
+        seen.append(what)
+    assert len(list((d / "output").glob("*.pdf"))) == 1, "nothing new may be saved"
+    save_cv(d, cv0)
+    assert sb.cvb("build", "jordan-avery").returncode == 0
+    return f"{len(seen)} missing essentials each stop the build with a question: " + ", ".join(seen)
+
+
+@test("MIN3", 9, "Years without months are accepted for jobs; years no source mentions are not")
+def t_min3():
+    sb, d, cv = sample("MIN3-years")
+    cv["experience"][1]["roles"][0].update(start=2020, end=2022)          # unquoted in YAML: a number
+    save_cv(d, cv)
+    r = sb.cvb("build", "jordan-avery")
+    assert r.returncode == 0 and "years without months: Kestrel Insights" in out(r), out(r)
+    txt = sorted((d / "output").glob("*_v2.txt"))[0].read_text(encoding="utf-8")
+    assert "2020 – 2022" in txt, txt
+    cv["experience"][1]["roles"][0].update(start="2014")
+    save_cv(d, cv)
+    r = sb.cvb("build", "jordan-avery")
+    assert r.returncode == 1 and "2014" in out(r), out(r)
+    return "'2020 – 2022' builds with a reminder to ask for months; 2014 refused"
+
+
+@test("CARE1", 9, "Unpaid family care: a proper entry with neutral labels, estimated years, plain verbs")
+def t_care1():
+    sb = Sandbox("CARE1-family-carer")
+    sb.ensure_tools()
+    sb.cvb("new", "dina", "--name", "Dina Marlowe", "--self", check=True)
+    d = sb.person("dina")
+    with (d / "sources" / "answers.md").open("a", encoding="utf-8") as f:
+        f.write("\n## 2026-12-15\n- Wants care assistant work. Norwich, UK. dina.marlowe@example.com\n- Looked after her nan at home every day: washing, dressing, "
+                "meals, tablet reminders, doctor's appointments.\n- [estimate] Private household, care for nan: 2018 to 2021 (her best estimate, confirmed)\n"
+                "- GCSEs, Thornfield High School, 2009.\n- Skills: personal care, making meals, reminders.\n")
+    pr = yaml.safe_load((d / "profile.yaml").read_text(encoding="utf-8"))
+    pr.update(target_role="Care Assistant", target_region="UK")
+    (d / "profile.yaml").write_text(yaml.safe_dump(pr, sort_keys=False), encoding="utf-8")
+
+    def fill(cv):
+        cv["meta"].update(headline="Aspiring Care Assistant", headline_src="ans", location="Norwich, UK", email="dina.marlowe@example.com")
+        cv["summary"] = {"src": "ans", "text": "Family carer looking for a first paid role as a care assistant. Looked after a relative at home every day, "
+                                               "with washing, dressing, meals and tablet reminders."}
+        cv["experience"] = [{"company": "Private household", "src": "ans", "roles": [{"title": "Family Carer (unpaid)", "start": "2018", "end": "2021"}],
+                             "bullets": [{"src": "ans", "text": "Helped a relative every day with washing, dressing and meals."},
+                                         {"src": "ans", "text": "Accompanied her to doctor's appointments and gave tablet reminders."}]}]
+        cv["education"] = [{"degree": "GCSEs", "school": "Thornfield High School", "end": 2009, "src": "ans"}]
+        cv["skills"] = [{"group": "Care", "src": "ans", "items": "Personal care, making meals, reminders"}]
+    edit(d, fill)
+    (d / "wordlist.txt").write_text("Dina\nMarlowe\nThornfield\nNorwich\nGCSEs\nCarer\n", encoding="utf-8")
+    r = sb.cvb("build", "dina")
+    o = out(r)
+    assert r.returncode == 0 and "strong opening 2/2" in o and "estimates" in o and "years without months" not in o, o
+    assert "(2009)" in sb.cvb("summary", "dina").stdout
+    edit(d, lambda cv: cv["experience"][0].update(company="Sunrise Care Homes Ltd"))
+    r = sb.cvb("build", "dina")
+    assert r.returncode == 1 and "Sunrise Care Homes Ltd" in out(r), out(r)
+    edit(d, lambda cv: (cv["experience"][0].update(company="Private household"), cv["experience"][0]["roles"][0].update(title="Senior Carer")))
+    assert "job title 'Senior Carer'" in out(sb.cvb("build", "dina"))
+    return "'Family Carer (unpaid)' at 'Private household' builds; an invented care employer or title is still refused"
+
+
+@test("STD1", 9, "Standards: unfinished text, first person, future dates and broken contact details are refused")
+def t_std1():
+    sb, d, cv0 = sample("STD1-standards")
+    cases = {
+        "unfinished text": lambda c: c["experience"][0]["bullets"][0].update(text="Own weekly campaign reporting for [insert team name] each week."),
+        "first person": lambda c: c["experience"][0]["bullets"][0].update(text="I own weekly campaign reporting and my team uses it."),
+        "written in the first person": lambda c: c["experience"][1]["roles"][0].update(title="Junior Data Analyst for my uncle"),
+        "of only a few words": lambda c: c["experience"][0]["bullets"][0].update(text="Own campaign reporting."),
+        "in the future": lambda c: c["experience"][0]["roles"][0].update(end="Mar 2031"),
+        "email address doesn't look right": lambda c: c["meta"].update(email="jordan.avery@example"),
+        "phone number looks incomplete": lambda c: c["meta"].update(phone="+44 77"),
+    }
+    for what, change in cases.items():
+        c = yaml.safe_load(yaml.safe_dump(cv0))
+        change(c)
+        save_cv(d, c)
+        r = sb.cvb("build", "jordan-avery", "--dry-run")
+        assert what in out(r), (what, out(r)[-900:])
+    c = yaml.safe_load(yaml.safe_dump(cv0))
+    with (d / "sources" / "answers.md").open("a", encoding="utf-8") as f:
+        f.write("\n- Marital status: single.\n")
+    c["additional"] = [{"src": "ans", "text": "Marital status: single"}]
+    save_cv(d, c)
+    assert "private detail on the CV" in out(sb.cvb("build", "jordan-avery"))
+    return f"caught: {', '.join(cases)}; a private detail gets a warning"
+
+
+@test("AUD1", 9, "Fact audit flags plain-word inventions and leaves the real sentences alone")
+def t_aud1():
+    sb, d, cv = sample("AUD1-audit")
+    o = sb.cvb("audit", "jordan-avery", check=True).stdout
+    assert "0 to look at again" in o and "closest passage" in o, o
+    cv["experience"][0]["bullets"].append({"src": "cv", "text": "Advised the board on mergers and won a national award."})
+    save_cv(d, cv)
+    o = sb.cvb("audit", "jordan-avery", check=True).stdout
+    assert "1 to look at again" in o and "⚠ [Brightwater Retail Group] Advised the board" in o, o
+    assert "words the person never used" in out(sb.cvb("build", "jordan-avery"))
+    with (d / "sources" / "jd-x.md").open("w", encoding="utf-8") as f:
+        f.write("Advise the board on mergers. National award winners welcome.\n")
+    assert "1 to look at again" in sb.cvb("audit", "jordan-avery").stdout, "a job ad is not evidence about the person"
+    return "real sentences: 0 flagged; invented one flagged in audit and build, even when a job ad uses the same words"
 
 
 # ── runner ──────────────────────────────────────────────────────────────────
