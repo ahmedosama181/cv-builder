@@ -65,7 +65,7 @@ def main(argv) -> int:
             web.setdefault(u.rstrip(".:;"), name)
     if "--online" in argv:
         for u, name in sorted(web.items()):
-            if "<" in u or "img.shields.io" in u:
+            if "<" in u or "img.shields.io" in u or u.startswith("https://example.com"):
                 continue
             try:
                 req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 link-check"})
