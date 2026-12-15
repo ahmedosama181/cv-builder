@@ -1,0 +1,15 @@
+# Words the spell-checker should accept for this person: their name, employers, schools,
+# places and specialist terms. One per line.
+Luis
+Ferreday
+Saltmarsh
+Colmar
+Aldwick
+Wexcombe
+Brasserie
+Commis
+Rosette
+Rosettes
+sous
+partie
+AA

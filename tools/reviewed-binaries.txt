@@ -1,0 +1,10 @@
+# Binary files a person has looked at (no personal data in the picture or its metadata). SHA-256, then path.
+4cc16708f36e9430d6fdcb58236a37dbfc09a8f4024eec6b136a6851289bbaf0  docs/images/before-after.png
+33b1a5577076cc4b93fb5f7882f7ee1dcd7cdc3872d978ac354ada9f9da8dcce  benchmarks/people/arabic/old-cv.pdf
+f275b494b8199a79ff18f3438d0bdb340729ffbaaa5d5abbaf6f0ce9385bd35b  benchmarks/people/grad/old-cv.docx
+a888fbcefff32874a4c52c0345a42878e926224617496e0cd15f4f8a79a8c92b  benchmarks/people/switcher/old-cv.pdf
+a1a3bdb732f30a1757034427af9963044b4c7477afef04b541adab3cb016dd1a  benchmarks/people/veteran/old-cv.pdf
+9dbdd214bf9995c861c7039b5d597bdafdbe46d4913820304896cd8dfb0542c4  tests/fixtures/alex-kim-cv.pdf
+01ef234bed9866139c5609564ef4828e212997403b2d649efdea1fd69931f0b4  tests/fixtures/layla-mansour-cv-ar.pdf
+cbec377b9bd784d3307af7363548ef7148330a9eaa1d5370e19e7c1413783c93  tests/fixtures/sam-rivera-cv.docx
+992cb3d67c40c680827d6cf277d2e9fc01a42b62b8ec1bbd03cf22401d11ec68  tests/fixtures/taylor-brooks-scanned.pdf

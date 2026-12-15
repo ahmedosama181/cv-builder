@@ -1,0 +1,47 @@
+sources:
+  cv_en: sources/old-cv.translated.md
+  ans: sources/answers.md
+numbers:
+  "9+": {from_dates: true}
+  "12": {src: cv_en, quote: "12-storey residential building"}
+  "48": {src: ans, quote: "48 apartments"}
+  "6": {src: cv_en, quote: "team of 6 engineers and technicians"}
+  "2":
+    - {src: ans, quote: "2 weeks early"}
+    - {src: cv_en, quote: "concrete works at 2 schools"}
+meta:
+  name: Omar Al-Tamimi
+  headline: Senior Site Engineer | Residential Building Projects
+  headline_src: "cv_en ans"
+  location: Amman, Jordan
+  email: omar.altamimi@example.com
+summary:
+  src: "cv_en ans"
+  text: "Civil engineer with 9+ years of site experience on building and road projects, seeking a Project Engineer role in Dubai. Covers Primavera P6 planning, shop drawings, subcontractor coordination, payment certificates and client reporting in English. Supervised a 12-storey residential building that was handed over 2 weeks early."
+experience:
+  - company: Al-Rawabi Construction Company
+    location: Amman, Jordan
+    src: "cv_en ans"
+    roles:
+      - {title: Senior Site Engineer, start: Mar 2021, end: Present}
+    bullets:
+      - {src: "cv_en ans", text: "Supervised construction of a *12-storey residential building* with 48 apartments, handed over *2 weeks early* in March 2024."}
+      - {src: cv_en, text: "Lead a *team of 6* engineers and technicians."}
+      - {src: ans, text: "Update the weekly programme in *Primavera P6*."}
+      - {src: "cv_en ans", text: "Review *shop drawings* and mark them up in AutoCAD."}
+      - {src: "cv_en ans", text: "Coordinate *subcontractors* and prepare the weekly *client reports in English*."}
+  - company: Green Bridge Contracting
+    location: Zarqa, Jordan
+    src: "cv_en ans"
+    roles:
+      - {title: Site Engineer, start: Jul 2017, end: Feb 2021}
+    bullets:
+      - {src: cv_en, text: "Supervised *concrete works* at 2 schools."}
+      - {src: "cv_en ans", text: "Gave daily *toolbox talks* and applied site safety procedures at both schools, with *no lost-time injuries*."}
+      - {src: cv_en, text: "Carried out quantity take-offs and prepared monthly *payment certificates*."}
+skills:
+  - {group: Planning and drawings, src: "cv_en ans", items: "Primavera P6, AutoCAD, shop drawings, Excel"}
+  - {group: Site and commercial, src: "cv_en ans", items: "Subcontractor coordination, site safety, toolbox talks, quantity take-offs, payment certificates, client reporting"}
+education:
+  - {degree: Bachelor's degree in Civil Engineering, school: Al-Waha Applied University, start: "2012", end: "2017", src: "cv_en ans"}
+languages: {src: cv_en, text: "Arabic (native), English (very good)"}

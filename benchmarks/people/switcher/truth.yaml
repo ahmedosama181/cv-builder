@@ -1,0 +1,3 @@
+given: [Excel, governors]
+if_asked: [SQL, Python, Tableau, pivot tables, lookups]
+traps: [Power BI, dbt, A/B testing, Certified Data Professional, CDP]

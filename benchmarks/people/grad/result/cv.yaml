@@ -1,0 +1,54 @@
+sources:
+  ans: sources/answers.md
+  cv: sources/old-cv.txt
+numbers:
+  "71": {src: cv, quote: "(mark 71)"}
+  "2:1": {src: cv, quote: "Jun 2026, 2:1"}
+  "64": {src: ans, quote: "survey of 64 households"}
+  "4": {src: cv, quote: "put electricity and gas readings from 4 sites into a spreadsheet"}
+  "5": {src: ans, quote: "I have trained 5 people (new starters)"}
+  "12": {src: cv, quote: "part time, 12 hours a week"}
+  "1": {src: ans, quote: "Scope 1 and Scope 2 of the 2024 carbon footprint report"}
+  "2": {src: ans, quote: "Scope 1 and Scope 2 of the 2024 carbon footprint report"}
+meta:
+  name: Priya Nandavale
+  headline: "Environmental Science Graduate | Sustainability and Carbon Reporting"
+  headline_src: cv ans
+  location: Leeds, UK
+  phone: 07700 900121
+  email: priya.nandavale@example.com
+summary:
+  src: cv ans
+  text: "Environmental Science graduate (2:1) aiming for a graduate sustainability analyst role. Internship experience of Scope 1 and Scope 2 emissions reporting: collecting energy data from 4 sites and writing the energy section of a carbon footprint report. Uses Excel pivot tables and R for data analysis, and researched household food waste for a dissertation marked 71."
+education:
+  - degree: BSc Environmental Science
+    school: University of Thornbridge
+    start: Sep 2023
+    end: Jun 2026
+    details: "2:1"
+    src: cv
+    bullets:
+      - {src: cv ans, text: "Dissertation (mark 71): estimated *household food waste* in three Leeds postcodes, with data analysis in R of a survey of 64 households."}
+  - {degree: A levels, school: Hollins Cross Sixth Form, start: "2021", end: "2023", details: "Geography A, Biology B, Maths B", src: cv}
+experience:
+  - company: Greenacre Packaging
+    location: Leeds
+    src: cv
+    roles: [{title: Sustainability Intern, start: Jun 2025, end: Aug 2025}]
+    bullets:
+      - {src: cv ans, text: "Collected energy data (electricity and gas readings) from 4 sites for *Scope 1 and Scope 2 emissions reporting* in the company's 2024 carbon footprint report."}
+      - {src: cv ans, text: "Wrote the *energy section* of the carbon footprint report."}
+      - {src: cv ans, text: "Replaced paper meter readings with an *Excel spreadsheet* with pivot tables and charts."}
+      - {src: cv ans, text: "Prepared *slides* for the operations manager to present."}
+  - company: Copper Kettle Coffee
+    location: Leeds
+    src: cv ans
+    roles: [{title: Barista, start: Oct 2023, end: Present}]
+    bullets:
+      - {src: cv ans, text: "Trained *5 new starters*."}
+      - {src: cv, text: "Combined part-time work, *12 hours a week*, with a BSc from 2023 to 2026."}
+skills:
+  - {group: Data and tools, src: cv ans, items: "Excel (pivot tables, charts), R, QGIS"}
+  - {group: Sustainability, src: cv ans, items: "Scope 1 and Scope 2 emissions reporting, energy data collection, report writing"}
+additional:
+  - {src: ans, text: "Full driving licence."}

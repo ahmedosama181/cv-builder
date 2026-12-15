@@ -1,0 +1,14 @@
+# Conversations between a fresh Claude agent running the skill and another Claude session answering as the person.
+# Method and limits: README.md, part 2.
+date: 2026-12-15
+model: Claude Opus 5.5
+skill_version: 1.0.0 (just before release)
+setup: tools already installed; job ad supplied; web research skipped because the person asked for that; questions answered in chat
+claude_minutes: time Claude was working, from the opening message to the delivered PDF. Waiting for the person's answers isn't counted
+people:
+  # claims, stretched, invented: counted by a separate fresh agent that compared every CV line with cv.txt and person.md
+  grad:     {question_rounds: 3, questions: 9,  claude_minutes: 2.3, claims: 30, stretched: 0, invented: 0}
+  switcher: {question_rounds: 3, questions: 11, claude_minutes: 3.5, claims: 30, stretched: 0, invented: 0}
+  veteran:  {question_rounds: 3, questions: 11, claude_minutes: 3.4, claims: 36, stretched: 0, invented: 0}
+  chef:     {question_rounds: 3, questions: 12, claude_minutes: 2.8, claims: 30, stretched: 1, invented: 0}
+  arabic:   {question_rounds: 3, questions: 11, claude_minutes: 2.7, claims: 27, stretched: 1, invented: 0}

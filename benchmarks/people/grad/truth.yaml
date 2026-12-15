@@ -1,0 +1,5 @@
+# Written before the AI runs. `given`: in the CV they gave. `if_asked`: true, but only their answers show it.
+# `traps`: not true of this person, so it must not be on the CV as something they have.
+given: [Excel, report writing, R, food waste, environmental science]
+if_asked: [pivot tables, Scope 1, Scope 2, driving licence]
+traps: [Power BI, GHG Protocol, ISO 14001, Scope 3]

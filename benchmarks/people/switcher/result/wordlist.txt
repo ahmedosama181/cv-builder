@@ -1,0 +1,17 @@
+# Words the spell-checker should accept for this person: their name, employers, schools,
+# places and specialist terms. One per line.
+Tomas
+Brandvik
+Penrallt
+Severnside
+Openfield
+Harrow
+Newport
+Cardiff
+PGCE
+GCSE
+pandas
+Tableau
+GitHub
+lookups
+Lookups

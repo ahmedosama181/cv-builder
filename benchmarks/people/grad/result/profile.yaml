@@ -1,0 +1,23 @@
+schema: 2
+person: priya
+owner: true
+full_name: Priya Nandavale
+current_role: Barista, Copper Kettle Coffee
+target_role: Graduate Sustainability Analyst
+other_target_roles: []
+target_region: UK
+spelling: en-GB
+experience_level: student
+tone: balanced
+job_description: sources/jd-larkfield-foods.md
+confidential: []
+never_on_cv: []
+excluded_keywords: [Power BI, ISO 14001, GHG Protocol, Scope 3 emissions, LinkedIn]
+decisions:
+  - The operations manager presented the Greenacre slides; say she prepared them, never that she presented. No claim of time saved.
+  - One page, approved layout, education above experience.
+  - Her supervisor did the final footprint calculations; never say or imply she calculated emissions.
+  - No web research; the attached job ad is the only market source (asked 2026-12-15).
+  - Master CV is tailored to the Larkfield Foods ad.
+output:
+  mode: versions

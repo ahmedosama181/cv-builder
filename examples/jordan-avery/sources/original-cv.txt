@@ -1,0 +1,18 @@
+JORDAN AVERY
+Manchester, UK · +44 7700 900417 · jordan.avery@example.com · linkedin.com/in/jordan-avery-example
+
+EXPERIENCE
+Marketing Analyst, Brightwater Retail Group, Manchester (March 2022 – Present)
+- Own weekly campaign reporting for the email and paid social teams (12 campaigns a month).
+- Built a customer segmentation in SQL and Python that the CRM team now uses for every send.
+- Ran A/B tests on subject lines; best test lifted open rate by 9%.
+
+Junior Data Analyst, Kestrel Insights, Leeds (September 2020 – February 2022)
+- Cleaned and joined survey data for retail clients in Excel and SQL.
+- Prepared charts and slides for client workshops.
+
+EDUCATION
+BSc Economics, University of Westmere, 2017 – 2020. First-class honours.
+
+SKILLS
+SQL, Python (pandas), Excel, Google Analytics 4, Looker Studio, A/B testing, Tableau (basic)

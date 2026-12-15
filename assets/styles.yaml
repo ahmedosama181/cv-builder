@@ -1,0 +1,99 @@
+# Layout options. `defaults` is the approved ATS-friendly layout; a person's style.yaml only
+# stores what they changed. `cvb.py style <person>` shows these with pros and cons;
+# `cvb.py style <person> --check` warns when a choice hurts ATS parsing or readability.
+defaults:
+  font: Lato
+  accent: "#1F3A5F"
+  text_size: 10.2
+  paper: a4
+  page_limit: 2
+  photo: null
+  section_order: [summary, experience, volunteering, projects, skills, education, certifications, awards, publications, languages, additional]
+  hidden: []
+  titles: {}
+
+options:
+  font:
+    Lato:
+      pros: Modern, very readable at small sizes; the approved default.
+      cons: None for ATS.
+    Carlito:
+      pros: Same proportions as Calibri, which most recruiters know from Word CVs.
+      cons: Looks more ordinary; fits a little more text per line.
+    Libertinus Serif:
+      pros: Classic serif; suits law, academia and traditional finance.
+      cons: Serifs are a bit harder to read on screens at 10pt.
+  accent:
+    '#1F3A5F':
+      name: Navy (default)
+      pros: Calm and professional; prints well in grey.
+      cons: None.
+    '#1B5E4B':
+      name: Forest green
+      pros: Distinctive but still conservative.
+      cons: None.
+    '#7A1F2B':
+      name: Burgundy
+      pros: Warm; common in law and consulting.
+      cons: None.
+    '#2D3748':
+      name: Charcoal
+      pros: The most neutral; almost black.
+      cons: Less visual structure.
+    '#4B2E83':
+      name: Deep purple
+      pros: Creative but readable.
+      cons: Can feel informal in conservative sectors.
+    custom:
+      pros: Any brand colour.
+      cons: Pale colours fail the contrast check; headings must stay readable in grey print.
+  text_size:
+    '10.2':
+      pros: Default; fits 2 pages of senior content.
+      cons: None.
+    '10.8':
+      pros: Easier to read; fills a 1-page CV with less content nicely.
+      cons: Fits about 6% less text.
+    '9.8':
+      pros: Fits a little more.
+      cons: Below 10pt some recruiters find it small; never go lower.
+  paper:
+    a4:
+      pros: Standard everywhere except the US and Canada.
+      cons: None.
+    us-letter:
+      pros: Standard in the US and Canada.
+      cons: Prints with a margin shift on A4 printers.
+  page_limit:
+    '1':
+      pros: Preferred. Recruiters read one page in full; expected for students, fresh graduates, under ~5 years and in the US.
+      cons: Senior people may have to drop good material.
+    '2':
+      pros: The maximum. Fine for 5+ years when one page would drop strong content.
+      cons: Page 2 is read less carefully; put the strongest content on page 1.
+    '3':
+      pros: Only if the person insists after being warned (some academic or medical CVs).
+      cons: Above the 2-page maximum; most recruiters stop reading after page 2. Keep aiming for 2.
+      ats_warning: true
+  photo:
+    'off':
+      pros: Expected in the UK, US, Canada, Ireland and Australia (anti-discrimination norms); many ATS ignore or mis-read images.
+      cons: Some GCC and continental European employers expect one.
+    'on':
+      pros: Common in the GCC, Germany, France and parts of Asia.
+      cons: UK/US recruiters may discard CVs with photos; the ATS cannot read the image.
+      ats_warning: true
+
+# Headings ATS parsers recognise. A custom title outside this list triggers a warning.
+standard_titles:
+  summary: [Summary, Professional Summary, Profile, Professional Profile, Career Summary]
+  experience: [Experience, Work Experience, Professional Experience, Employment History, Career History]
+  volunteering: [Volunteering, Volunteer Experience, Community Involvement]
+  projects: [Projects, Selected Projects, Key Projects]
+  skills: [Skills, Key Skills, Core Skills, Technical Skills, Skills and Tools]
+  education: [Education, Education and Training, Academic Background]
+  certifications: [Professional Certifications, Certifications, Licences and Certifications, Licenses and Certifications, Certificates, Professional Registration, Registration and Certifications]
+  awards: [Awards, Honours and Awards, Honors and Awards, Achievements]
+  publications: [Publications, Research and Publications]
+  languages: [Languages]
+  additional: [Additional Information, Other Information, Interests]

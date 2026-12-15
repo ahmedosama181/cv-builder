@@ -1,0 +1,54 @@
+# Customising the look, and versions per role
+
+The default is the approved ATS-friendly layout: single column, Lato, navy headings, A4, 2 pages max, no photo.
+Choices are saved in `~/cv-data/<person>/style.yaml` (only what changed). They're never saved in the skill.
+
+## Offering choices
+1. `CVB style <person> --options` prints every option with its pros and cons.
+2. Ask with AskUserQuestion, at most 4 questions per round. Put the current or default value first as "(Recommended)",
+   and keep the pros and cons to one short line each.
+3. Save: `CVB style <person> --set key=value [key=value ...]`. It refuses unsafe values, such as unreadable colours or
+   unknown fonts. It prints ⚠ for choices that hurt ATS parsing or readability: repeat that warning to the person in
+   plain words before you build.
+4. Rebuild and show the new preview.
+
+| Option | Key | Values | Notes |
+|---|---|---|---|
+| Section order | `section_order` | the full list of sections in the new order | Education before experience suits students and fresh graduates only (⚠ otherwise) |
+| Hide a section | `hidden` | list, e.g. `[languages]` | Hiding experience or education ⚠ |
+| Headings | `titles` | e.g. `{summary: Profile}` | Only standard ATS headings: anything else ⚠ |
+| Accent colour | `accent` | presets or any hex | Must have contrast ≥ 4.5:1 on white (pale colours are refused) |
+| Font | `font` | `Lato` · `Carlito` · `Libertinus Serif` | All embedded and ATS-safe |
+| Text size | `text_size` | 9.5–11.5 (default 10.2) | Below 10 ⚠ |
+| Paper | `paper` | `a4` · `us-letter` | US/Canada use Letter |
+| Page limit | `page_limit` | 1 (preferred) · 2 (maximum) · 3 | 3 only if they insist after a warning ⚠; keep aiming for 2 |
+| Photo | `photo` | path inside their folder, e.g. `sources/photo.jpg`, or `null` | ⚠ ATS and UK/US norms; ask the region first |
+| Tone | profile `tone` | `concise` · `balanced` · `energetic` | Wording only; facts never change |
+
+Examples:
+- `CVB style sara --set accent='"#1B5E4B"' font=Carlito`
+- `CVB style sara --set hidden='[languages]'`
+- `CVB style sara --set reset` (back to the default layout)
+
+**Never** offer two columns, tables, icons, skill bars, or text in images. They break ATS reading order, so the
+template doesn't support them.
+
+## Versions per target role (variants)
+
+"Tailor it to this job ad": keep the master CV general and make a version for the ad (recommended), unless they say the
+master itself should change. To show what a version changes, run `CVB summary <person> --variant <v>` and
+`CVB diff <person> --variant <v>`.
+
+One master profile, with one small file per target role or job ad. Facts stay shared, so a correction fixes every version.
+
+1. `CVB variant <person> new <slug> --role "Senior BI Developer" [--region "UAE"] [--jd sources/jd-acme.md]`
+2. Edit `variants/<slug>.yaml`:
+   - `override:` replaces whole top-level parts of `cv.yaml` for this version: typically `summary`, `skills`, and
+     `experience` with reordered or reselected bullets.
+   - `meta:` inside `override` merges field by field, so you can override just the `headline`.
+   - `style:` changes the look for this version only, e.g. `page_limit: 1` for a US job.
+3. Run `CVB match <person> <jd-or-research> --variant <slug>`, then `CVB build <person> --variant <slug>`.
+
+Every bullet in an override still needs its `src`, and every number its registry entry. A version may **select and
+reword**; it may never add facts the master doesn't support. Output files carry the role name and their own version
+numbers.

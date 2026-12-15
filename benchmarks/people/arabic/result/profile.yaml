@@ -1,0 +1,21 @@
+schema: 2
+person: omar
+owner: true
+full_name: Omar Al-Tamimi
+current_role: Senior Site Engineer, Al-Rawabi Construction Company
+target_role: Project Engineer
+other_target_roles: []
+target_region: UAE
+spelling: en-GB
+experience_level: mid
+tone: balanced
+job_description: sources/jd-sandpiper-project-engineer.md
+confidential: []
+never_on_cv: []
+excluded_keywords: ["BIM / Revit", BIM, Revit, FIDIC contracts, FIDIC, LEED, PMP, UAE experience, Quantity surveying, linkedin]
+decisions:
+  - "No web search (their request, 2026-12-15): research comes from the job ad only."
+  - "Say quantity take-offs, never quantity surveying (2026-12-15)."
+  - "Email only: no phone, no LinkedIn. One page, standard layout, no photo (2026-12-15)."
+output:
+  mode: versions

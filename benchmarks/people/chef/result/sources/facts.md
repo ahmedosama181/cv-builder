@@ -1,0 +1,12 @@
+# Facts (all from `cv` = sources/old-cv.extracted.txt, Luis's own notes)
+- Luis Ferreday, Bristol, 07700 900467, luis.ferreday@example.com
+- Head Chef, The Saltmarsh Inn, Bristol, Feb 2020 to now. Pub restaurant with rooms, 90 seats
+- Sous Chef, Brasserie Colmar, Bath, 2016 (month missing) to Jan 2020
+- Chef de Partie, Aldwick Hotel, Bath, 2013 to 2016 (months missing)
+- Commis Chef, Aldwick Hotel, Bath, 2011 to 2013 (months missing)
+- Runs the kitchen, 11 staff, rota and ordering
+- 2 AA Rosettes in 2023; food hygiene rating 5 every year
+- Wrote a new menu that changes every season, mostly local suppliers
+- Got food cost down (no figure)
+- Level 3 Professional Cookery, City of Wexcombe College, 2011
+- Level 3 food safety certificate (issuer and date missing)

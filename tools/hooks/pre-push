@@ -1,0 +1,8 @@
+#!/bin/sh
+# Before every push: scan all tracked files and every file version in the whole history.
+ROOT="$(git rev-parse --show-toplevel)"
+PY="$ROOT/.venv/bin/python"; [ -x "$PY" ] || PY="$ROOT/.venv/Scripts/python.exe"; [ -x "$PY" ] || PY=python3
+for MODE in --repo --git-history; do
+  OUT="$("$PY" "$ROOT/tools/scan.py" $MODE "$ROOT" 2>&1)" || { echo "$OUT"; echo "✗ Push blocked by the privacy scan."; exit 1; }
+  echo "$OUT" | grep -E "^# |Files scanned|## Result"
+done

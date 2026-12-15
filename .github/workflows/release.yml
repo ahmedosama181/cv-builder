@@ -1,0 +1,56 @@
+name: Release
+# Push a tag such as v1.2.3 (the same number as the VERSION file): builds the zip and its checksum, and publishes them.
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: "python -m pip install -q --only-binary=:all: -r assets/requirements.lock"
+      - name: The tag, VERSION and CHANGELOG must agree
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python tools/check_docs.py --tag "$TAG" --notes notes.md
+      - name: Scan files and history
+        run: python tools/scan.py --repo . && python tools/scan.py --git-history .
+      - name: Build the zip and its SHA-256
+        run: python tools/release.py
+      - name: Test the zip (install, update, rollback, build)
+        run: python tests/test_update.py && python tests/run_matrix.py --only A3,CORE,E1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            dist/*.zip
+            dist/*.sha256
+            notes.md
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name release --dir out
+          cd out/dist && sha256sum -c ./*.sha256
+          cp "cv-builder-${TAG#v}.zip" cv-builder.zip   # same file under a fixed name, for the install commands
+          cd ..
+          gh release create "$TAG" dist/*.zip dist/*.sha256 --title "cv-builder ${TAG#v}" --notes-file notes.md --verify-tag

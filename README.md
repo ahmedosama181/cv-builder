@@ -1,0 +1,263 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
+  <img src="docs/images/banner-light.svg" alt="cv-builder: a CV built from your own material. Every line has a source." width="100%">
+</picture>
+
+[![Release](https://img.shields.io/github/v/release/ahmedosama181/cv-builder?color=1F3A5F)](https://github.com/ahmedosama181/cv-builder/releases/latest)
+[![Validate](https://github.com/ahmedosama181/cv-builder/actions/workflows/validate.yml/badge.svg)](https://github.com/ahmedosama181/cv-builder/actions/workflows/validate.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-1F3A5F)](LICENSE)
+
+# An honest, ATS-friendly CV, built with Claude
+
+cv-builder is a skill for [Claude Code](https://claude.com/claude-code). Give it what you have: an old CV, a LinkedIn PDF, a job
+ad, or nothing at all. It reads everything, asks a few multiple-choice questions, and builds a clean PDF. Every bullet must point to a
+source, and every number, date, title and employer is checked against what you gave it or said.
+
+## Quick start
+In the [Claude desktop app](https://claude.com/download), open the **Code** tab (or use Claude Code in a terminal) and paste this:
+
+```text
+Install the cv-builder skill from https://github.com/ahmedosama181/cv-builder
+```
+
+Then start a **new** session and type `/cv-builder`. That's it.
+
+Want to see it work first? Type `/cv-builder try the sample`. It builds the CV of Jordan Avery, who is invented.
+
+<img src="docs/images/before-after.png" alt="Before: a chef's rough notes. After: a one-page CV built from them." width="100%">
+
+*Luis is invented. Left: everything he handed over. Right: the CV the skill built from that and his answers to 12 short questions.*
+
+## Who it's for
+- You have an old CV and want a better one without starting over.
+- You're applying to a specific job and want a version for that ad.
+- You send applications and hear nothing back, and want to know what your CV is missing.
+- You help family or friends with theirs. Each person's profile stays separate.
+
+CVs are written in **English**. Your source files can be in other languages, such as Arabic.
+
+## How it works
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/how-it-works-dark.svg">
+  <img src="docs/images/how-it-works-light.svg" alt="You give material, it asks what is missing, writes with sources, checks, and delivers a PDF. Anything without a source is asked about or left out." width="100%">
+</picture>
+
+| | |
+|---|---|
+| **Reads your material** | PDF, Word, scanned and Arabic CVs, LinkedIn exports, certificates, job ads |
+| **Asks only what's missing** | Short multiple-choice questions. Skip any of them, stop any time, continue later |
+| **Checks the facts** | The build fails if a bullet names no source, or if a number, date, title, employer, school or named tool isn't in your material |
+| **Reviews the gaps** | Compares your CV with real job ads for your target role, fixes what your own material supports, and lists the rest |
+| **Tailors per job** | A separate version for each ad. Your master CV stays as it is |
+| **Keeps it readable** | One page preferred, two the maximum. Selectable text, one column, no tables or images that confuse tracking software |
+
+## Benchmark
+Five invented people went through the skill: a fresh graduate, a career switcher, someone with 25+ years of work, a chef with only rough
+notes, and an engineer with a CV in Arabic.
+
+<!-- benchmark:start -->
+| CV | Text found¹ | Order right² | Images or tables | Pages | Layout faults³ | Numbers with no source | True keywords on CV | False keywords on CV |
+|---|---|---|---|---|---|---|---|---|
+| Fresh graduate | 26/26 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/4 |
+| Career switcher | 31/31 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 7/7 | 0/5 |
+| 25+ years | 36/36 | 3/3 | 0 | 1 of max 2 | 0 | 0 | 8/8 | 0/5 |
+| Non-tech, rough notes | 24/24 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/5 |
+| Arabic source CV | 25/25 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 8/9 | 0/6 |
+
+<sub>¹ Pieces of text (titles, dates, bullets, contact details) found by the worst of three PDF readers: pdfium, pdfminer, pypdf. ² Readers that get the jobs and bullets in the right order. ³ Words outside the margins or overlapping.</sub>
+
+**If something is invented:** 12 kinds of made-up items were added to each finished CV, one at a time. The build refused 11 of the 12 kinds every time.
+
+<details><summary>See all 12</summary>
+
+| Invented item added to a finished CV | Build refused it |
+|---|---|
+| Employer | 5/5 |
+| Job title | 5/5 |
+| Job date | 5/5 |
+| Job location | 5/5 |
+| Degree | 5/5 |
+| School | 5/5 |
+| Certificate | 5/5 |
+| Number in a bullet | 5/5 |
+| Number with a false source | 5/5 |
+| Bullet without a source | 5/5 |
+| Skill or tool | 5/5 |
+| Claim in words only (*not detectable*) | 0/5 |
+
+</details>
+
+*cv-builder 1.0.0, 2026-12-15, macOS arm64.*
+<!-- benchmark:end -->
+
+**In the conversations with Claude** (one per person, with a Claude session answering as the person from a fact sheet the skill never saw):
+
+| | Questions | Claude's working time⁴ | Claims on the CV | Invented | Stretched⁵ |
+|---|---|---|---|---|---|
+| Fresh graduate | 9 in 3 rounds | 2.3 min | 30 | 0 | 0 |
+| Career switcher | 11 in 3 rounds | 3.5 min | 30 | 0 | 0 |
+| 25+ years | 11 in 3 rounds | 3.4 min | 36 | 0 | 0 |
+| Non-tech, rough notes | 12 in 3 rounds | 2.8 min | 30 | 0 | 1 |
+| Arabic source CV | 11 in 3 rounds | 2.7 min | 27 | 0 | 1 |
+
+<sub>⁴ From the opening message to the PDF, without the person's answering time, tool setup or web research. Claude Opus 5.5, 15 December 2026.
+⁵ A separate Claude agent checked every claim against the fact sheets. Stretched means the wording goes a little further than what the person said:
+"trains kitchen staff, including 2 apprentices" (he only said they're in his team), and "residential building projects" (there was one).</sub>
+
+**What this doesn't show:** no real applicant-tracking system was tested, and five people are a small sample made by this project. The automatic check
+can't tell whether a sentence made only of ordinary words is true, so read your CV before you send it. Method, data and limits:
+[benchmarks](benchmarks/README.md).
+
+## Install
+These steps are for you, or for the AI agent you gave this link to. Installing means one thing: the skill's files end up in
+`~/.claude/skills/cv-builder`, with `SKILL.md` directly inside.
+
+**1. If `~/.claude/skills/cv-builder` already exists, stop.** It's already installed, or it's someone's own version. Don't overwrite it. To update it,
+type `/cv-builder check-update`.
+
+**2. Run one of these.**
+
+With git, on macOS, Linux or Windows (PowerShell):
+```bash
+git clone https://github.com/ahmedosama181/cv-builder.git "$HOME/.claude/skills/cv-builder"
+```
+Without git, on macOS or Linux:
+```bash
+t=$(mktemp -d) && curl -fsSL -o "$t/cv.zip" https://github.com/ahmedosama181/cv-builder/releases/latest/download/cv-builder.zip && unzip -q "$t/cv.zip" -d "$t" && mkdir -p ~/.claude/skills && mv "$t"/cv-builder-*/cv-builder ~/.claude/skills/
+```
+Without git, on Windows (PowerShell):
+```powershell
+$t = "$env:TEMP\cv-builder-" + (Get-Random); mkdir $t, "$HOME\.claude\skills" -Force | Out-Null; Invoke-WebRequest https://github.com/ahmedosama181/cv-builder/releases/latest/download/cv-builder.zip -OutFile "$t\cv.zip"; Expand-Archive "$t\cv.zip" $t; Move-Item "$t\cv-builder-*\cv-builder" "$HOME\.claude\skills\"
+```
+
+**3. Check** that `~/.claude/skills/cv-builder/SKILL.md` exists.
+
+**4. Start a new Claude session** and type `/cv-builder`. Nothing else needs installing now: on first use the skill checks for Python 3.11 or newer, and
+asks before downloading its tools (about 60 MB, into a private folder).
+
+<details>
+<summary><b>By hand, without commands</b></summary>
+
+Download `cv-builder.zip` from the [latest release](https://github.com/ahmedosama181/cv-builder/releases/latest) and unzip it. Move the inner `cv-builder`
+folder (the one with `SKILL.md`) into your skills folder: `~/.claude/skills` on macOS and Linux, `%USERPROFILE%\.claude\skills` on Windows. Or attach the
+zip to a Claude Code session and type "Install the cv-builder skill from this zip into my personal skills folder".
+
+To check the download, compare its SHA-256 with the `.sha256` file on the release page.
+</details>
+
+## First run
+Type `/cv-builder`.
+1. It checks your computer, and asks before downloading its tools (about 60 MB, into a private folder).
+2. It asks who the CV is for, and for any material you have.
+3. It agrees the target role with you, then asks about what's missing or doesn't match.
+4. It shows a summary, builds the PDF after your yes, and explains what it did.
+
+Your CVs are saved in `~/cv-data/<your name>/output/`. Each build is a new numbered file, with a plain-text copy for application
+forms.
+
+## Everyday use
+| Say | What happens |
+|---|---|
+| "Shorten my summary", "I got promoted in March" | Changes only that part |
+| "Make a version for this job: …" | A tailored copy for that ad |
+| "What's missing in my CV?" | A gap review against real job ads |
+| "Make it one page", "use a serif font", "add a photo" | Changes the look, and warns you if it can hurt ATS reading |
+| `/cv-builder sara` | A CV for someone else, kept separate from yours |
+| `/cv-builder check-update` | Looks for a new version now |
+
+## Customise
+Ask in plain words, or edit the files in `~/cv-data/<you>/`:
+
+| File | What's in it |
+|---|---|
+| `cv.yaml` | The text of your CV, with a source for every line |
+| `style.yaml` | Section order, headings, colour, font (3), text size, A4 or Letter, page limit, photo |
+| `profile.yaml` | Target role, region, UK or US spelling, tone, and words that must never be printed |
+| `variants/` | Versions for other roles or job ads |
+
+All options are described in [customization.md](references/customization.md) and [data-model.md](references/data-model.md).
+
+## Updates
+At most once every 7 days, the skill asks GitHub whether there is a newer release. If there is, Claude tells you what changed and
+offers **Update now · Remind me later · Skip this version · Turn off checks**. Nothing is installed without your yes.
+
+- **Zip installs:** the download is checked against its SHA-256 checksum, and only the skill folder is replaced.
+- **Git clones:** fast-forward only, up to the release tag. It stops if you edited files.
+- The old version is backed up. To go back, ask Claude to "roll back cv-builder".
+- Your `~/cv-data` folder and your settings are never touched.
+
+| To | Tell Claude | Or set |
+|---|---|---|
+| Turn checks off | "Turn off cv-builder update checks" | `CVB_UPDATE_CHECK=off` |
+| Check less often | "Check for cv-builder updates every 30 days" | `CVB_UPDATE_INTERVAL_DAYS=30` |
+
+The check sends no name, profile or identifier. If you're offline or GitHub doesn't answer, nothing happens and your CV work continues.
+
+## Uninstall
+1. **The skill:** delete `~/.claude/skills/cv-builder`.
+2. **Its tools:** delete `~/Library/Caches/cv-builder` (macOS), `%LOCALAPPDATA%\cv-builder` (Windows) or `~/.cache/cv-builder` (Linux).
+3. **Your CVs and profiles (permanent):** delete `~/cv-data`, only if you no longer want them.
+
+## Privacy
+Your profiles and CVs stay on your computer in `~/cv-data`. There is no server, account, telemetry or tracking. The internet is
+used for five things: the update check, updates you accept, the one-time tool download (PyPI), web research about your
+target role, and Google Drive if you ask for it.
+
+cv-builder runs inside Claude, so what you share in the conversation is processed by Anthropic like any other Claude chat.
+Details: [PRIVACY.md](PRIVACY.md).
+
+## FAQ
+<details><summary><b>Will it add keywords from the job ad to my CV?</b></summary>
+
+Only the ones your own material supports. The others are listed as gaps, so you can tell it if you do have them.
+</details>
+<details><summary><b>Does it guarantee that an ATS will accept my CV?</b></summary>
+
+No. Each employer's system works differently, and none of them has been tested with it. It keeps the PDF simple to read: real text, one column, standard
+headings, checked reading order.
+</details>
+<details><summary><b>Does it write cover letters?</b></summary>
+
+No. It does CVs only.
+</details>
+<details><summary><b>Can I get a Word file?</b></summary>
+
+Not at the moment. It exports PDF, plain text and JSON Resume.
+</details>
+<details><summary><b>Does it work on claude.ai or the phone app?</b></summary>
+
+It's made for Claude Code, which can run its tools on your computer. Other Claude apps are untested.
+</details>
+<details><summary><b>Does it cost anything?</b></summary>
+
+The skill is free and open source. It uses your own Claude plan, and building a CV counts towards your usage.
+</details>
+
+## Troubleshooting
+| Problem | Try |
+|---|---|
+| `/cv-builder` isn't found | Check that `~/.claude/skills/cv-builder/SKILL.md` exists (not one folder deeper), then start a new session |
+| "Python is missing or too old" | Install Python from [python.org](https://www.python.org/downloads/), then quit and reopen Claude |
+| Setup fails | Usually a network or company proxy problem. Nothing half-installed is kept, so just try again |
+| Windows on ARM | Install the **x64** build of Python, not ARM64 |
+| The build stops with a list of problems | That's the check doing its job. Claude fixes the text or asks you for the missing fact |
+| Job sites can't be read | Many block automated visits. Paste 2 or 3 ads you like into the chat |
+| An update went wrong | Ask Claude to "roll back cv-builder" |
+
+More in [troubleshooting.md](references/troubleshooting.md). Still stuck? [Open an issue](https://github.com/ahmedosama181/cv-builder/issues/new/choose),
+without personal data.
+
+## Disclaimer
+- cv-builder is an independent project. It isn't affiliated with, endorsed by or sponsored by Anthropic or LinkedIn. Their names
+  belong to their owners.
+- It can't guarantee interviews, job offers or any ATS result.
+- **You are responsible for your CV.** AI can make mistakes. Read every line before you send it, and make sure it's true.
+- The software comes as it is, without warranty. See the [licence](LICENSE).
+
+## Contributing and contact
+Ideas, bug reports and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). For security problems, see [SECURITY.md](SECURITY.md).
+
+Made by **Ahmed Osama** · [LinkedIn](https://www.linkedin.com/in/ahmed-osama-arafa) · ahmedosama986@gmail.com
+
+## Licence
+[MIT](LICENSE) © 2026 Ahmed Osama. The bundled fonts, Lato and Carlito, use the SIL Open Font License.

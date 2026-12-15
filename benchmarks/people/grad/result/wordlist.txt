@@ -1,0 +1,12 @@
+# Words the spell-checker should accept for this person: their name, employers, schools,
+# places and specialist terms. One per line.
+Priya
+Nandavale
+Thornbridge
+Hollins
+Greenacre
+Larkfield
+QGIS
+BSc
+GHG
+Barista

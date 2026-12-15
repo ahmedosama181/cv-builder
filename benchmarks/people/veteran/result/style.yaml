@@ -1,0 +1,3 @@
+# Layout choices for this person. Empty = the approved ATS-friendly layout.
+# Change with: cvb.py style <person> --set key=value   (see: cvb.py style <person> --options)
+{}

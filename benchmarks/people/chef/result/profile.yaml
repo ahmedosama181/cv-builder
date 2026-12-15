@@ -1,0 +1,25 @@
+schema: 2
+person: luis
+owner: true
+full_name: Luis Ferreday
+current_role: Head Chef, The Saltmarsh Inn
+target_role: Executive Chef
+other_target_roles: []
+target_region: UK
+spelling: en-GB
+experience_level: senior
+tone: balanced
+job_description: sources/jd-wrenfield-house.md
+confidential: []
+never_on_cv: []
+excluded_keywords:
+  - "P&L responsibility"
+  - multi-site kitchens
+  - Michelin experience
+  - opening a new restaurant
+decisions:
+  - No online research (Luis asked to use only the advert).
+  - Start months of the pre-2020 jobs are unknown; show those jobs with years only, never a guessed month.
+  - Food cost percentages and the weekly food order figure may be printed (Luis, 2026-12-15).
+output:
+  mode: versions

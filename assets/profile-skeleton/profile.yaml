@@ -1,0 +1,19 @@
+# cv-builder profile. Every field is explained in references/data-model.md.
+schema: 2
+person: null
+owner: false               # true = the person who owns this computer (the default profile)
+full_name: null
+current_role: null
+target_role: null          # drives research, keywords and the file name
+other_target_roles: []     # each can get its own version (variants/)
+target_region: null        # e.g. "UK", "UAE", "Germany", "Global"
+spelling: en-GB            # en-GB or en-US; the build enforces it
+experience_level: null     # student | early | mid | senior | veteran | switcher
+tone: balanced             # concise | balanced | energetic (wording only; facts never change)
+job_description: null      # e.g. sources/jd-acme.md (with `keywords:` front matter)
+confidential: []           # client, deal or project names and figures that must never print
+never_on_cv: []            # anything else to keep off (an employer, a gap reason, a nickname)
+excluded_keywords: []      # skills they declined: never suggested again
+decisions: []              # standing choices, e.g. "summary is their own text, keep word for word"
+output:
+  mode: versions           # versions (dated, numbered, never overwritten) or single (one fixed file)

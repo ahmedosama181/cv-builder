@@ -1,0 +1,21 @@
+# Pinned packages for cv-builder's private environment (installed by `cvb.py setup --yes`).
+# Wheels only: every version here has one for Python 3.11 to 3.15 on macOS (Apple and Intel), Windows x64 and Linux.
+# Licences: Typst Apache-2.0, pdfplumber/pdfminer.six MIT, pypdfium2 Apache-2.0/BSD,
+# Pillow MIT-CMU, PyYAML MIT, pyspellchecker MIT, python-docx MIT, fonttools MIT.
+typst==0.15.2
+pdfplumber==0.11.11
+pdfminer.six==20260107
+pypdfium2==5.15.2
+pillow==13.0.0
+PyYAML==6.0.5
+pyspellchecker==0.8.3
+python-docx==1.2.0
+lxml==6.2.1
+typing_extensions==4.16.0
+fonttools==4.69.1
+charset-normalizer==3.5.3
+cryptography==51.0.1 ; sys_platform != "darwin" or platform_machine != "x86_64"
+# Newer versions have no ready-made build for Intel Macs. Only used to open password-protected PDFs.
+cryptography==48.0.1 ; sys_platform == "darwin" and platform_machine == "x86_64"
+cffi==2.1.1
+pycparser==3.12

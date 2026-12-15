@@ -1,0 +1,45 @@
+sources:
+  cv: sources/original-cv.txt
+  ans: sources/answers.md
+numbers:
+  "12": {src: cv, quote: "12 campaigns a month"}
+  "9%": {src: cv, quote: "lifted open rate by 9%"}
+  "6": {src: ans, quote: "CRM team of 6 people"}
+  "4": {src: cv, quote: "Google Analytics 4"}
+meta:
+  name: Jordan Avery
+  headline: Marketing Analyst | CRM and Campaign Analytics
+  headline_src: cv
+  location: Manchester, UK
+  phone: "+44 7700 900417"
+  email: jordan.avery@example.com
+  linkedin: linkedin.com/in/jordan-avery-example
+summary:
+  src: cv ans
+  text: >-
+    Marketing analyst with four years in retail and research analytics. Turns campaign and
+    customer data into segments, tests and weekly reporting that marketing teams act on, using
+    SQL, Python and Google Analytics 4.
+experience:
+  - company: Brightwater Retail Group
+    location: Manchester, UK
+    src: cv
+    roles:
+      - {title: Marketing Analyst, start: Mar 2022, end: Present}
+    bullets:
+      - {src: cv ans, text: "Own *weekly campaign reporting* for the email and paid social teams, covering about 12 campaigns a month."}
+      - {src: cv ans, text: "Built a *customer segmentation in SQL and Python* that a CRM team of 6 now uses for every send."}
+      - {src: cv, text: "Ran *A/B tests on subject lines*; the best test lifted the open rate by 9%."}
+  - company: Kestrel Insights
+    location: Leeds, UK
+    src: cv
+    roles:
+      - {title: Junior Data Analyst, start: Sep 2020, end: Feb 2022}
+    bullets:
+      - {src: cv, text: "Cleaned and joined *retail survey data* in Excel and SQL for client projects."}
+      - {src: cv, text: "Prepared charts and slides for *client workshops*."}
+skills:
+  - {group: Analytics, src: cv, items: "SQL, Python (pandas), Excel, A/B testing"}
+  - {group: Marketing tools, src: cv, items: "Google Analytics 4, Looker Studio"}
+education:
+  - {degree: BSc Economics (First-class honours), school: University of Westmere, start: "2017", end: "2020", src: cv}

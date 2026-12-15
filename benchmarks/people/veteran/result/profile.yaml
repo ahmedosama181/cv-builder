@@ -1,0 +1,25 @@
+schema: 2
+person: margaret
+owner: true
+full_name: Margaret Okoro-Reed
+current_role: Supply Chain Manager, Hallamgate Foods
+target_role: Head of Supply Chain
+other_target_roles: []
+target_region: UK
+spelling: en-GB
+experience_level: veteran
+tone: balanced
+job_description: sources/jd-merrowdale-head-of-supply-chain.md
+confidential: []
+never_on_cv: []
+excluded_keywords: [MCIPS or a degree, MCIPS, Lean Six Sigma, International supply chain experience, Customs and import experience, Power BI]
+decisions:
+  - No web research (her request); the job ad is the only market source.
+  - The master CV is tailored to the Merrowdale Head of Supply Chain ad, the one job she is applying for.
+  - S&OP leadership is claimed only for the interim period; in her own job she attends.
+  - Pre-2009 jobs on one Earlier career line; the Admin Assistant job (1999-2001) is left out (her choice).
+  - Left out with her agreement - forklift licence (expired), first aid 2008, Word, Outlook, PowerPoint, interests, references line.
+  - Hallamgate Foods money figures may be printed (confirmed 2026-12-15).
+  - Standard layout, one page, no photo.
+output:
+  mode: versions

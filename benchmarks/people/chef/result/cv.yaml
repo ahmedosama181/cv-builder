@@ -1,0 +1,59 @@
+sources:
+  cv: sources/old-cv.extracted.txt
+  ans: sources/answers.md
+numbers:
+  "90": {src: cv, quote: "90 seats"}
+  "11": {src: cv, quote: "11 staff"}
+  "2":
+    - {src: cv, quote: "2 AA rosettes in 2023"}
+    - {src: ans, quote: "2 apprentices in the team now, both finished their level 2"}
+    - {src: ans, quote: "both finished their level 2"}
+  "5": {src: cv, quote: "food hygiene rating 5 every year"}
+  "3":
+    - {src: cv, quote: "level 3 professional cookery"}
+    - {src: cv, quote: "level 3 food safety certificate"}
+  "34%": {src: ans, quote: "food cost went from about 34% to 29% of sales"}
+  "29%": {src: ans, quote: "food cost went from about 34% to 29% of sales"}
+  "9,000": {src: ans, quote: "orders about £9,000 of food a week"}
+  "120": {src: ans, quote: "weddings up to 120 guests"}
+  "10": {src: ans, quote: "about 10 a year"}
+meta:
+  name: Luis Ferreday
+  headline: Head Chef | AA Rosettes, Seasonal Menus and Weddings
+  headline_src: cv ans
+  location: Bristol
+  phone: "07700 900467"
+  email: luis.ferreday@example.com
+summary:
+  src: cv ans
+  text: >-
+    Head chef whose kitchen was awarded 2 AA Rosettes in 2023, leading a team of 11 staff at a 90-seat pub
+    restaurant with rooms. Experienced in menu development with seasonal, local produce, food cost control,
+    allergen management and weddings for up to 120 guests. Has worked up from commis chef since 2011
+    and is now looking to step up to Executive Chef.
+experience:
+  - company: The Saltmarsh Inn
+    location: Bristol
+    src: cv
+    roles:
+      - {title: Head Chef, start: Feb 2020, end: Present}
+    bullets:
+      - {src: cv, text: "As head chef, led the kitchen to *2 AA Rosettes* in 2023 at a 90-seat pub restaurant with rooms."}
+      - {src: ans, text: "Cut *food cost from about 34% to 29% of sales* between 2021 and 2023 through portion control and weekly stock takes."}
+      - {src: cv, text: "Lead *menu development*, with a new menu that changes every season and uses mostly local suppliers."}
+      - {src: ans, text: "Deliver about 10 *weddings* a year, for up to 120 guests."}
+      - {src: cv ans, text: "Lead a *team of 11 staff*, plan the rota and order about £9,000 of food a week."}
+      - {src: ans, text: "Train kitchen staff, including *2 apprentices* who have both completed their Level 2."}
+      - {src: cv ans, text: "Manage *allergens*: wrote the allergen sheets and train staff to use them."}
+      - {src: cv, text: "Achieved a *food hygiene rating of 5* every year."}
+experience_earlier:
+  src: cv ans
+  text: "Sous Chef, Brasserie Colmar, Bath (2016–2020); Chef de Partie (2013–2016), promoted from Commis Chef (2011–2013), Aldwick Hotel, Bath"
+skills:
+  - {group: Kitchen and menu, src: cv ans, items: "Menu development, seasonal and local produce, wedding catering"}
+  - {group: Cost and stock, src: cv ans, items: "Food cost control, portion control, stock takes, ordering"}
+  - {group: Team and safety, src: cv ans, items: "Team leadership, rota planning, staff training, apprentices, allergen management, food hygiene"}
+education:
+  - {degree: Level 3 Professional Cookery, school: City of Wexcombe College, end: "2011", src: cv}
+certifications:
+  - {name: Level 3 Food Safety, date: "2022", src: cv ans}

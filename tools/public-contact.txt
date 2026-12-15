@@ -1,0 +1,8 @@
+# The maintainer's public contact details, shown on purpose. tools/scan.py allows them only in README, LICENSE,
+# CONTRIBUTING, SECURITY, CODE_OF_CONDUCT and the issue-template config. Anywhere else they block a commit.
+https://www.linkedin.com/in/ahmed-osama-arafa
+linkedin.com/in/ahmed-osama-arafa
+ahmedosama986@gmail.com
+https://github.com/ahmedosama181
+Ahmed Osama
+ahmedosama181

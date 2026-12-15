@@ -1,0 +1,13 @@
+section_order:
+- summary
+- education
+- experience
+- volunteering
+- projects
+- skills
+- certifications
+- awards
+- publications
+- languages
+- additional
+page_limit: 1

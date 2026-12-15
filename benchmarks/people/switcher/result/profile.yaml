@@ -1,0 +1,23 @@
+schema: 2
+person: tomas
+owner: true
+full_name: Tomas Brandvik
+current_role: Maths Teacher and Key Stage 4 Data Lead, Penrallt Community School
+target_role: Junior Data Analyst
+other_target_roles: []
+target_region: UK
+spelling: en-GB
+experience_level: switcher
+tone: balanced
+job_description: sources/jd-quillbrook-housing.md
+confidential: []
+never_on_cv: []
+excluded_keywords: [Power BI, dbt, A/B testing]
+decisions:
+  - "One page, standard layout, no photo"
+  - "GitHub link printed under the project (it broke across two lines in the contact line): the person confirmed it is public and holds the bus project"
+  - "SQL and Python come from the certificate project only: never imply they were used at work"
+  - "GCSE pass rate is the whole maths department's result: always say so"
+  - "Tailor the master CV to the Quillbrook Housing ad; no web research (their request)"
+output:
+  mode: versions

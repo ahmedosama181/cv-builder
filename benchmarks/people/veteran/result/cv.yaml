@@ -1,0 +1,66 @@
+sources:
+  cv: sources/old-cv.txt
+  ans: sources/answers.md
+numbers:
+  "3": {src: cv, quote: "transport for 3 factories"}
+  "22": {src: cv, quote: "Team of 22"}
+  "14": {src: cv, quote: "Annual logistics spend of £14m"}
+  "18%": {src: cv, quote: "Cut waste from out of date stock by 18% in 2023"}
+  "4":
+    - {src: cv, quote: "Renegotiated the contracts with 4 hauliers"}
+    - {src: ans, quote: "4 of them report to her directly"}
+  "600,000": {src: ans, quote: "saved about £600,000 a year"}
+  "1.1": {src: ans, quote: "went from £1.1m to £0.9m a year"}
+  "0.9": {src: ans, quote: "went from £1.1m to £0.9m a year"}
+  "20+": {from_dates: true}
+  "24": {src: cv, quote: "Ran a 24 hour distribution centre"}
+  "85": {src: cv, quote: "distribution centre with 85 staff"}
+  "2.4%": {src: cv, quote: "picking errors went down from 2.4% to 0.9%"}
+  "0.9%": {src: cv, quote: "picking errors went down from 2.4% to 0.9%"}
+meta:
+  name: Margaret Okoro-Reed
+  headline: Supply Chain Manager | Planning, Warehousing and Transport
+  headline_src: cv
+  location: Rotherham, UK
+  phone: "07700 900388"
+  email: m.okororeed@example.com
+summary:
+  src: cv ans
+  text: >-
+    Supply chain manager with 20+ years across food, retail and parcels, ready to step up to Head of Supply Chain
+    after six months as Interim Head, chairing the monthly S&OP meeting. Runs planning, warehousing and transport for 3 factories at a food
+    business, with a team of 22 and £14m annual logistics spend. Renegotiated haulier contracts to save about £600,000 a year.
+experience:
+  - company: Hallamgate Foods
+    location: Sheffield
+    src: cv
+    roles:
+      - {title: Supply Chain Manager, start: Mar 2017, end: Present}
+      - {title: Interim Head of Supply Chain, start: Jan 2024, end: Jun 2024}
+    bullets:
+      - {src: cv ans, text: "Lead *planning, warehousing and transport for 3 factories*, with a team of 22 (4 direct reports) and £14m annual logistics spend."}
+      - {src: cv ans, text: "As Interim Head of Supply Chain, *chaired the monthly S&OP meeting* and reported to the COO while the post was vacant."}
+      - {src: cv ans, text: "Saved *about £600,000 a year* by renegotiating contracts with 4 hauliers in 2022."}
+      - {src: cv ans, text: "Cut *waste from out-of-date stock by 18%* in 2023, from £1.1m to £0.9m a year, through the shorter planning cycles that followed SAP IBP."}
+      - {src: cv ans, text: "Moved the business from spreadsheets to *SAP IBP for demand planning* in 2021."}
+      - {src: cv, text: "Set up the *supplier scorecard*."}
+  - company: Norwell Home Retail
+    location: Doncaster
+    src: cv
+    roles:
+      - {title: Logistics Manager, start: Apr 2012, end: Feb 2017}
+      - {title: Warehouse Operations Manager, start: Jun 2009, end: Mar 2012}
+    bullets:
+      - {src: cv, text: "As Logistics Manager, ran a *24-hour distribution centre with 85 staff*, plus agency staff over the Christmas peak."}
+      - {src: cv, text: "Opened the company's *second distribution centre* in 2015."}
+      - {src: cv, text: "Introduced barcode scanning, cutting *picking errors from 2.4% to 0.9%*."}
+      - {src: cv, text: "As Warehouse Operations Manager, managed *3 shift managers* and reorganised the warehouse layout."}
+experience_earlier: {src: cv, text: "Shift Manager and Transport Planner, Tannerway Parcels (2004–2009); Stock Controller, Beck & Marsh Engineering (2001–2004)"}
+skills:
+  - {group: Supply chain, src: cv ans, items: "Demand planning, S&OP, supplier scorecards, warehousing, transport, haulier negotiation"}
+  - {group: Systems, src: cv, items: "SAP IBP, SAP, Excel"}
+education:
+  - {degree: HNC Business, school: Rotherham Valley College, end: "2004", src: cv}
+certifications:
+  - {name: CIPS Level 4 Diploma, date: "2011", src: cv}
+  - {name: NEBOSH General Certificate, date: "2010", src: cv}

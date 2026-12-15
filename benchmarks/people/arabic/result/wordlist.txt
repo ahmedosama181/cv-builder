@@ -1,0 +1,15 @@
+# Words the spell-checker should accept for this person: their name, employers, schools,
+# places and specialist terms. One per line.
+Omar
+Al-Tamimi
+Tamimi
+Al-Rawabi
+Rawabi
+Al-Waha
+Waha
+Amman
+Zarqa
+Jordan
+Primavera
+AutoCAD
+storey

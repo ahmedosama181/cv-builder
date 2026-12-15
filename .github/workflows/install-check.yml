@@ -1,0 +1,42 @@
+name: Check install
+# Runs the install commands exactly as the README shows them, from the public address. Start it by hand after a release.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: With git
+        shell: pwsh
+        run: |
+          Invoke-Expression ((Select-String -Path README.md -Pattern '^git clone ').Line | Select-Object -First 1)
+          if (-not (Test-Path "$HOME/.claude/skills/cv-builder/SKILL.md")) { exit 1 }
+          Remove-Item -Recurse -Force "$HOME/.claude/skills/cv-builder"
+      - name: Without git (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: |
+          eval "$(grep -m1 '^t=' README.md)"
+          test -f ~/.claude/skills/cv-builder/SKILL.md
+      - name: Without git (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-Expression (Select-String -Path README.md -Pattern '^\$t = ').Line
+          if (-not (Test-Path "$HOME/.claude/skills/cv-builder/SKILL.md")) { exit 1 }
+      - name: First check finds Python and asks for setup
+        shell: pwsh
+        run: |
+          python "$HOME/.claude/skills/cv-builder/scripts/cvb.py" doctor
+          if ($LASTEXITCODE -ne 3) { exit 1 }
+          exit 0

@@ -1,0 +1,67 @@
+# CV content: the only thing the template prints.
+sources:
+  cv: sources/old-cv.txt
+  ans: sources/answers.md
+numbers:
+  "8": {src: cv, quote: "8 years in secondary education"}
+  "14": {src: cv, quote: "used by 14 teachers"}
+  "9": {src: ans, quote: "There are 9 governors"}
+  "240": {src: ans, quote: "tracks about 240 pupils a year"}
+  "61%": {src: cv, quote: "rose from 61% to 70%"}
+  "70%": {src: cv, quote: "rose from 61% to 70%"}
+  "2022": {src: cv, quote: "between 2022 and 2025"}
+  "2025": {src: cv, quote: "between 2022 and 2025"}
+  "3": {src: ans, quote: "3 years of public bus punctuality data"}
+  "4": {src: cv, quote: "Key Stage 4 Data Lead"}
+  "7": {src: cv, quote: "years 7 to 11"}
+  "11": {src: cv, quote: "years 7 to 11"}
+  "2": {src: cv, quote: "2014 - 2017, 2:1"}
+  "1": {src: cv, quote: "2014 - 2017, 2:1"}
+meta:
+  name: Tomas Brandvik
+  headline: Maths Teacher and Key Stage 4 Data Lead | Data Analysis
+  headline_src: cv ans
+  location: Cardiff, UK
+  phone: "07700 900245"
+  email: tomas.brandvik@example.com
+  linkedin: linkedin.com/in/tomas-brandvik-example
+summary:
+  src: cv ans
+  text: >-
+    Secondary-school maths teacher and Key Stage 4 Data Lead moving into data analysis, aiming for a Junior Data
+    Analyst role, with 8 years in education and a maths degree. Built the Excel workbook that 14 teachers use to track
+    exam data, and explains exam results to a non-technical audience every term. Trained in SQL, Python and Tableau through
+    a data analytics certificate completed in 2026.
+experience:
+  - company: Penrallt Community School
+    location: Cardiff
+    src: cv
+    roles:
+      - {title: Maths Teacher and Key Stage 4 Data Lead, start: Sep 2021, end: Present}
+    bullets:
+      - {src: cv ans, text: "Built the *Excel tracking workbook* that 14 teachers use for Key Stage 4 exam data, with lookups, pivot tables and conditional formatting."}
+      - {src: ans, text: "Track *about 240 pupils a year* in the workbook, which flags those who fall behind."}
+      - {src: cv ans, text: "Present exam results to 9 school governors every term, *explaining data to a non-technical audience* in plain language."}
+      - {src: cv ans, text: "Teach maths to years 7 to 11 in a department whose *GCSE maths pass rate rose from 61% to 70%* between 2022 and 2025."}
+  - company: Harrow Lane Academy
+    location: Newport
+    src: cv
+    roles:
+      - {title: Maths Teacher, start: Sep 2018, end: Aug 2021}
+    bullets:
+      - {src: cv, text: "Taught maths, ran the *after-school club* and served as a form tutor."}
+projects:
+  - name: Bus punctuality analysis (certificate project)
+    src: cv ans
+    bullets:
+      - {src: ans, text: "Cleaned and analysed *3 years of public bus punctuality data* in SQL and Python (pandas) for the final project of the Data Analytics Certificate."}
+      - {src: ans, text: "Built a *data visualisation dashboard in Tableau* from the results."}
+      - {src: ans, text: "Published the project on *GitHub*: github.com/tomas-brandvik-example"}
+skills:
+  - {group: Data analysis, src: ans, items: "SQL, Python (pandas), data visualisation in Tableau"}
+  - {group: Excel, src: cv ans, items: "Lookups, pivot tables, conditional formatting"}
+education:
+  - {degree: PGCE Secondary Mathematics, school: Severnside University, start: "2017", end: "2018", src: cv}
+  - {degree: BSc Mathematics, school: Severnside University, start: "2014", end: "2017", details: "2:1", src: cv}
+certifications:
+  - {name: Data Analytics Certificate, issuer: Openfield Online, date: "2026", src: cv}

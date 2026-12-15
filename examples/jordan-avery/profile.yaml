@@ -1,0 +1,20 @@
+schema: 2
+sample: true               # the fictional example: safe to delete, never the default person
+person: jordan-avery
+owner: false
+full_name: Jordan Avery
+current_role: Marketing Analyst, Brightwater Retail Group
+target_role: Senior Marketing Analyst
+other_target_roles: [CRM Analyst]
+target_region: UK
+spelling: en-GB
+experience_level: early
+tone: balanced
+job_description: null
+confidential: [Project Kingfisher]
+never_on_cv: []
+excluded_keywords: [Tableau]
+decisions:
+  - Summary drafted from the old CV and approved by Jordan.
+output:
+  mode: versions

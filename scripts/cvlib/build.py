@@ -1,0 +1,182 @@
+"""Build one person's CV: stage, compile, check, save a new version (never overwrite)."""
+from __future__ import annotations
+
+import datetime as dt
+import difflib
+import os
+import re
+import shutil
+import tempfile
+from pathlib import Path
+
+import typst
+import yaml
+
+from . import checks, data, leak, paths, pdftext, style
+
+
+def _compile(stage: Path, out_pdf: Path) -> str | None:
+    try:
+        typst.compile(str(stage / "cv.typ"), output=str(out_pdf), root=str(stage),
+                      font_paths=[str(p) for p in (paths.ASSETS / "fonts").iterdir() if p.is_dir()],
+                      ignore_system_fonts=True, pdf_standards=["a-2a"],
+                      timestamp=int(os.environ.get("SOURCE_DATE_EPOCH", "0")) or None)
+        return None
+    except typst.TypstError as e:
+        msg = str(e)
+        m = re.search(r"the text `\"(.+?)\"` could not be displayed with font `\"(.+?)\"`", msg)
+        if m:
+            return (f"the character(s) {m.group(1)!r} are not in the font {m.group(2)}. Replace them "
+                    "(e.g. write names in Latin letters, drop emoji) or choose another font.")
+        return msg
+
+
+def build(person: str, variant: str | None = None, dry_run: bool = False) -> int:
+    try:
+        P = data.load(person, variant)
+    except data.DataError as e:
+        print(f"✗ {e}")
+        return 1
+    repo = paths.inside_git_repo(P.dir)
+    if repo:
+        print(f"✗ {P.dir} is inside a Git repository ({repo}). Personal CV data must never be committed: move it out.")
+        return 1
+    errs = style.validate(P.style)
+    if errs:
+        print("✗ Style problems (cvb.py style " + person + "):\n  - " + "\n  - ".join(errs))
+        return 1
+    photo = P.style.get("photo")
+    if photo and not (P.dir / photo).is_file():
+        print(f"✗ Photo file not found: {P.dir / photo}")
+        return 1
+
+    out_dir = P.dir / "output"
+    out_dir.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="cvb-") as tmp:
+        stage = Path(tmp)
+        shutil.copy2(paths.ASSETS / "template" / "cv.typ", stage / "cv.typ")
+        (stage / "cv.yaml").write_text(yaml.safe_dump(data.escaped_cv(P.cv), allow_unicode=True, sort_keys=False),
+                                       encoding="utf-8")
+        st = dict(P.style)
+        if photo:
+            ext = Path(photo).suffix.lower()
+            shutil.copy2(P.dir / photo, stage / f"photo{ext}")
+            st["photo_ext"] = ext
+        (stage / "style.yaml").write_text(yaml.safe_dump(st, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        pdf = stage / "cv.pdf"
+        err = _compile(stage, pdf)
+        if err:
+            print(f"✗ Compile failed: {err}")
+            return 1
+        prev_dir = out_dir / (".preview" if not P.variant else f".preview-{P.variant}")
+        shutil.rmtree(prev_dir, ignore_errors=True)
+        previews = pdftext.render_pages(pdf, prev_dir, "page")
+        print(f"✓ Compiled ({len(previews)} page(s)); previews in {prev_dir}")
+
+        R = checks.run(pdf, P)
+        lfails, lwarns, others = leak.run(P, pdf)
+        R.failures += [f"leak: {x}" for x in lfails]
+        R.warnings += [f"leak check: {x}" for x in lwarns]
+        R.lines.append(f"• leak check: {others} other profile(s) on this computer, "
+                       f"{len(lfails)} of their details found")
+        for line in R.lines:
+            print(line)
+        for w in R.warnings:
+            print(f"  ⚠ {w}")
+        if dry_run:
+            print(f"\nDry run: {R.score.get('pages', '?')} page(s); {len(R.failures)} check(s) would fail; nothing saved.")
+            for f in R.failures:
+                print(f"  - {f}")
+            over = any("pages (limit" in f or "2-page maximum" in f for f in R.failures)
+            one_page = str(R.score.get("pages", "")).startswith("1/")
+            if over:
+                print("  Shorten or cut first (oldest, longest, no number):")
+            else:
+                print("  Within the page limit: nothing needs cutting."
+                      + ("" if one_page else " To get it onto fewer pages, start with (oldest, longest, no number):"))
+            if over or not one_page:
+                for c in checks.pruning_suggestions(P):
+                    print(f"    · {c}")
+            return 0
+        if R.failures:
+            shutil.copy2(pdf, out_dir / ".failed-latest.pdf")
+            print(f"\n✗ {len(R.failures)} check(s) failed, nothing saved:")
+            for f in R.failures:
+                print(f"  - {f}")
+            if any("pages (limit" in f for f in R.failures):
+                print("\n  Over the page limit. Candidates to shorten or cut first (oldest, longest, no number):")
+                for c in checks.pruning_suggestions(P):
+                    print(f"    · {c}")
+                print("  Never shrink the text below 9.5pt or squeeze the layout to beat the limit: cut content.")
+            print(f"  Inspect: {out_dir / '.failed-latest.pdf'}")
+            return 1
+        (out_dir / ".failed-latest.pdf").unlink(missing_ok=True)
+        saved = _save(P, pdf, out_dir)
+    if getattr(R, "over_two", False):
+        print("\n  To get back to 2 pages, shorten or cut first:")
+        for c in checks.pruning_suggestions(P):
+            print(f"    · {c}")
+    print("\nScorecard: " + ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in R.score.items()))
+    print("✓ All checks passed")
+    if P.profile.get("sample"):
+        saved.pop("Next", None)                      # the sample needs no report
+    for k, v in saved.items():
+        print(f"  {k:8}{v}")
+    return 0
+
+
+def _diff(old: Path | None, new_text: str, label: str) -> str:
+    if old is None or not old.exists():
+        return f"First version{label}.\n"
+    d = "".join(difflib.unified_diff(old.read_text(encoding="utf-8").splitlines(True),
+                                     new_text.splitlines(True), str(old.name), "current"))
+    return d or f"No content changes since {old.name}.\n"
+
+
+def _save(P: data.Person, pdf: Path, out_dir: Path) -> dict:
+    content = yaml.safe_dump(P.cv, allow_unicode=True, sort_keys=False)
+    out = P.profile.get("output") or {}
+    if out.get("mode") == "single":
+        target_dir = Path(os.path.expanduser(str(out.get("path") or out_dir)))
+        name = str(out.get("file_name") or f"{paths.file_slug(P.cv['meta']['name'])}_CV.pdf")
+        if variant_suffix := (f"_{paths.file_slug(P.target_role)}" if P.variant else ""):
+            name = name[:-4] + variant_suffix + ".pdf"
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target = target_dir / name
+        snap = out_dir / f".last-build{('.' + P.variant) if P.variant else ''}.cv.yaml"
+        (out_dir / "changes.diff").write_text(_diff(snap if snap.exists() else None, content, ""), encoding="utf-8")
+        tmp = target.with_suffix(".pdf.tmp")
+        shutil.copy2(pdf, tmp)
+        os.replace(tmp, target)                # atomic: never half-written
+        if snap.exists():
+            shutil.copy2(snap, snap.with_name(snap.name.replace(".last-build", ".prev-build")))
+        snap.write_text(content, encoding="utf-8")
+        _write_txt(pdf, out_dir / "CV.txt")
+        return {"Saved": f"{target} (replaced; single-file mode)", "Changes": out_dir / "changes.diff",
+                "Preview": out_dir / (".preview" if not P.variant else f".preview-{P.variant}"),
+                "Next": f"write the report to {out_dir / 'CV_report.md'} (references/report.md)"}
+    name = paths.file_slug(P.cv["meta"]["name"])
+    role = paths.file_slug(P.target_role) + (f"_{paths.file_slug(P.variant)}" if P.variant else "")
+    prefix = f"{name}_{role}_"
+    nums = [int(m.group(1)) for f in out_dir.glob(f"{prefix}*_v*.pdf")
+            if (m := re.search(r"_v(\d+)\.pdf$", f.name))]
+    n = max(nums, default=0) + 1
+    base = f"{prefix}{dt.date.today().isoformat()}_v{n}"
+    target = out_dir / f"{base}.pdf"
+    if target.exists():
+        raise SystemExit(f"✗ {target.name} already exists; refusing to overwrite")
+    prev = sorted(out_dir.glob(f"{prefix}*_v*.cv.yaml"),
+                  key=lambda f: int(re.search(r"_v(\d+)\.cv\.yaml$", f.name).group(1)))
+    shutil.copy2(pdf, target)
+    (out_dir / f"{base}.cv.yaml").write_text(content, encoding="utf-8")
+    (out_dir / f"{base}.changes.diff").write_text(_diff(prev[-1] if prev else None, content,
+                                                        f" for {P.slug} ({P.target_role})"), encoding="utf-8")
+    _write_txt(pdf, out_dir / f"{base}.txt")
+    return {"Saved": target, "Text": out_dir / f"{base}.txt", "Changes": out_dir / f"{base}.changes.diff",
+            "Preview": out_dir / (".preview" if not P.variant else f".preview-{P.variant}"),
+            "Next": f"write the report to {out_dir / (base + '_report.md')} (references/report.md)"}
+
+
+def _write_txt(pdf: Path, dest: Path) -> None:
+    """Plain text as an ATS reads it; handy for pasting into application forms."""
+    dest.write_text(pdftext.reading_text(pdf), encoding="utf-8")

@@ -1,0 +1,10 @@
+# CV content: the only thing the template prints. Every item needs `src` (a key from
+# `sources:`); every number needs an entry in `numbers:` with a word-for-word quote.
+sources:
+  ans: sources/answers.md
+numbers: {}
+meta:
+  name: null
+  headline: null
+  headline_src: ans
+  location: null

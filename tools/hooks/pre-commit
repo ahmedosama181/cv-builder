@@ -1,0 +1,5 @@
+#!/bin/sh
+# Blocks a commit whose staged changes contain personal data or secrets. Enable: git config core.hooksPath tools/hooks
+ROOT="$(git rev-parse --show-toplevel)"
+PY="$ROOT/.venv/bin/python"; [ -x "$PY" ] || PY="$ROOT/.venv/Scripts/python.exe"; [ -x "$PY" ] || PY=python3
+OUT="$(git diff --cached -U0 --no-color | "$PY" "$ROOT/tools/scan.py" --stdin 2>&1)" || { echo "$OUT"; echo "✗ Commit blocked by the privacy scan."; exit 1; }

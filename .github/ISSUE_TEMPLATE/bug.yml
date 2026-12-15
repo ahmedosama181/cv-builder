@@ -1,0 +1,38 @@
+name: Something doesn't work
+description: Report a bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Please don't paste or attach a real CV.** Remove names, emails, phone numbers and employers first."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you asked Claude, what you expected, and what you got.
+    validations: {required: true}
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of the check
+      description: 'Ask Claude: "run the cv-builder doctor and show me the output". Replace your user name with "me".'
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: cv-builder version
+      placeholder: 1.0.0
+    validations: {required: true}
+  - type: dropdown
+    id: os
+    attributes:
+      label: Computer
+      options: [macOS, Windows, Linux]
+    validations: {required: true}
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed all personal data from this report.
+          required: true
