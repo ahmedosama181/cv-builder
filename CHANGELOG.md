@@ -3,6 +3,13 @@
 Versions follow [Semantic Versioning](https://semver.org): the last number is a fix, the middle one a new feature, the
 first one a change that needs action from you. The current version is in the `VERSION` file.
 
+## 1.2.0 (2026-12-15)
+- **Standing choices.** What you've decided once ("rebuild without asking", "keep my summary word for word", "two pages") is now shown to
+  Claude at the start of every session and followed.
+- **Google Drive** (optional): with Google Drive for desktop, every build updates the same file, so the link you shared keeps working and always
+  opens your newest CV.
+- The gap review no longer reports a gap that a dated line such as military service or a career break already explains.
+
 ## 1.1.0 (2026-12-15)
 - **Start with anything, or nothing.** An old CV, LinkedIn and a job ad all help, but none is required. With no material, the skill
   interviews you and keeps asking until there's enough for a good CV.

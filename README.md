@@ -99,7 +99,7 @@ notes, and an engineer with a CV in Arabic.
 
 </details>
 
-*cv-builder 1.1.0, 2026-12-15, macOS arm64.*
+*cv-builder 1.2.0, 2026-12-16, macOS arm64.*
 <!-- benchmark:end -->
 
 **In the conversations with Claude** (one per person, with a Claude session answering as the person from a fact sheet the skill never saw):

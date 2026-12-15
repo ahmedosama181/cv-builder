@@ -14,7 +14,7 @@ cv-builder has no server, no account, no telemetry and no tracking. The author n
 | Updating | Only after you say yes | GitHub | An ordinary download request |
 | Installing the tools | Once, after you say yes, and again if a new version needs newer tools | PyPI (Python's package site) | Ordinary download requests |
 | Role research | When you build, tailor or review a CV | Claude's web search, and the pages it opens | The role, region and skills, not your personal details |
-| Google Drive upload | Only if you ask for it | Your own Google Drive | The CV you chose |
+| Google Drive | Only if you turn it on | Your own Google Drive | Your CV, after each build |
 
 As with any website, GitHub and PyPI can see your IP address.
 

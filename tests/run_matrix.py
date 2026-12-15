@@ -1693,6 +1693,40 @@ def t_std1():
     return f"caught: {', '.join(cases)}; a private detail gets a warning"
 
 
+@test("CHOICE1", 10, "Standing choices are shown at the start; Drive reminder only when turned on; dated lines explain gaps")
+def t_choice1():
+    sb, d, cv = sample("CHOICE1-standing")
+    pr = yaml.safe_load((d / "profile.yaml").read_text(encoding="utf-8"))
+    assert "Drive   " not in sb.cvb("build", "jordan-avery", check=True).stdout
+    pr.update(decisions=["Rebuild without asking anything."], drive={"enabled": True, "folder_id": "x"})
+    (d / "profile.yaml").write_text(yaml.safe_dump(pr, sort_keys=False), encoding="utf-8")
+    (sb.data / "config.yaml").write_text("default_person: jordan-avery\n", encoding="utf-8")
+    assert "- Rebuild without asking anything." in sb.cvb("people").stdout and "Standing choices" in sb.cvb("status", "jordan-avery").stdout
+    assert "Drive   this person publishes every build" in sb.cvb("build", "jordan-avery", check=True).stdout
+    # a synced folder: the same file gets the new content; a missing folder is reported and nothing is created
+    folder = sb.root / "My Drive" / "Professional CV"
+    shared = folder / "My_CV.pdf"
+    pr["drive"]["sync_path"] = str(shared)
+    (d / "profile.yaml").write_text(yaml.safe_dump(pr, sort_keys=False), encoding="utf-8")
+    assert "NOT updated" in sb.cvb("build", "jordan-avery", check=True).stdout and not folder.exists()
+    folder.mkdir(parents=True)
+    shared.write_bytes(b"old and much longer than nothing" * 9000)
+    before = shared.stat().st_ino
+    assert "updated in place" in sb.cvb("build", "jordan-avery", check=True).stdout
+    newest = max((d / "output").glob("*.pdf"), key=lambda f: f.stat().st_mtime_ns)
+    assert shared.stat().st_ino == before and shared.read_bytes() == newest.read_bytes() and len(list(folder.iterdir())) == 1
+    # a 15-month hole, then the same hole explained
+    cv["experience"][0]["roles"][0]["start"] = "Jun 2023"
+    cv["experience"][1]["roles"][0].update(start="Sep 2020", end="Feb 2022")
+    save_cv(d, cv)
+    m = mk(d, "jd-x.md", "requirements:\n  - {name: SQL, kind: skill, ads: 5}\n")
+    assert "Timeline: 15-month gap" in gaps(sb, m), gaps(sb, m)[-1500:]
+    cv["additional"] = [{"src": "ans", "text": "Military service: completed (Mar 2022 – May 2023)."}]
+    save_cv(d, cv)
+    assert "month gap" not in gaps(sb, m), gaps(sb, m)
+    return "choices printed by people and status; the synced Drive file is overwritten in place (same file); a dated service line closes the gap"
+
+
 @test("AUD1", 9, "Fact audit flags plain-word inventions and leaves the real sentences alone")
 def t_aud1():
     sb, d, cv = sample("AUD1-audit")

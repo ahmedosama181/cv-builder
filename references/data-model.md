@@ -29,7 +29,7 @@ output/             numbered PDFs + .txt + .cv.yaml snapshot + .changes.diff + _
 | `job_description` | path under `sources/` when tailoring the master CV to one ad |
 | `confidential`, `never_on_cv` | terms that must never print; the build fails if one appears |
 | `excluded_keywords` | skills they declined; never suggested again |
-| `decisions` | standing choices to respect |
+| `decisions` | standing choices, in plain words: what they never want changed, what they don't want to be asked again, how they like to work ("rebuild without asking"). Shown by `CVB people` and `CVB status` at the start |
 | `output.mode` | `versions` (default) or `single` (one fixed file at `output.path/output.file_name`, replaced each build) |
 
 ## cv.yaml

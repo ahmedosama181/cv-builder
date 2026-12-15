@@ -279,6 +279,13 @@ def timeline_gaps(cv: dict, min_months: int = 6) -> list[tuple[str, str, int]]:
         a, b = _ym(e.get("start")), _ym(e.get("end"), end=True)
         if a and b:
             spans.append((a, b))
+    # A dated line such as "Military service: completed (Jan 2022 – Mar 2023)" explains that time too.
+    date = r"((?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) )?(?:19|20)\d\d|Present|present|now)"
+    for a in cv.get("additional") or []:
+        for m in re.finditer(date + r"\s*(?:–|-|to|until)\s*" + date, str(a.get("text", ""))):
+            x, y = _ym(m.group(1)), _ym("Present" if m.group(2) in ("present", "now") else m.group(2), end=True)
+            if x and y and x <= y:
+                spans.append((x, y))
     spans.sort()
     first_job = jobs[0][0]
     out, covered = [], None

@@ -2,14 +2,24 @@
 from __future__ import annotations
 
 import datetime as dt
+import os
 import re
 import shutil
+from pathlib import Path
 
 import yaml
 
 from . import data, evidence, paths
 
 STAGES = ["materials", "reading", "target", "research", "questions", "style", "confirm", "build", "done"]
+
+
+def show_decisions(prof: dict, indent: str = "") -> None:
+    choices = [str(c) for c in prof.get("decisions") or []]
+    if choices:
+        print(f"{indent}Standing choices (follow them; they replace the skill's default questions and options):")
+        for c in choices:
+            print(f"{indent}  - {c}")
 
 
 def people(_args) -> int:
@@ -26,6 +36,8 @@ def people(_args) -> int:
         if prof.get("sample"):
             mark += " (fictional sample, not a real person; safe to delete)"
         print(f"• {p}{mark}: {'setup in progress at ' + stage if stage != 'done' else 'ready'}")
+        if cfg.get("default_person") == p:
+            show_decisions(prof, "  ")
     real = [p for p in ppl if not (data.load_yaml(paths.person_dir(p) / "profile.yaml", {}) or {}).get("sample")]
     if not real:
         print("STATUS: ONLY_SAMPLE (no real profile yet: start the guided setup)")
@@ -131,6 +143,7 @@ def status(person: str) -> int:
         print("Recent progress:")
         for line in ob["log"][-6:]:
             print(f"  - {line}")
+    show_decisions(P.profile)
     need = evidence.needed(P)
     if need:
         print("Enough to build: NO (going by cv.yaml: add what they already told you first). Keep asking, up to 4 at a time:")
@@ -144,7 +157,11 @@ def status(person: str) -> int:
     vs = sorted(p.stem for p in (P.dir / "variants").glob("*.yaml"))
     print(f"Variants: {', '.join(vs) or 'none'}")
     builds = sorted((P.dir / "output").glob("*_v*.pdf"), key=lambda f: f.stat().st_mtime)
-    print(f"Last build: {builds[-1].name if builds else 'none'}")
+    o = P.profile.get("output") or {}
+    one = Path(os.path.expanduser(str(o.get("path") or P.dir / "output"))) / str(o.get("file_name") or "-")
+    if o.get("mode") == "single" and one.is_file():
+        builds = [one]
+    print("Last build: " + (f"{builds[-1].name} ({dt.datetime.fromtimestamp(builds[-1].stat().st_mtime):%Y-%m-%d %H:%M})" if builds else "none"))
     return 0
 
 

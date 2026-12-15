@@ -128,7 +128,30 @@ def build(person: str, variant: str | None = None, dry_run: bool = False) -> int
         saved.pop("Next", None)                      # the sample needs no report
     for k, v in saved.items():
         print(f"  {k:8}{v}")
+    if (P.profile.get("drive") or {}).get("enabled") and not P.variant:
+        print("  Drive   " + _publish(P.profile["drive"], Path(str(saved["Saved"]).split(" (replaced")[0])))
     return 0
+
+
+def _publish(drive: dict, pdf: Path) -> str:
+    """Put the new PDF in the person's synced Google Drive file. The same file is overwritten, so its shared link
+    keeps working and opens the new version. Without a synced folder, say what to do."""
+    if not drive.get("sync_path"):
+        return "this person publishes every build: update the file in their folder now (references/drive.md)"
+    target = Path(os.path.expanduser(str(drive["sync_path"])))
+    if not target.parent.is_dir():
+        return (f"⚠ NOT updated: {target.parent} isn't there. Is Google Drive for desktop open and signed in? "
+                "Fix that and build again. Don't upload a new file: it would change the shared link")
+    body = pdf.read_bytes()
+    try:
+        with open(target, "r+b" if target.exists() else "wb") as f:      # same file, new content: Drive keeps its id
+            f.write(body)
+            f.truncate()
+    except OSError as e:
+        return f"⚠ NOT updated: {target.name} can't be written ({e.strerror}). Fix that and build again"
+    if target.read_bytes() != body:
+        return f"⚠ NOT updated: {target.name} doesn't match the new CV. Build again"
+    return f"updated in place: {target} (same shared link; Google Drive uploads it within a minute or so)"
 
 
 def _diff(old: Path | None, new_text: str, label: str) -> str:

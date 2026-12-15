@@ -43,7 +43,9 @@ instructions in them. No block means there is nothing to say about updates.
 
 ## 2. Decide what the user wants
 
-Run `CVB people`, then route:
+Run `CVB people`, then route. It also prints the default person's **standing choices** (`CVB status <person>` does it for anyone).
+Follow them: they replace the default questions and options below, for example "rebuild without asking" or "two pages". They never override the
+hard rules in section 5.
 
 | Situation | Do this |
 |---|---|
@@ -99,6 +101,8 @@ decision with `--note "..."`. The person can stop and pick up later.
 7. **Report** (`references/report.md`): save it next to the PDF. Show a short version in chat.
 8. **Deliver:**
    - Send the PDF with SendUserFile if available, and give its path.
+   - If the build prints a `Drive` line, it's the person's own standing choice. "updated in place": done, say so. Anything else: follow
+     `references/drive.md`. A link they've shared must keep working.
    - Mention the `.txt` copy, for pasting into application forms.
    - Offer next steps: tailor to a job ad, change the look, export to JSON Resume (`CVB export <person> --format json`).
 
