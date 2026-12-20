@@ -8,7 +8,7 @@
 #let m = cv.meta
 
 #let accent = rgb(st.accent)        // headings, name, links
-#let muted = rgb("#4A5568")         // company line, dates
+#let muted = rgb(if upper(st.accent) == "#1A1A1A" { "#4D4D4D" } else { "#4A5568" })   // company line, dates; plain grey beside black
 
 // Vertical rhythm: line < bullet < job < section, so the eye reads the structure without effort.
 #let sp = (

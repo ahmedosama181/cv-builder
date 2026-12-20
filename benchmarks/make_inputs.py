@@ -9,7 +9,7 @@ import docx
 import typst
 
 HERE = Path(__file__).resolve().parent
-FORMAT = {"grad": "docx", "switcher": "pdf", "veteran": "pdf", "chef": "txt", "arabic": "pdf"}
+FORMAT = {"grad": "docx", "switcher": "pdf", "veteran": "pdf", "chef": "txt", "arabic": "pdf", "zein": "docx"}
 
 
 def to_pdf(text: str, dest: Path, arabic: bool) -> None:

@@ -3,6 +3,18 @@
 Versions follow [Semantic Versioning](https://semver.org): the last number is a fix, the middle one a new feature, the
 first one a change that needs action from you. The current version is in the `VERSION` file.
 
+## 1.3.0 (2026-12-20)
+- **Bullets that make sense to an outsider.** Before writing, the skill asks what each piece of work was, who relied on it and what changed, one message per
+  role. Your answers are saved in `context.md` and reused, and anything you skip stays a question in the report, never a guess.
+- **Every sentence is checked, not just every bullet.** An invented sentence added to a true bullet used to pass. Now the build takes each sentence, and each
+  part of it, looks for its words in the source it names, and fails if they aren't there. Honest rewording still works: the skill shows the passage it came from.
+- **Blue or black headings.** Setup now asks which you want, and you can switch at any time: "make the headings black".
+- **Word copy.** `export --format docx` makes an editable Word file with the same text, fonts, lines and pages as the PDF.
+- **Old versions are kept** even if you chose one fixed file: the previous one goes to `output/versions/`.
+- **Clearer setup errors:** the package that failed, why, and one line to fix it. The README says why Python 3.11 is needed.
+- **Benchmark:** a sixth person with a real job ad, and 36 believable invented sentences, including the ones it misses.
+- Existing profiles keep working. A build may now stop at a sentence that passed before: it says which one and what to do.
+
 ## 1.2.0 (2026-12-15)
 - **Standing choices.** What you've decided once ("rebuild without asking", "keep my summary word for word", "two pages") is now shown to
   Claude at the start of every session and followed.

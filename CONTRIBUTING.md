@@ -24,7 +24,7 @@ commit and push.
 | `.venv/bin/python tests/test_update.py` | Update check, update, rollback (against a fake GitHub on your computer) |
 | `.venv/bin/python benchmarks/run.py` | The benchmark in the README |
 
-GitHub runs the same checks on macOS, Windows and Linux for every push.
+GitHub runs the same checks on an Intel Mac, Windows and Linux for every push. Apple-chip Macs are tested by hand: GitHub rarely has a free one.
 
 ## Rules that don't change
 - The skill never invents facts. A new feature must keep every bullet and number traceable to a source.

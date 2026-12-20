@@ -7,10 +7,11 @@ profile.yaml        who they are, what they want, what must never print
 cv.yaml             the CV content: the only text the template prints
 style.yaml          layout choices (only what differs from the approved default)
 variants/<v>.yaml   versions per target role or job ad
+context.md          the story behind each role: what it was, who relied on it, what changed (references/context.md)
 sources/            their material (originals + extracted .txt), facts.md, answers.md (dated log)
 wordlist.txt        names, employers, places the spell-checker should accept
 onboarding.yaml     setup progress (deleted when setup finishes)
-output/             numbered PDFs + .txt + .cv.yaml snapshot + .changes.diff + _report.md, .preview/
+output/             numbered PDFs + .docx (if exported) + .txt + .cv.yaml snapshot + .changes.diff + _report.md, .preview/
 .backup/            copies made before a migration
 ```
 `~/cv-data/config.yaml` has `default_person: <slug>` and the update choices (`references/updates.md`). `~/cv-data/_research/` holds the role and region research.
@@ -30,7 +31,7 @@ output/             numbered PDFs + .txt + .cv.yaml snapshot + .changes.diff + _
 | `confidential`, `never_on_cv` | terms that must never print; the build fails if one appears |
 | `excluded_keywords` | skills they declined; never suggested again |
 | `decisions` | standing choices, in plain words: what they never want changed, what they don't want to be asked again, how they like to work ("rebuild without asking"). Shown by `CVB people` and `CVB status` at the start |
-| `output.mode` | `versions` (default) or `single` (one fixed file at `output.path/output.file_name`, replaced each build) |
+| `output.mode` | `versions` (default) or `single` (one fixed file at `output.path/output.file_name`, replaced each build; the one before it is kept in `output/versions/`) |
 
 ## cv.yaml
 ```yaml
@@ -38,6 +39,7 @@ sources:                       # key → file under the person folder; cite keys
   cv: sources/old-cv.txt
   li: sources/linkedin-export.txt
   ans: sources/answers.md
+  ctx: context.md
 numbers:                       # every number printed (except years and contact details)
   "12": {src: cv, quote: "12 campaigns a month"}           # quote = word for word from the source
   "8–10": {src: ans, quote: "usability tests with 8–10 patients"}   # a range covers both ends
@@ -69,6 +71,9 @@ experience:                    # newest first
     note_src: ans
     bullets:
       - {src: "cv ans", text: "Verb-first bullet with *bold* key phrase."}
+      - src: ans                                       # `reworded` is optional, on any text: for a true sentence in other words
+        text: "Provided daily personal care."
+        reworded: [{says: "Provided daily personal care", quote: "helped her wash and get dressed, care every day"}]
 experience_earlier: {src: cv, text: "Coordinator roles at Bluebay Shipping (2005–2010)"}   # optional one-liner
 volunteering: []               # same shape as experience; dates may be years only ("2015", "Present")
 projects:                      # optional
@@ -93,6 +98,7 @@ Build rules:
   earliest job start.
 - Employers, job titles, schools, degrees, certifications, issuers and locations must be found, word for word in any
   order, in the person's sources (their files or answers.md). This stops invented details.
+- Every sentence's words must be in the files its `src` names, or in a `reworded` quote (`writing-rules.md`).
 - Text fields allow `*bold*` only. Every other symbol prints literally.
 
 ## style.yaml

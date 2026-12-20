@@ -74,6 +74,9 @@ def evidence_text(f: Path) -> str:
     t = f.read_text(encoding="utf-8", errors="ignore")
     if f.name == "answers.md" and re.search(r"^## ", t, re.M):
         t = LOG_HEADER.sub("", t)
+    if f.name == "context.md":                       # the questions' own words are not the person's
+        t = re.sub(r"\A.*?(?=^## |\Z)", "", t, flags=re.S | re.M)
+        t = re.sub(r"^(\s*[-*]\s*)(?:\*\*)?(?:What it was|Who relied on it|What changed)\s*:?(?:\*\*)?\s*:?", r"\1", t, flags=re.I | re.M)
     return NOT_EVIDENCE.sub("", t)
 
 
@@ -103,9 +106,9 @@ def wanted_wording(f: Path) -> bool:
 
 
 def own_sources(P) -> list[Path]:
-    """The person's own material: the files cv.yaml cites, plus answers.md, minus job ads and research."""
+    """The person's own material: the files cv.yaml cites, plus answers.md and context.md, minus job ads and research."""
     files = [P.dir / rel for rel in (P.cv.get("sources") or {}).values()]
-    files.append(P.dir / "sources" / "answers.md")
+    files += [P.dir / "sources" / "answers.md", P.dir / "context.md"]
     seen, out = set(), []
     for f in files:
         if f.is_file() and f.resolve() not in seen and not wanted_wording(f):

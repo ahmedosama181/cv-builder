@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from . import data, evidence, paths
+from . import context, data, evidence, paths
 
 STAGES = ["materials", "reading", "target", "research", "questions", "style", "confirm", "build", "done"]
 
@@ -150,6 +150,8 @@ def status(person: str) -> int:
         evidence.print_needed(need)
     else:
         print("Enough to build: yes (more detail makes it stronger)")
+    if context.places(P.cv or {}):
+        print(f"Context: {context.line(P)}")
     miss = missing_facts(P) if P.cv.get("meta") else ["cv.yaml content"]
     print("Still empty: " + ("; ".join(miss) if miss else "nothing"))
     srcs = sorted(p.name for p in (P.dir / "sources").glob("*") if p.is_file())

@@ -6,7 +6,8 @@
 3. Spelling: dictionary + wordlists; UK/US variant from profile.yaml.
 4. Grammar lint: repeated words, doubled punctuation.
 5. Dates: valid form, start <= end, newest first, each job date found in a source.
-6. Facts: every item has a `src`; contact details, years and every number trace to a source.
+6. Facts: every item has a `src`; contact details, years and every number trace to a source; every sentence's words are in
+   the sources it cites (support.py).
 7. Confidentiality: nothing from `confidential:` or `never_on_cv:` prints.
 8. Style: ATS and readability warnings for the chosen options.
 9. Writing: weak or cliché phrases (warnings) and a scorecard.
@@ -470,6 +471,24 @@ def run(pdf: Path, P: data.Person) -> Result:
             R.fail(f"number {t!r} has no registered claim in cv.yaml `numbers:`")
     R.lines.append(f"• facts: {len(tokens)} distinct numbers, {len(registry)} registered claims, sources and dates checked")
 
+    # Every sentence, and every clause in it, against the sources it cites (support.py).
+    from . import support
+    units, bad_quotes = support.check(P)
+    refused = [u for u in units if u.level == "refused"]
+    for u in refused:
+        R.fail(support.explain(u))
+    for b in bad_quotes:
+        R.fail(b)
+    reworded = [u for u in units if u.level == "reworded"]
+    R.lines.append(f"• support: {len(units)} sentences checked against the sources they cite, {len(refused)} not supported, "
+                   f"{len(reworded)} reworded on a quote")
+    for u in reworded:
+        R.lines.append(f"    reworded: \"{u.sentence[:90]}\" ← \"{u.quote[:90]}\"")
+    look = [u for u in units if u.level == "look"]
+    if look:
+        R.warn(f"{len(look)} sentence(s) go a little further than their source. Check each one (cvb.py audit) and fix or ask: "
+               + " | ".join(f"\"{u.part[:70]}\" ({', '.join(u.new[:4])})" for u in look[:5]))
+
     from . import evidence
     rows = evidence.check(P)
     flagged = [r for r in rows if r["flag"]]
@@ -477,6 +496,10 @@ def run(pdf: Path, P: data.Person) -> Result:
     if flagged:
         R.warn(f"{len(flagged)} sentence(s) say things in words the person never used. Check each one (cvb.py audit) and fix, ask or cut: "
                + " | ".join(f"\"{r['text'][:70]}\" ({', '.join(r['new'][:4])})" for r in flagged[:5]))
+
+    from . import context
+    if context.places(cv):
+        R.lines.append(f"• context: {context.line(P)}")
 
     estimates = [ln.strip(" -*") for k in sources for ln in src_text(k).splitlines() if "[estimate]" in ln.casefold()]
     if estimates:
@@ -554,9 +577,10 @@ def run(pdf: Path, P: data.Person) -> Result:
     with_num = sum(1 for b in bullets if has_number(b))
     first = [norm(b).split(" ")[0] for b in bullets if norm(b)]
     strong = sum(1 for w in first if strong_opening(w))
-    long_b = [b for b in bullets if len(norm(b)) > 260]
+    long_b = [b for b in bullets if len(norm(b)) > 230]
     if long_b:
-        R.warn(f"{len(long_b)} bullet(s) longer than ~3 lines; split or trim")
+        R.warn(f"{len(long_b)} bullet(s) longer than 2 lines; split or trim: "
+               + " | ".join(f"\"{norm(b)[:50]}…\"" for b in long_b[:4]))
     R.score = {
         "pages": f"{inf['pages']}/{limit}",
         "bullets": len(bullets),

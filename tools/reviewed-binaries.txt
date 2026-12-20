@@ -4,6 +4,7 @@
 f275b494b8199a79ff18f3438d0bdb340729ffbaaa5d5abbaf6f0ce9385bd35b  benchmarks/people/grad/old-cv.docx
 a888fbcefff32874a4c52c0345a42878e926224617496e0cd15f4f8a79a8c92b  benchmarks/people/switcher/old-cv.pdf
 a1a3bdb732f30a1757034427af9963044b4c7477afef04b541adab3cb016dd1a  benchmarks/people/veteran/old-cv.pdf
+fd429a551d237e7a2ae7e464443a1eae50bba41c10199950c7e1d8b09207bccf  benchmarks/people/zein/old-cv.docx
 023a6753244ab6df6d65ab15244184a8cf5ca0ad0323b9ef9bccacb0251d2db4  docs/images/before-after.png
 4cc16708f36e9430d6fdcb58236a37dbfc09a8f4024eec6b136a6851289bbaf0  docs/images/before-after.png
 9dbdd214bf9995c861c7039b5d597bdafdbe46d4913820304896cd8dfb0542c4  tests/fixtures/alex-kim-cv.pdf

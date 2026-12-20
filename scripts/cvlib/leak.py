@@ -23,6 +23,8 @@ def run(P: data.Person, pdf) -> tuple[list[str], list[str], int]:
             hay += " " + _norm((P.dir / f).read_text(encoding="utf-8"))
     for vf in (P.dir / "variants").glob("*.yaml"):
         hay += " " + _norm(vf.read_text(encoding="utf-8"))
+    if (P.dir / "context.md").exists():
+        hay += " " + _norm((P.dir / "context.md").read_text(encoding="utf-8"))
     digits = re.sub(r"\D", "", hay)
     fails, warns, others = [], [], 0
     for other in data.list_people():
@@ -44,6 +46,9 @@ def run(P: data.Person, pdf) -> tuple[list[str], list[str], int]:
         texts = [str((cv.get("summary") or {}).get("text") or "")]
         texts += [b.get("text", "") for sec in ("experience", "volunteering", "projects")
                   for e in cv.get(sec) or [] for b in e.get("bullets") or []]
+        if (od / "context.md").exists():                       # the story behind their roles, line by line
+            from .match import evidence_text
+            texts += [ln.strip(" -*") for ln in evidence_text(od / "context.md").splitlines() if not ln.startswith("#")]
         for t in texts:
             t = _norm(t)
             for i in range(0, max(len(t) - 60, 0) + 1, 30):

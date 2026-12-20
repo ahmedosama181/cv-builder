@@ -23,8 +23,9 @@ People answer quickly when each question is small, concrete and has a sensible d
    Which is right?" Options: **Mar 2021** · **Apr 2021** · Skip (leave the month out). Recommend the more official
    source (an offer letter, or LinkedIn edited recently), and say why.
 2. **Missing essentials:** title, employer, start and end dates for each role; degree and years; city; email or phone.
-3. **Achievements and numbers:** discovery questions (below). They turn duties into results.
-4. **Preferences:** anything to keep off the CV (confidential clients, an employer, a gap reason), skills they don't
+3. **The story behind the work:** what it was, who relied on it, what changed. One message per role, open text: `references/context.md`.
+4. **Achievements and numbers:** discovery questions (below). They turn duties into results.
+5. **Preferences:** anything to keep off the CV (confidential clients, an employer, a gap reason), skills they don't
    want to be tested on, a summary they wrote themselves. If they mention something confidential without naming it
    ("the vendor can't be named"), ask for the name in the same round as other questions, not alone. Explain that
    it's stored only in their private profile so the build can block it, and that it's never printed. If they skip,

@@ -1,0 +1,27 @@
+schema: 2
+person: zein
+owner: true
+full_name: Zein Zeshan
+current_role: Data Analyst, Larkmoor Logistics Ltd
+target_role: Data Analyst
+other_target_roles: []
+target_region: UK
+spelling: en-GB
+experience_level: mid
+tone: balanced
+job_description: sources/jd-rushcliffe.md
+confidential: []
+never_on_cv: []
+excluded_keywords:
+- Oracle
+- SSRS
+- JSON
+- XML
+- Tableau
+- machine learning
+- Git
+decisions:
+- One page, standard layout, no photo
+- 'Python was used for the weekly KPI pack only: never imply more'
+output:
+  mode: versions

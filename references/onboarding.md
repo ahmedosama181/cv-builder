@@ -111,6 +111,8 @@ Ask **only** about what's missing, conflicting or weak. Use `references/question
 - after each round, log the answers, update `cv.yaml` and run `CVB status <p>`. While it says **Enough to build: NO**, ask its
   questions next. Don't move on to the style or the build before it says yes;
 - conflicts first, then missing essentials (dates, titles, contact), then achievements and numbers (discovery questions).
+- **The story behind the work** (`references/context.md`): once the jobs are in `cv.yaml`, run `CVB context <p>` and ask what each role's main work was,
+  who relied on it and what changed, in one message per role. Save the answers in `context.md`. Do this before any bullet is written.
 - Pick discovery questions from what the research says the ads ask for most.
 - Log every answer in `sources/answers.md` with the date, written so a number can be quoted word for word.
 - "Skip" means unknown: leave it out and list it in the report. Never fill it in yourself. Log it as
@@ -128,7 +130,8 @@ For a long career, measure first: draft the content, run `CVB build <p> --dry-ru
 saved), then advise from the real number.
 Then ask about the look.
 
-One question: **Use the approved ATS-friendly layout (Recommended)** · **Let me customise the look**.
+One question, with the heading colour in it: **Standard layout, blue headings (Recommended)** · **Standard layout, black headings**
+(`CVB style <p> --set accent='"#1A1A1A"'`) · **Let me customise the look**. Both are equally safe for ATS.
 If they customise, follow `references/customization.md`. Show pros and cons, and warn about ATS problems.
 Ask about a photo only if the region usually expects one (GCC, Germany, France), or the research found sources that
 disagree (e.g. the Netherlands): **No photo (Recommended for ATS)** · **Add a photo**.

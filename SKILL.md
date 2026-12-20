@@ -1,12 +1,12 @@
 ---
 name: cv-builder
-description: Build, refresh or tailor a professional, ATS-friendly PDF CV (résumé) from a saved personal profile, with a guided first-time setup that reads old CVs, LinkedIn exports, certificates and job descriptions and asks only what's missing. Use this whenever the user types /cv-builder, asks to make, update, shorten, restyle or tailor a CV or résumé (their own or someone else's), wants a CV for a specific job description, target role or country, says their job or experience changed and the CV should reflect it, wants a different version of their CV for another role, or asks what their CV is missing, why it isn't getting interviews, or how to make it more competitive for their industry — even if they don't say "cv-builder". Not for cover letters, interview prep, LinkedIn profile writing or general career coaching.
+description: Build, refresh or tailor a professional, ATS-friendly PDF CV (résumé), with a matching Word copy if wanted, from a saved personal profile, with a guided first-time setup that reads old CVs, LinkedIn exports, certificates and job descriptions and asks only what's missing. Use this whenever the user types /cv-builder, asks to make, update, shorten, restyle or tailor a CV or résumé (their own or someone else's), wants a CV for a specific job description, target role or country, says their job or experience changed and the CV should reflect it, wants a different version of their CV for another role, or asks what their CV is missing, why it isn't getting interviews, or how to make it more competitive for their industry — even if they don't say "cv-builder". Not for cover letters, interview prep, LinkedIn profile writing or general career coaching.
 ---
 
 # cv-builder
 
 Turns a person's saved profile into a checked, versioned PDF CV with an approved ATS-friendly
-layout. Facts come only from the person; the build proves every bullet and number traces back
+layout. Facts come only from the person; the build checks that every number, name and sentence traces back
 to a source.
 
 **Locations** (the same on macOS, Windows and Linux; `~` is the user's home folder):
@@ -72,7 +72,8 @@ Follow `references/onboarding.md`. In short:
 4. Agree the target role and region (the questions that follow depend on it).
 5. Ask only about what's missing or conflicting, in small groups (`references/questions.md`). Keep asking, round after
    round, until `CVB status <person>` says **Enough to build: yes**. With no material, the questions build the whole profile.
-6. Agree the length and the look. The approved layout is the default.
+6. **Ask for the story behind the work** (`references/context.md`): what each role's main work was, who relied on it, what changed.
+   One message per role, before any bullet is written. Agree the length and the look. The approved layout is the default.
 7. Research the role and region, then write the content.
 8. Do the fresh-eyes audit (`references/standards.md`), then show `CVB summary <person>` and get a yes.
 9. Build, look at the pages, report.
@@ -84,6 +85,9 @@ decision with `--note "..."`. The person can stop and pick up later.
 
 1. **Research** (`references/research.md`): run `CVB research-status "<role>" "<region>"`. Reuse fresh research. Research MISSING or STALE results, or say why you couldn't.
 2. **Write or update content** in `cv.yaml`, following `references/writing-rules.md` and `references/data-model.md`.
+   **Context first:** run `CVB context <person>`. For each new role or project it lists, ask its questions in one message and save the answers in
+   `context.md`. Already answered or skipped: don't ask again. Then write bullets as context → action → result (`references/context.md`).
+   Unless a standing choice says to rebuild without asking: then list the open questions in the report.
    Every new fact goes in `sources/answers.md` first (dated). Then it goes in `cv.yaml` with a `src`.
    Every number gets an entry in `numbers:` with a word-for-word quote.
 3. **Keywords:** `CVB match <person> <research-or-job-file>`.
@@ -103,6 +107,8 @@ decision with `--note "..."`. The person can stop and pick up later.
    - Send the PDF with SendUserFile if available, and give its path.
    - If the build prints a `Drive` line, it's the person's own standing choice. "updated in place": done, say so. Anything else: follow
      `references/drive.md`. A link they've shared must keep working.
+   - A Word copy, if they or the employer want one: `CVB export <person> --format docx`, after the build. It has the same text, lines and pages as
+     the PDF; pass on any ⚠ it prints. Recommend the PDF unless the ad asks for Word.
    - Mention the `.txt` copy, for pasting into application forms.
    - Offer next steps: tailor to a job ad, change the look, export to JSON Resume (`CVB export <person> --format json`).
 
@@ -118,7 +124,9 @@ Be strict about facts and generous with ideas: research, question, reposition an
 - **Never invent** metrics, skills, titles, dates, employers or achievements. One invented number found in an
   interview or a background check costs the person the offer. Unsupported things go in the report as a gap or a question.
 - **Keywords only when true.** A keyword the person can't defend gets them past the ATS and then fails them in the interview.
-- **Every bullet traces back** to a source through `src`, and every number through `numbers:`. The build enforces this.
+- **Every sentence traces back** to a source through `src`, and every number through `numbers:`. The build checks the words of each sentence against the
+  files it cites, and fails on the ones that aren't there. It can't check meaning, so you still must.
+- **Never invent context or impact.** No answer about who used it or what changed: keep the bullet factual and list it as a gap in the report.
 - **Anonymise by default.** Client, deal and project names and confidential figures never print.
   Put sensitive terms in `confidential:` or `never_on_cv:` so the build blocks them.
 - **Their numbers, not yours.** Suggest what to measure and offer ranges to pick from, but a number enters the CV
@@ -155,6 +163,7 @@ Each person is a separate world. When working for someone:
 | `references/customization.md` | Look and versions: options, pros and cons, ATS warnings |
 | `references/editing.md` | Plain-language edits that change only the part asked |
 | `references/standards.md` | Must-haves, what's never allowed, where to use your judgement, the fresh-eyes audit |
+| `references/context.md` | The story behind each role: what to ask, how to save it, context → action → result bullets |
 | `references/writing-rules.md` | How to write the summary, bullets and numbers; tone |
 | `references/data-model.md` | Every field of profile.yaml, cv.yaml, style.yaml, variants |
 | `references/research.md` | Role and region research, and the cache format |
@@ -176,14 +185,15 @@ Each person is a separate world. When working for someone:
 | `new <p> --name "…" [--self]` | Create a profile (`--self` = the computer's owner, the default person) |
 | `extract <p> <files…>` | Copy material into `sources/` and extract its text (PDF, DOCX, HTML, TXT, images) |
 | `onboard <p> --stage s --note "…"` / `--done` | Save setup progress |
-| `audit <p>` | Every sentence next to the closest passage in their material; marks words they never used |
+| `context <p>` | The story behind each role: what's answered, what to ask now, what's a gap |
+| `audit <p>` | Every sentence next to the closest passage in their material; marks what its source doesn't say |
 | `build <p> [--variant v] [--dry-run]` | Compile, run every check, save a new numbered version (`--dry-run`: page count and cut list, nothing saved) |
 | `match <p> <file>` | Keyword coverage: in CV / supported / gap / excluded |
 | `gaps <p> [<file>] [--variant v]` | CV gap review against the role's ads: market fit, ranked fixes, questions to ask |
 | `style <p> [--options / --set k=v / --check]` | Show, change and check the look |
 | `variant <p> new <slug> --role "…"` | A version for another role or job ad |
 | `diff <p>` | Which parts changed since the last build |
-| `export <p> --format txt/json` | Plain text, or JSON Resume |
+| `export <p> --format docx/txt/json` | Word copy of the last build, plain text, or JSON Resume |
 | `migrate <p>/--all` | Upgrade profiles after a skill update (backup first) |
 | `try-sample` | Build the fictional sample profile |
 | `check-update`, `self-update --yes` | Look for a new version of the skill now; install it (only after a yes) |

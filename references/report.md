@@ -27,6 +27,13 @@ version in chat: the PDF link, what changed, the top 3 gaps, and anything that f
   with Looker Studio and SQL">
 <Without a gap review: keyword gaps, missing numbers, weak bullets and unanswered questions, each as a question.>
 
+## Context still missing (from `CVB context`)
+<Each role or piece of work where what it was, who relied on it or what changed is unknown, as a question: "Larkmoor dashboards: what could the depots do
+once they had them?" "None" if all are answered.>
+
+## Reworded lines
+<Every `reworded:` pair the build printed: the CV sentence and the passage it stands on, so they can check it. Leave out if none.>
+
 ## Keywords (<source: job ad / research file>)
 - In CV: … · Supported, could be added: … (added / not added because …) · Gaps: … · Excluded by them: …
 - Coverage: <n>% now, <m>% possible with supported keywords

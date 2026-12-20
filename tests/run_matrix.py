@@ -762,7 +762,15 @@ def t_d2():
     r = sb.cvb("style", "jordan-avery", "--set", 'accent="#F5D76E"')
     assert r.returncode == 1 and "too pale" in out(r), out(r)
     assert sb.cvb("build", "jordan-avery").returncode == 0
-    return "green accepted and built; yellow #F5D76E refused ('too pale', contrast < 4.5:1)"
+    import pdfplumber
+    sb.cvb("style", "jordan-avery", "--set", 'accent="#1A1A1A"', check=True)
+    sb.cvb("build", "jordan-avery", check=True)
+    sb.cvb("export", "jordan-avery", "--format", "docx", check=True)
+    new = max((sb.person("jordan-avery") / "output").glob("*_v*.pdf"), key=lambda f: int(f.stem.rsplit("_v", 1)[1]))
+    with pdfplumber.open(str(new)) as doc:
+        seen = {tuple(round(float(v), 2) for v in c["non_stroking_color"]) for p in doc.pages for c in p.chars}
+    assert all(max(c) - min(c) < 0.02 for c in seen), f"black headings: every text colour must be a plain grey or black, got {seen}"
+    return "black headings: no blue left anywhere, Word copy too; green accepted and built; yellow #F5D76E refused ('too pale', contrast < 4.5:1)"
 
 
 @test("D3", 4, "Every font and preset extracts the same text as the default (ATS-safe skins)")
@@ -1727,7 +1735,7 @@ def t_choice1():
     return "choices printed by people and status; the synced Drive file is overwritten in place (same file); a dated service line closes the gap"
 
 
-@test("AUD1", 9, "Fact audit flags plain-word inventions and leaves the real sentences alone")
+@test("AUD1", 9, "Plain-word inventions are refused (until 1.3 only flagged); the audit leaves the real sentences alone")
 def t_aud1():
     sb, d, cv = sample("AUD1-audit")
     o = sb.cvb("audit", "jordan-avery", check=True).stdout
@@ -1735,12 +1743,234 @@ def t_aud1():
     cv["experience"][0]["bullets"].append({"src": "cv", "text": "Advised the board on mergers and won a national award."})
     save_cv(d, cv)
     o = sb.cvb("audit", "jordan-avery", check=True).stdout
-    assert "1 to look at again" in o and "⚠ [Brightwater Retail Group] Advised the board" in o, o
-    assert "words the person never used" in out(sb.cvb("build", "jordan-avery"))
+    assert "1 not supported" in o and "✗ [Brightwater Retail Group] Advised the board" in o, o
+    r = sb.cvb("build", "jordan-avery")
+    assert r.returncode == 1 and "not supported by its source" in r.stdout and "words the person never used" in r.stdout, out(r)
     with (d / "sources" / "jd-x.md").open("w", encoding="utf-8") as f:
         f.write("Advise the board on mergers. National award winners welcome.\n")
-    assert "1 to look at again" in sb.cvb("audit", "jordan-avery").stdout, "a job ad is not evidence about the person"
-    return "real sentences: 0 flagged; invented one flagged in audit and build, even when a job ad uses the same words"
+    assert "1 not supported" in sb.cvb("audit", "jordan-avery").stdout, "a job ad is not evidence about the person"
+    return "real sentences: 0 flagged; invented one refused by the build and marked in the audit, even when a job ad uses the same words"
+
+
+# ── 1.3: sentences, context, Word, old versions, setup errors ────────────────
+@test("SUP1", 11, "A sentence its source doesn't say fails the build, named with its file; the audit lists it")
+def t_sup1():
+    sb, d, cv = sample("SUP1-sentence")
+    b = cv["experience"][0]["bullets"][2]
+    good, fake = b["text"], "Mentored junior analysts and presented findings to senior leadership."
+    tails = {"its own sentence": " " + fake, "hung on with a comma": ", and mentored junior staff members and presented findings to senior leadership.",
+             "after a semicolon": "; presented findings to senior leadership."}
+    for how, tail in tails.items():
+        b["text"] = (good if tail[0] == " " else good.rstrip(".")) + tail
+        save_cv(d, cv)
+        before = sorted(p.name for p in (d / "output").glob("*_v*.pdf"))
+        o = sb.cvb("build", "jordan-avery")
+        assert o.returncode == 1 and "not supported by its source" in o.stdout and "original-cv.txt" in o.stdout, (how, out(o))
+        assert "leadership" in o.stdout.split("not supported by its source", 1)[1], (how, out(o))
+        assert sorted(p.name for p in (d / "output").glob("*_v*.pdf")) == before, "a refused build must save nothing"
+        a = sb.cvb("audit", "jordan-avery").stdout
+        assert a.count("\n✗ ") == 1 and "1 not supported" in a and "No sentence stands out" not in a, (how, a)
+    b["text"] = good
+    save_cv(d, cv)
+    o = sb.cvb("build", "jordan-avery")
+    assert o.returncode == 0 and "0 not supported" in o.stdout, out(o)
+    return "the reviewer's sentence refused as a sentence, after a comma and after a semicolon; the true CV still builds"
+
+
+@test("SUP2", 11, "A true sentence citing the wrong file is refused with the right file named; a job ad is never proof")
+def t_sup2():
+    sb, d, cv = sample("SUP2-wrong-file")
+    (d / "sources" / "answers.md").open("a", encoding="utf-8").write("\n- Wrote the onboarding handbook for seasonal warehouse colleagues.\n")
+    cv["experience"][1]["bullets"].append({"src": "cv", "text": "Wrote the onboarding handbook for seasonal warehouse colleagues."})
+    (d / "wordlist.txt").open("a", encoding="utf-8").write("\nonboarding\n")
+    save_cv(d, cv)
+    o = sb.cvb("build", "jordan-avery")
+    assert o.returncode == 1 and "those words are in answers.md" in o.stdout.lower(), out(o)
+    cv["experience"][1]["bullets"][-1]["src"] = "ans"
+    save_cv(d, cv)
+    assert sb.cvb("build", "jordan-avery").returncode == 0
+    cv["sources"]["ad"] = "sources/jd-sample-market-senior-marketing-analyst.md"
+    cv["experience"][1]["bullets"][-1] = {"src": "ad", "text": "Presented marketing insight to senior stakeholders."}
+    save_cv(d, cv)
+    o = sb.cvb("build", "jordan-avery")
+    assert o.returncode == 1 and "not supported by its source" in o.stdout, out(o)
+    return "wrong file → refused, right one named; fixed src → builds; a sentence citing only a job ad → refused"
+
+
+@test("SUP3", 11, "Honest rewording passes with a word-for-word quote; a false, unrelated or reused quote doesn't")
+def t_sup3():
+    sb, d, cv = sample("SUP3-reworded")
+    (d / "sources" / "answers.md").open("a", encoding="utf-8").write("\n- Helped her wash and get dressed, care every day.\n- Sorted out the rota with the neighbours.\n")
+    b = {"src": "ans", "text": "Provided daily personal care, including washing assistance and hygiene support."}
+    cv["experience"][1]["bullets"].append(b)
+    save_cv(d, cv)
+    assert sb.cvb("build", "jordan-avery").returncode == 1
+    says, quote = "Provided daily personal care", "helped her wash and get dressed, care every day"
+    for bad, why in (("looked after her personal hygiene daily", "isn't in the cited source"), ("sorted out the rota with the neighbours", "no word in common"),
+                     ("care every", "too short")):
+        b["reworded"] = [{"says": b["text"], "quote": bad}]
+        save_cv(d, cv)
+        o = sb.cvb("build", "jordan-avery")
+        assert o.returncode == 1 and why in o.stdout, (bad, out(o))
+    b["reworded"] = [{"says": b["text"], "quote": quote}]
+    save_cv(d, cv)
+    o = sb.cvb("build", "jordan-avery")
+    assert o.returncode == 0 and "1 reworded on a quote" in o.stdout and "reworded:" in o.stdout, out(o)
+    cv["experience"][0]["bullets"].append({"src": "ans", "text": "Delivered compassionate bedside washing.",
+                                           "reworded": [{"says": "Delivered compassionate bedside washing", "quote": quote}]})
+    save_cv(d, cv)
+    o = sb.cvb("build", "jordan-avery")
+    assert o.returncode == 1 and "already supports another sentence" in o.stdout, (says, out(o))
+    return "reworded with its passage → builds and is listed; made-up, unrelated, short or reused quotes → refused"
+
+
+@test("CTX1", 11, "Context step for someone new: asked once per role, saved, reused, skips listed as gaps, nothing from others")
+def t_ctx1():
+    sb = Sandbox("CTX1-context")
+    two_people(sb)
+    sam = sb.person("sam")
+    secret = "a quarterly ward dashboard that the night matron uses to plan agency cover across both hospitals"
+    sam_cv = yaml.safe_load((sam / "cv.yaml").read_text(encoding="utf-8"))
+    (sam / "context.md").open("a", encoding="utf-8").write(f"\n## {sam_cv['experience'][0]['company']}\n- What it was: {secret}\n")
+    sb.cvb("new", "dummy", "--name", "Robin Dale", check=True)
+    d = sb.person("dummy")
+    assert (d / "context.md").is_file() and "No jobs or projects" in sb.cvb("context", "dummy").stdout
+    (d / "sources" / "answers.md").open("a", encoding="utf-8").write(
+        "\n- Robin Dale, Leeds, UK, robin.dale@example.com. Target: Reporting Analyst.\n- Reporting Analyst at Oakhollow Energy, Leeds, March 2022 to now.\n"
+        "- Data Assistant at Pinbrook Foods, Leeds, June 2020 to February 2022. Skills: Excel, SQL.\n- Excel and SQL every day.\n")
+    cv = {"sources": {"ans": "sources/answers.md", "ctx": "context.md"}, "numbers": {},
+          "meta": {"name": "Robin Dale", "headline": "Reporting Analyst", "headline_src": "ans", "location": "Leeds, UK", "email": "robin.dale@example.com"},
+          "summary": {"src": "ans ctx", "text": "Reporting analyst in energy and food who builds meter reports that billing teams rely on, using Excel and SQL every day."},
+          "experience": [{"company": "Oakhollow Energy", "src": "ans", "roles": [{"title": "Reporting Analyst", "start": "Mar 2022", "end": "Present"}],
+                          "bullets": [{"src": "ctx", "text": "Built the *monthly meter report* for the billing team, so customers get correct bills the first time."},
+                                      {"src": "ctx", "text": "Check the meter readings for gaps before the billing team uses them."}]},
+                         {"company": "Pinbrook Foods", "src": "ans", "roles": [{"title": "Data Assistant", "start": "Jun 2020", "end": "Feb 2022"}],
+                          "bullets": [{"src": "ctx", "text": "Kept the *supplier price list* that the buyers order from."}]}],
+          "skills": [{"group": "Tools", "src": "ans", "items": "Excel, SQL"}]}
+    save_cv(d, cv)
+    prof = yaml.safe_load((d / "profile.yaml").read_text(encoding="utf-8"))
+    prof.update(target_role="Reporting Analyst", target_region="UK")
+    (d / "profile.yaml").write_text(yaml.safe_dump(prof, sort_keys=False), encoding="utf-8")
+    (d / "wordlist.txt").open("a", encoding="utf-8").write("Oakhollow\nPinbrook\n")
+    o = sb.cvb("context", "dummy").stdout
+    assert o.count("What was it, in plain words") == 2 and "Who relied on it" in o and "What changed for them" in o, o
+    r = sb.cvb("build", "dummy")
+    assert r.returncode == 1 and "not supported by its source" in r.stdout, "bullets can't cite a story nobody told: " + out(r)
+    (d / "context.md").open("a", encoding="utf-8").write(
+        "\n## Oakhollow Energy\n- What it was: the monthly meter report; I check the readings for gaps first\n- Who relied on it: the billing team\n"
+        "- What changed: customers get correct bills the first time\n\n## Pinbrook Foods\n- What it was: the supplier price list\n- Who relied on it: the buyers, who order from it\n"
+        "- What changed: [skipped]\n")
+    o = sb.cvb("context", "dummy").stdout
+    assert "Nothing new to ask" in o and "Pinbrook Foods (Data Assistant): what changed (they skipped it" in o and "What was it, in" not in o, o
+    r = sb.cvb("build", "dummy")
+    assert r.returncode == 0 and "2/2 roles" in r.stdout and "0 of their details found" in r.stdout, out(r)
+    cv["experience"].insert(0, {"company": "Newfield Rail", "src": "ans", "roles": [{"title": "Analyst", "start": "Mar 2024", "end": "Present"}], "bullets": []})
+    save_cv(d, cv)
+    o = sb.cvb("context", "dummy").stdout
+    assert o.count("What was it, in plain words") == 1 and "Newfield Rail" in o.split("ASK")[1], "only the new role is asked: " + o
+    cv["experience"].pop(0)
+    save_cv(d, cv)
+    for f in d.rglob("*"):
+        if f.suffix in (".md", ".yaml", ".txt"):
+            t = f.read_text(encoding="utf-8").casefold()
+            assert "sam rivera" not in t and "night matron" not in t and "jordan avery" not in t, f
+    (d / "context.md").open("a", encoding="utf-8").write(f"- What changed: {secret}\n")
+    r = sb.cvb("build", "dummy")
+    assert r.returncode == 1 and "leak: text from sam's CV" in r.stdout, "another person's story must be caught: " + out(r)
+    shutil.rmtree(d)
+    assert "dummy" not in sb.cvb("people").stdout
+    return "asked one batch per role; skipped part is a gap, not asked again; only a new role is asked; a line copied from someone else's story → refused"
+
+
+@test("DOCX1", 11, "Word copy: only from a build that passed; same text in order, real headings and lists, fonts inside, nothing an ATS trips on")
+def t_docx1():
+    import io
+    import zipfile
+
+    import docx
+    sb, d, cv = sample("DOCX1-word")
+    r = sb.cvb("export", "jordan-avery", "--format", "docx")
+    f = next((d / "output").glob("*.docx"))
+    assert r.returncode == 0 and f.stem == next((d / "output").glob("*.pdf")).stem, out(r)
+    z = zipfile.ZipFile(f)
+    xml = z.read("word/document.xml").decode("utf-8")
+    assert "<w:tbl>" not in xml and "w:drawing" not in xml and "txbxContent" not in xml and "w:cols w:num=" not in xml
+    fonts = [n for n in z.namelist() if n.endswith(".odttf")]
+    assert len(fonts) == 2 and 'w:name="Lato"' in z.read("word/fontTable.xml").decode(), fonts
+    doc = docx.Document(io.BytesIO(f.read_bytes()))
+    heads = [p.text for p in doc.paragraphs if p.style.name.startswith("Heading")]
+    assert heads[:3] == ["Jordan Avery", "SUMMARY", "EXPERIENCE"], heads
+    bullets = [p.text for p in doc.paragraphs if p.style.name == "List Bullet"]
+    want = [b["text"].replace("*", "") for e in cv["experience"] for b in e["bullets"]]
+    assert bullets == want, (bullets, want)
+    text = "\n".join(p.text for p in doc.paragraphs)
+    for x in ("jordan.avery@example.com", "+44 7700 900417", "Brightwater Retail Group", "Mar 2022 – Present", "University of Westmere"):
+        assert x in text, x
+    cv["experience"][0]["bullets"][0]["text"] += " Won the national marketing prize."
+    save_cv(d, cv)
+    r = sb.cvb("export", "jordan-avery", "--format", "docx")
+    assert r.returncode == 1 and "Build it again first" in r.stdout, out(r)
+    return "same name as the PDF, 2 fonts inside, real headings and lists, no tables or boxes; refused while the CV has unchecked changes"
+
+
+@test("DOCX2", 11, "Word copy for every look: each font, size, paper and a photo writes a file with the full text")
+def t_docx2():
+    sb, d, cv = sample("DOCX2-looks")
+    from PIL import Image
+    Image.new("RGB", (300, 380), (90, 110, 140)).save(d / "sources" / "me.png")
+    looks = [["font=Carlito"], ["font=Libertinus Serif"], ["text_size=10.8"], ["text_size=9.8"], ["paper=us-letter"], ["photo=sources/me.png"],
+             ["section_order=[summary, education, experience, volunteering, projects, skills, certifications, awards, publications, languages, additional]"]]
+    for look in looks:
+        sb.cvb("style", "jordan-avery", "--set", "reset", *look, check=True)
+        r = sb.cvb("export", "jordan-avery", "--format", "docx")
+        assert r.returncode == 1 and "look changed" in r.stdout, (look, out(r))
+        sb.cvb("build", "jordan-avery", check=True)
+        r = sb.cvb("export", "jordan-avery", "--format", "docx")
+        assert r.returncode == 0 and ("⚠" in r.stdout) == (look[0].startswith("font")), (look, out(r))
+    return f"{len(looks)} looks exported; the two fonts Word draws differently print a warning"
+
+
+@test("KEEP1", 11, "One fixed file: the version before is kept in output/versions, never overwritten")
+def t_keep1():
+    sb, d, cv = sample("KEEP1-single")
+    prof = yaml.safe_load((d / "profile.yaml").read_text(encoding="utf-8"))
+    prof["output"] = {"mode": "single", "file_name": "My_CV.pdf", "path": str(sb.home / "Desk")}
+    (d / "profile.yaml").write_text(yaml.safe_dump(prof, sort_keys=False), encoding="utf-8")
+    one, old = sb.home / "Desk" / "My_CV.pdf", d / "output" / "versions"
+    sb.cvb("build", "jordan-avery", check=True)
+    first = one.read_bytes()
+    sb.cvb("build", "jordan-avery", check=True)
+    assert not old.exists(), "the same CV built twice isn't a new version"
+    for n, word in enumerate(("Prepared clear charts", "Prepared the charts"), 1):
+        cv["experience"][1]["bullets"][1]["text"] = f"{word} and slides for *client workshops*."
+        save_cv(d, cv)
+        sb.cvb("build", "jordan-avery", check=True)
+        assert len(list(old.glob("*.pdf"))) == len(list(old.glob("*.cv.yaml"))) == n
+    assert len(list((sb.home / "Desk").iterdir())) == 1, "still one file where the person wants it"
+    v1 = next(old.glob("*_v1.pdf"))
+    assert len(v1.read_bytes()) == len(first)
+    return "2 edits → 2 older versions kept with their content; the same CV again → none; one file on the desk"
+
+
+@test("PY1", 11, "A failed setup names the package and gives a one-line fix")
+def t_py1():
+    sys.path.insert(0, str(KIT / "scripts"))
+    from cvlib import env
+    cases = {"ERROR: Could not find a version that satisfies the requirement pillow==13.0.0 (from versions: 9.0)\nERROR: No matching distribution found for pillow==13.0.0":
+             ("pillow==13.0.0", "no ready-made build"),
+             "ERROR: Could not install packages due to an OSError: [Errno 28] No space left on device": ("a package", "disk is full"),
+             "WARNING: Retrying\nERROR: ReadTimeoutError: Read timed out. (requirement typst==0.15.2)": ("typst==0.15.2", "check the connection"),
+             "SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED]'))": ("a package", "PIP_CERT")}
+    for log, (name, fix) in cases.items():
+        o = env.install_problem(log)
+        assert name in o and fix in o and "Fix:" in o, o
+    assert "pillow" in env.WHY_PY and "3.11" in env.WHY_PY
+    sb = Sandbox("PY1-bad-pin", fresh_cache=True)
+    lock = sb.skill / "assets" / "requirements.lock"
+    lock.write_text(lock.read_text(encoding="utf-8").replace("pillow==13.0.0", "pillow==99.0.0"), encoding="utf-8")
+    r = sb.cvb("setup", "--yes")
+    assert r.returncode == 7 and "✗ pillow==99.0.0" in out(r) and "Fix:" in out(r) and not any(sb.cache.glob("venv-*")), out(r)
+    return "missing build, full disk, timeout and company certificate each get their own fix; a real failed install named pillow==99.0.0"
 
 
 # ── runner ──────────────────────────────────────────────────────────────────

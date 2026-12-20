@@ -11,6 +11,7 @@ second job", "make it sound less formal". Change **only** the part they mean, an
    If it's ambiguous (which bullet? which job?), ask one question with the candidates as options.
 2. **New facts first.** Anything new (the project, the promotion date, a number) goes in `sources/answers.md` with
    today's date. Then it goes in `cv.yaml` with a `src`. Numbers go in the `numbers:` registry.
+   A new job or project gets its context first (`CVB context <person>`, `references/context.md`).
 3. **Edit only those paths.** Keep the wording of everything else exactly as it was. "Shorten" keeps the same facts and
    numbers, unless the person says to drop some.
 4. **Build**, then run `CVB diff <person>`. It lists the YAML paths that changed since the last build.

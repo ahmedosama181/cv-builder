@@ -65,13 +65,15 @@ Inside those limits, don't work like a form. Be the sharp, honest adviser they'd
 Mark your own ideas as ideas ("I suggest…"), and facts as theirs. Suggestions are free. Facts need a source.
 
 ## 4. Fresh-eyes audit (before you show the text)
-1. **Facts:** run `CVB audit <person>`. It puts every sentence next to the closest passage in their material and marks the ones whose words they
-   never used. Read all of them, not only the marked ones: it can't notice a small exaggeration ("trains staff on allergens" → "trains staff").
+1. **Facts:** run `CVB audit <person>`. It puts every sentence next to the closest passage in their material. ✗ means the source it cites doesn't say
+   it (the build refuses it), ⚠ means it goes a little further. Read all of them, not only the marked ones: it can't notice a small exaggeration ("trains staff on allergens" → "trains staff").
    Check who did it, how much, how often, and the result.
 2. **The wording:** does each bullet sound like the field, or like a diary? Lift plain phrases without adding facts
    (`writing-rules.md` → Plain words in, professional words out) and join bullets that are only a few words long.
-3. **The six-second look:** reading only the headline, titles, employers and bold words, is it clear what they do and why they fit?
-4. **The hiring manager:** for each top requirement of the role, where is the proof? What would they doubt or ask about?
-5. **The person:** could they explain every line in an interview without notes?
+3. **The outsider:** would someone from another industry know what each piece of work was, who relied on it and why it mattered
+   (`context.md`)?
+4. **The six-second look:** reading only the headline, titles, employers and bold words, is it clear what they do and why they fit?
+5. **The hiring manager:** for each top requirement of the role, where is the proof? What would they doubt or ask about?
+6. **The person:** could they explain every line in an interview without notes?
 
 Fix what you find. Tell the person about the two or three things that matter most, not everything.

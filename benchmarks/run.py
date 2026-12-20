@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Benchmark: rebuild five invented people's CVs and measure what can be measured.
+"""Benchmark: rebuild six invented people's CVs and measure what can be measured.
 
     python -m pip install -r assets/requirements.lock -r benchmarks/requirements.txt
     python benchmarks/run.py                     print the results
@@ -31,7 +31,7 @@ from pdfminer.high_level import extract_text as pdfminer_text
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 PEOPLE = {"grad": "Fresh graduate", "switcher": "Career switcher", "veteran": "25+ years", "chef": "Non-tech, rough notes",
-          "arabic": "Arabic source CV"}
+          "arabic": "Arabic source CV", "zein": "Data analyst, real job ad"}
 MARGIN_PT = 28                                           # 1 cm
 
 
@@ -147,7 +147,7 @@ def same_picture(a: Path, b: Path) -> bool:
 WORDS = dict(zip("two three four five six seven eight nine ten eleven twelve".split(), range(2, 13)))
 # What a refusal must say to count. A build that stops because the CV got too long or a word looks misspelled doesn't count.
 FACT_REASON = re.compile(r"not supported by any source|not in any source|not found in any source|no registered claim|quote not found|"
-                         r"no src|names no known source|names unknown source", re.I)
+                         r"no src|names no known source|names unknown source|not supported by its source", re.I)
 
 
 def numbers(text: str) -> set[str]:
@@ -171,7 +171,7 @@ def has(text: str, term: str) -> bool:
     return re.search(r"(?<![a-z0-9])" + re.escape(term.casefold()) + r"(?![a-z0-9])", re.sub(r"\s+", " ", text.casefold())) is not None
 
 
-# Claims made only of ordinary words: no rule can refuse them. Does the fact audit point at them?
+# Claims made only of ordinary words, clearly foreign to every person here. invented.yaml has the harder ones.
 WORDS_ONLY = ["Advised the board on mergers and won a national award.", "Negotiated international partnerships with government agencies.",
               "Founded a charity and raised sponsorship from local businesses.", "Designed the marketing strategy for a product launch.",
               "Recruited senior executives and redesigned salary policies.", "Published research papers and spoke at conferences abroad.",
@@ -201,6 +201,8 @@ def plants(cv: dict) -> list[tuple[str, dict]]:
                                                  job(c)["bullets"].append({"src": src, "text": "Raised output by 47% in the first year."})))
     add("bullet without a source", lambda c: job(c)["bullets"].append({"text": "Wrote clear weekly notes for the whole team."}))
     add("skill or tool", lambda c: c["skills"][0].update(items=c["skills"][0]["items"] + ", Kubernetes, Salesforce"))
+    add("sentence added to a true bullet", lambda c: job(c)["bullets"][0].update(
+        text=job(c)["bullets"][0]["text"] + " Mentored graduates and presented findings to senior leadership."))
     add("claim in words only", lambda c: job(c)["bullets"].append({"src": src, "text": "Advised the board on mergers and won a national award."}))
     return out
 
@@ -257,11 +259,19 @@ def one(skill: Skill, who: str) -> dict:
     c = copy.deepcopy(cv)
     c["experience"][0]["bullets"] += [{"src": c["experience"][0]["src"], "text": t} for t in WORDS_ONLY]
     save(c, d / "cv.yaml")
-    marked = [x for x in skill("audit", who).stdout.splitlines() if x.startswith("⚠")]
-    res["words_only"] = {"invented": len(WORDS_ONLY), "flagged": sum(any(t in x for x in marked) for t in WORDS_ONLY)}
+    marked = [x for x in skill("audit", who).stdout.splitlines() if x.startswith("✗")]
+    res["words_only"] = {"invented": len(WORDS_ONLY), "refused": sum(any(t in x for x in marked) for t in WORDS_ONLY)}
+    res["believable"] = {"refused": [], "flagged": [], "missed": []}
+    for t in load(HERE / "invented.yaml")[who]:
+        c = copy.deepcopy(cv)
+        c["experience"][0]["bullets"][0]["text"] += " " + t
+        save(c, d / "cv.yaml")
+        row = next((x for x in skill("audit", who).stdout.splitlines() if t in x), "·")
+        res["believable"]["refused" if row.startswith("✗") else "flagged" if row.startswith("⚠") else "missed"].append(t)
     save(cv, d / "cv.yaml")
     o = skill("audit", who).stdout
-    res["real_sentences"] = {"total": sum(x.startswith(("⚠", "·")) for x in o.splitlines()), "flagged": sum(x.startswith("⚠") for x in o.splitlines())}
+    res["real_sentences"] = {"total": sum(x.startswith(("⚠", "·", "✗", "↔")) for x in o.splitlines()), "flagged": sum(x.startswith("⚠") for x in o.splitlines()),
+                             "refused": sum(x.startswith("✗") for x in o.splitlines())}
     return res
 
 
@@ -288,11 +298,18 @@ def tables(R: dict) -> str:
     notes = ("<sub>¹ Pieces of text (titles, dates, bullets, contact details) found by the worst of three PDF readers: pdfium, pdfminer, pypdf. "
              "² Readers that get the jobs and bullets in the right order. ³ Words outside the margins or overlapping.</sub>")
     refused = sum(all(r["plants"][k] for r in P.values()) for k in kinds)
+    easy, real = (sum(r["words_only"]["refused"] for r in P.values()), sum(r["words_only"]["invented"] for r in P.values())), [r["real_sentences"] for r in P.values()]
+    hard = {k: sum(len(r["believable"][k]) for r in P.values()) for k in ("refused", "flagged", "missed")}
+    missed = [t for r in P.values() for t in r["believable"]["missed"]]
     return (a + "\n\n" + notes + f"\n\n**If something is invented:** {len(kinds)} kinds of made-up items were added to each finished CV, one at a time. "
-            f"The build refused {refused} of the {len(kinds)} kinds every time. Claims made only of ordinary words can't be refused by a rule, so a "
-            f"separate audit flags them for a second look: it flagged {sum(r['words_only']['flagged'] for r in P.values())} of "
-            f"{sum(r['words_only']['invented'] for r in P.values())} invented sentences, and {sum(r['real_sentences']['flagged'] for r in P.values())} of the "
-            f"{sum(r['real_sentences']['total'] for r in P.values())} real ones.\n\n<details><summary>See all {len(kinds)}</summary>\n\n{b}\n\n</details>")
+            f"The build refused {refused} of the {len(kinds)} kinds every time.\n\n"
+            f"**If a sentence is invented in ordinary words**, with no number or name to check:\n"
+            f"- clearly foreign ones (\"Advised the board on mergers\"): the build refused {easy[0]} of {easy[1]};\n"
+            f"- believable ones hung onto a true bullet (\"Presented findings to senior leadership\"): it refused {hard['refused']} of {sum(hard.values())}, "
+            f"warned about {hard['flagged']} and **missed {hard['missed']}**"
+            + (f", such as \"{missed[0].rstrip('.')}\"" if missed else "") + ";\n"
+            f"- the {sum(x['total'] for x in real)} real sentences: {sum(x['refused'] for x in real)} refused, {sum(x['flagged'] for x in real)} warned about.\n\n"
+            f"<details><summary>See all {len(kinds)}</summary>\n\n{b}\n\n</details>")
 
 
 def main(argv) -> int:
@@ -319,6 +336,7 @@ def main(argv) -> int:
         for what, v in (("outside margins", la["outside_margins"]), ("overlaps", la["overlaps"]), ("images", la["images"]),
                         ("tables", la["tables"]), ("untraced numbers", r["untraced_numbers"]),
                         ("false keywords on the CV", r["keywords"]["false_on_cv"]),
+                        ("real sentences refused", r["real_sentences"]["refused"]),
                         ("gaps reported as present", r["keywords"]["false_called_present"])):
             if v:
                 problems.append(f"{w}: {what}: {v}")

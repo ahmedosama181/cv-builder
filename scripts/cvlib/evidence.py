@@ -136,16 +136,41 @@ def check(P: data.Person) -> list[dict]:
 
 
 def audit(person: str, variant: str | None) -> int:
+    from . import support
     P = data.load(person, variant)
     rows = check(P)
-    flagged = [r for r in rows if r["flag"]]
-    print(f"Fact audit of {person}: {len(rows)} sentences, {len(flagged)} to look at again.\n"
+    units, bad_quotes = support.check(P)
+    refused = [u for u in units if u.level == "refused"]
+    old = {r["text"] for r in rows if r["flag"]}
+    look = [u for u in units if u.level == "look" or (u.level == "ok" and any(u.sentence in t for t in old))]
+    print(f"Fact audit of {person}: {len(units)} sentences, {len(refused)} not supported, {len(look)} to look at again.\n"
           "Compare each sentence with the passage under it. Who did it, how much, how often, and the result must match.\n")
-    for r in sorted(rows, key=lambda r: not r["flag"]):
-        print(f"{'⚠' if r['flag'] else '·'} [{r['where']}] {r['text']}")
-        if r["new"]:
-            print(f"    words in no source: {', '.join(r['new'])}")
-        print(f"    closest passage → {r['closest']}")
-    print("\n" + ("Fix, ask or cut every ⚠ line. Reword it closer to what the person said, or ask them and log the answer."
-                  if flagged else "No sentence stands out. Still read the list: a match in words isn't proof."))
+    mark = {"refused": "✗", "reworded": "↔", "ok": "·", "look": "⚠"}
+    passages = [(f.name, norm(ln.strip(" -*•\t#"))) for f in own_sources(P) for ln in evidence_text(f).splitlines()]
+    passages = [(n, t, support.keys(t)) for n, t in passages if len(t) > 8]
+    order = {"✗": 0, "⚠": 1, "↔": 2, "·": 3}
+    shown = [("⚠" if u in look else mark[u.level], u) for u in units]
+    for m, u in sorted(shown, key=lambda x: order[x[0]]):
+        print(f"{m} [{u.where}] {u.sentence}")
+        if u.part and u.part != u.sentence:
+            print(f"    this part stands out: {u.part}")
+        if u.level == "reworded":
+            print(f"    reworded from → {u.quote}")
+            continue
+        if u.new:
+            print(f"    words not in its source ({', '.join(u.cited) or 'none cited'}): {', '.join(u.new)}")
+        if u.elsewhere:
+            print(f"    but {u.elsewhere} has them: cite it if that's where this comes from")
+        want = {support.key(w) for w in content_words(u.part or u.sentence)}
+        best = max(passages, key=lambda p: len(p[2] & want), default=None)
+        print(f"    closest passage → {f'{best[0]}: {best[1][:140]}' if best and best[2] & want else 'nothing similar'}")
+    for b in bad_quotes:
+        print(f"✗ {b}")
+    print()
+    if refused or bad_quotes:
+        print("The build refuses every ✗ line. Cut it, or ask the person and log the answer, then cite it.")
+    if look:
+        print("⚠ lines go further than the source in places. Reword them closer to what the person said, or ask.")
+    if not (refused or bad_quotes or look):
+        print(f"All {len(units)} sentences use words from the sources they cite. Still read the list: a match in words isn't proof.")
     return 0

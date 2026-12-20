@@ -31,6 +31,20 @@ def _compile(stage: Path, out_pdf: Path) -> str | None:
         return msg
 
 
+def make_pdf(P: data.Person, stage: Path) -> tuple[Path, str | None]:
+    """Compile the person's CV in `stage`. (the PDF, an error message or None)."""
+    shutil.copy2(paths.ASSETS / "template" / "cv.typ", stage / "cv.typ")
+    (stage / "cv.yaml").write_text(yaml.safe_dump(data.escaped_cv(P.cv), allow_unicode=True, sort_keys=False), encoding="utf-8")
+    st = dict(P.style)
+    if photo := P.style.get("photo"):
+        ext = Path(photo).suffix.lower()
+        shutil.copy2(P.dir / photo, stage / f"photo{ext}")
+        st["photo_ext"] = ext
+    (stage / "style.yaml").write_text(yaml.safe_dump(st, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    pdf = stage / "cv.pdf"
+    return pdf, _compile(stage, pdf)
+
+
 def build(person: str, variant: str | None = None, dry_run: bool = False) -> int:
     try:
         P = data.load(person, variant)
@@ -59,18 +73,7 @@ def build(person: str, variant: str | None = None, dry_run: bool = False) -> int
     out_dir = P.dir / "output"
     out_dir.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="cvb-") as tmp:
-        stage = Path(tmp)
-        shutil.copy2(paths.ASSETS / "template" / "cv.typ", stage / "cv.typ")
-        (stage / "cv.yaml").write_text(yaml.safe_dump(data.escaped_cv(P.cv), allow_unicode=True, sort_keys=False),
-                                       encoding="utf-8")
-        st = dict(P.style)
-        if photo:
-            ext = Path(photo).suffix.lower()
-            shutil.copy2(P.dir / photo, stage / f"photo{ext}")
-            st["photo_ext"] = ext
-        (stage / "style.yaml").write_text(yaml.safe_dump(st, allow_unicode=True, sort_keys=False), encoding="utf-8")
-        pdf = stage / "cv.pdf"
-        err = _compile(stage, pdf)
+        pdf, err = make_pdf(P, Path(tmp))
         if err:
             print(f"✗ Compile failed: {err}")
             return 1
@@ -133,6 +136,29 @@ def build(person: str, variant: str | None = None, dry_run: bool = False) -> int
     return 0
 
 
+def last_build(P: data.Person) -> tuple[Path, Path] | None:
+    """The newest saved PDF of this version of the CV, and the snapshot of its content."""
+    out_dir, out = P.dir / "output", P.profile.get("output") or {}
+    if out.get("mode") == "single":
+        pdf, snap = _single(P, out_dir)
+        return (pdf, snap) if pdf.is_file() and snap.is_file() else None
+    role = paths.file_slug(P.target_role) + (f"_{paths.file_slug(P.variant)}" if P.variant else "")
+    name = re.compile(re.escape(f"{paths.file_slug(P.cv['meta']['name'])}_{role}_") + r"\d{4}-\d\d-\d\d_v(\d+)\.pdf")
+    found = sorted((int(m.group(1)), f) for f in out_dir.glob("*.pdf") if (m := name.fullmatch(f.name)))
+    return (found[-1][1], found[-1][1].with_suffix(".cv.yaml")) if found else None
+
+
+def same_look(a: Path, b: Path) -> bool:
+    """Do two PDFs show the same pages? (Their bytes differ by the time they were made.)"""
+    import pypdfium2 as pdfium
+    x, y = pdfium.PdfDocument(str(a)), pdfium.PdfDocument(str(b))
+    try:
+        return len(x) == len(y) and all(p.render(scale=1).to_pil().tobytes() == q.render(scale=1).to_pil().tobytes() for p, q in zip(x, y))
+    finally:
+        x.close()
+        y.close()
+
+
 def _publish(drive: dict, pdf: Path) -> str:
     """Put the new PDF in the person's synced Google Drive file. The same file is overwritten, so its shared link
     keeps working and opens the new version. Without a synced folder, say what to do."""
@@ -162,17 +188,37 @@ def _diff(old: Path | None, new_text: str, label: str) -> str:
     return d or f"No content changes since {old.name}.\n"
 
 
+def _single(P: data.Person, out_dir: Path) -> tuple[Path, Path]:
+    """Single-file mode: the one PDF and the snapshot of its content."""
+    out = P.profile.get("output") or {}
+    name = str(out.get("file_name") or f"{paths.file_slug(P.cv['meta']['name'])}_CV.pdf")
+    if P.variant:
+        name = name[:-4] + f"_{paths.file_slug(P.target_role)}.pdf"
+    return (Path(os.path.expanduser(str(out.get("path") or out_dir))) / name,
+            out_dir / f".last-build{('.' + P.variant) if P.variant else ''}.cv.yaml")
+
+
+def _keep_old(target: Path, snap: Path, new: Path, folder: Path) -> Path | None:
+    """Before the one file is replaced, keep the old one in output/versions/, dated. Nothing to keep if it looks the same."""
+    if not target.is_file() or same_look(target, new):
+        return None
+    folder.mkdir(exist_ok=True)
+    day = dt.date.fromtimestamp(target.stat().st_mtime).isoformat()
+    n = max((int(m.group(1)) for f in folder.glob(f"{target.stem}_*_v*.pdf") if (m := re.search(r"_v(\d+)\.pdf$", f.name))), default=0) + 1
+    old = folder / f"{target.stem}_{day}_v{n}.pdf"
+    shutil.copy2(target, old)
+    if snap.is_file():
+        shutil.copy2(snap, old.with_suffix(".cv.yaml"))
+    return old
+
+
 def _save(P: data.Person, pdf: Path, out_dir: Path) -> dict:
     content = yaml.safe_dump(P.cv, allow_unicode=True, sort_keys=False)
     out = P.profile.get("output") or {}
     if out.get("mode") == "single":
-        target_dir = Path(os.path.expanduser(str(out.get("path") or out_dir)))
-        name = str(out.get("file_name") or f"{paths.file_slug(P.cv['meta']['name'])}_CV.pdf")
-        if variant_suffix := (f"_{paths.file_slug(P.target_role)}" if P.variant else ""):
-            name = name[:-4] + variant_suffix + ".pdf"
-        target_dir.mkdir(parents=True, exist_ok=True)
-        target = target_dir / name
-        snap = out_dir / f".last-build{('.' + P.variant) if P.variant else ''}.cv.yaml"
+        target, snap = _single(P, out_dir)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        kept = _keep_old(target, snap, pdf, out_dir / "versions")
         (out_dir / "changes.diff").write_text(_diff(snap if snap.exists() else None, content, ""), encoding="utf-8")
         tmp = target.with_suffix(".pdf.tmp")
         shutil.copy2(pdf, tmp)
@@ -181,7 +227,7 @@ def _save(P: data.Person, pdf: Path, out_dir: Path) -> dict:
             shutil.copy2(snap, snap.with_name(snap.name.replace(".last-build", ".prev-build")))
         snap.write_text(content, encoding="utf-8")
         _write_txt(pdf, out_dir / "CV.txt")
-        return {"Saved": f"{target} (replaced; single-file mode)", "Changes": out_dir / "changes.diff",
+        return {"Saved": f"{target} (replaced; single-file mode)", **({"Kept": f"{kept} (the version before this one)"} if kept else {}), "Changes": out_dir / "changes.diff",
                 "Preview": out_dir / (".preview" if not P.variant else f".preview-{P.variant}"),
                 "Next": f"write the report to {out_dir / 'CV_report.md'} (references/report.md)"}
     name = paths.file_slug(P.cv["meta"]["name"])

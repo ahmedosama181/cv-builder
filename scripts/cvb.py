@@ -18,6 +18,7 @@ environment that `setup` creates, so the user's own Python packages are never to
   onboard <person> --stage <s> [--note "..."] | --done
   summary <person>               profile summary to confirm before building
   extract <person> <file>...     copy materials into sources/ and extract their text
+  context <person>               the story behind each role: what's answered, what to ask (saved in context.md)
   audit <person> [--variant v]   every sentence next to the closest passage in the person's own material
   build <person> [--variant v] [--dry-run]   compile, check, save a new version (dry run: measure only)
   match <person> <keywords-file> [--variant v]   keyword coverage: in CV / supported / gap
@@ -25,7 +26,7 @@ environment that `setup` creates, so the user's own Python packages are never to
   style <person> [--options | --check | --set k=v ... ] [--variant v]
   variant <person> new <slug> --role "..." [--region "..."] [--jd sources/x.md] | list
   diff <person> [--variant v]    what changed since the last build (YAML paths)
-  export <person> --format txt|json [--variant v]
+  export <person> --format docx|txt|json [--variant v]   Word, plain text or JSON Resume
   migrate <person>|--all         upgrade old profiles (backup first)
   research-status "<role>" "<region>"
   paths | version

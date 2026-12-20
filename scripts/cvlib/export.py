@@ -1,4 +1,4 @@
-"""Export the CV as plain text (for application forms) or JSON Resume (jsonresume.org schema)."""
+"""Export the CV as Word, plain text (for application forms) or JSON Resume (jsonresume.org schema)."""
 from __future__ import annotations
 
 import json
@@ -76,11 +76,54 @@ def json_resume(P: data.Person) -> dict:
     return res
 
 
+def word_file(P: data.Person) -> int:
+    """The last build as a Word file. Only a CV that passed every check can be exported, so it must be built first."""
+    import tempfile
+    from pathlib import Path
+
+    import yaml
+
+    from . import build, checks, word
+    last = build.last_build(P)
+    if not last or not last[1].is_file():
+        print("✗ Build the CV first: the Word file is made from the last PDF that passed the checks.")
+        return 1
+    pdf, snap = last
+    if snap.read_text(encoding="utf-8") != yaml.safe_dump(P.cv, allow_unicode=True, sort_keys=False):
+        print(f"✗ The CV changed since {pdf.name}. Build it again first, so the Word file passes the same checks.")
+        return 1
+    # single mode keeps one CV where the person wants it, so the Word copy stays in their profile's output folder
+    dest = P.dir / "output" / f"{pdf.stem}.docx"
+    photo = P.style.get("photo")
+    with tempfile.TemporaryDirectory(prefix="cvb-") as tmp:
+        fresh, err = build.make_pdf(P, Path(tmp))
+        if err or not build.same_look(fresh, pdf):
+            print(f"✗ The look changed since {pdf.name}. Build it again first.")
+            return 1
+        try:
+            notes = word.write(P.cv, P.style, fresh, Path(tmp) / "cv.docx", P.dir / photo if photo else None)
+        except word.WordError as e:
+            print(f"✗ The Word file couldn't be made: {e}. The PDF isn't affected.")
+            return 1
+        text = norm(word.plain_text(Path(tmp) / "cv.docx")).casefold()
+        missing = checks.order_problems(checks.expected_pieces(P.cv, P.style), text)
+        if missing:
+            print(f"✗ The Word file doesn't hold the same text as the PDF, so it wasn't saved: {missing[:3]}")
+            return 1
+        dest.write_bytes((Path(tmp) / "cv.docx").read_bytes())
+    print(f"✓ Wrote {dest}\n  Same text, fonts, lines and pages as {pdf.name}")
+    for n in notes:
+        print(f"  ⚠ {n}")
+    return 0
+
+
 def export(person: str, fmt: str, variant: str | None) -> int:
     P = data.load(person, variant)
     out = P.dir / "output"
     out.mkdir(exist_ok=True)
     tag = f"_{variant}" if variant else ""
+    if fmt == "docx":
+        return word_file(P)
     if fmt == "json":
         f = out / f"resume{tag}.json"
         f.write_text(json.dumps(json_resume(P), indent=2, ensure_ascii=False), encoding="utf-8")
@@ -92,7 +135,7 @@ def export(person: str, fmt: str, variant: str | None) -> int:
         lines += [plain(x) for x in pieces]
         f.write_text("\n".join(lines) + "\n", encoding="utf-8")
     else:
-        print("✗ --format must be txt or json")
+        print("✗ --format must be docx, txt or json")
         return 2
     print(f"✓ Wrote {f}")
     return 0

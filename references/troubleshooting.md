@@ -3,7 +3,7 @@
 Always ask before installing anything, and say what it is, how big it is and where it goes.
 
 ## Installing Python (none found, or older than 3.11)
-cv-builder needs Python 3.11 or newer. Use this section when `python3`, `py` and `python` are all missing, or when
+cv-builder needs Python 3.11 or newer, because pillow 13, fonttools 4.69 and pycparser 3.12 don't run on older versions. Use this section when `python3`, `py` and `python` are all missing, or when
 `doctor` says the Python it found is too old. Apple's built-in `/usr/bin/python3` is 3.9, which is too old.
 
 **macOS.** Offer these, recommended first:
@@ -42,7 +42,7 @@ then restart Claude and type /cv-builder), and stop there. Don't create a profil
 | "Tools are installed but broken" | Run `CVB setup --yes` again (after a yes) |
 | "This Python is the ARM64 build" | Windows on ARM: install x64 Python (above) |
 | "Data folder … is inside a Git repository" | Move `~/cv-data` somewhere outside any Git project, or set `CV_DATA_ROOT` |
-| "Package install failed" | Usually a network or proxy problem. Nothing half-installed is kept. Retry later, or check proxy settings |
+| "✗ <package>: …" during setup | The package that stopped the install, why, and a one-line fix. Nothing half-installed is kept |
 
 ## Build messages
 | Message | Fix |
@@ -53,6 +53,8 @@ then restart Claude and type /cv-builder), and stop there. Don't create a profil
 | "N pages (limit M)" | Cut using the suggestions printed. Ask the person what to drop. Past 2 pages, warn them that 2 is the maximum; set `page_limit=3` only if they insist. Never shrink the text below 9.5pt |
 | "unknown words" | Fix typos. Add real names (people, employers, tools) to the person's `wordlist.txt` |
 | "number 'X' has no registered claim" | Add it to `numbers:` with a word-for-word quote, or remove the number |
+| "not supported by its source: …" | The sentence says something its source doesn't. Cut it, cite the right file, or ask and log the answer. For an honest rewording, show the passage (`writing-rules.md`) |
+| "Build it again first" (Word export) | The Word copy is made only from the last PDF that passed the checks |
 | "date … not found in any source" | Ask the person; log the answer in `answers.md` |
 | "leak: …'s email" | Another person's data got into this profile. Remove it; never copy between profiles |
 

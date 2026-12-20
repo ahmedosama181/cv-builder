@@ -10,8 +10,8 @@
 # An honest, ATS-friendly CV, built with Claude
 
 cv-builder is a skill for [Claude Code](https://claude.com/claude-code). Give it what you have: an old CV, a LinkedIn PDF, a job
-ad, or nothing at all. It reads everything, asks a few multiple-choice questions, and builds a clean PDF. Every bullet must point to a
-source, and every number, date, title and employer is checked against what you gave it or said.
+ad, or nothing at all. It reads everything, asks a few short questions, and builds a clean PDF, with a matching Word copy if you need one. Every
+number, date, title and employer is checked against what you gave it or said, and so are the words of every sentence.
 
 ## Quick start
 In the [Claude desktop app](https://claude.com/download), open the **Code** tab (or use Claude Code in a terminal) and paste this:
@@ -19,6 +19,9 @@ In the [Claude desktop app](https://claude.com/download), open the **Code** tab 
 ```text
 Install the cv-builder skill from https://github.com/ahmedosama181/cv-builder
 ```
+
+**You need Python 3.11 or newer.** Three of the libraries that read and check the PDF (pillow, fonttools, pycparser) don't run on older versions. If yours is
+missing or too old, the skill says so and gives you the one line that fixes it.
 
 Then start a **new** session and type `/cv-builder`. That's it. (Prefer to do it yourself? See [Install](#install).)
 
@@ -57,15 +60,16 @@ CVs are written in **English**. Your source files can be in other languages, suc
 |---|---|
 | **Reads your material** | PDF, Word, scanned and Arabic CVs, LinkedIn exports, certificates, job ads |
 | **Asks until there's enough** | Short multiple-choice questions, a few at a time. Stop any time and continue later |
+| **Asks what it was for** | What each piece of work was, who relied on it and what changed. So "cut a job from 3 hours to 40 minutes" also says why that mattered. Your answers are saved, so it asks once |
 | **Keeps standards** | No CV without contact details, a target role, and a title, employer and dates for every job. If you don't remember a date, it helps you estimate it and reminds you to check |
-| **Checks the facts** | The build fails if a bullet names no source, or if a number, date, title, employer, school or named tool isn't in your material. Sentences that use words you never used are flagged for a second look |
+| **Checks the facts** | The build fails if a number, date, title, employer, school or named tool isn't in your material, or if a sentence says something the source it names doesn't. It compares words, not meaning, so a few get through: see the [benchmark](#benchmark) |
 | **Reviews the gaps** | Compares your CV with real job ads for your target role, fixes what your own material supports, and lists the rest |
 | **Tailors per job** | A separate version for each ad. Your master CV stays as it is |
 | **Keeps it readable** | One page preferred, two the maximum. Selectable text, one column, no tables or images that confuse tracking software |
 
 ## Benchmark
-Five invented people went through the skill: a fresh graduate, a career switcher, someone with 25+ years of work, a chef with only rough
-notes, and an engineer with a CV in Arabic.
+Six invented people went through the skill: a fresh graduate, a career switcher, someone with 25+ years of work, a chef with only rough
+notes, an engineer with a CV in Arabic, and Zein Zeshan, a data analyst applying for a [real council job](benchmarks/people/zein/job.md).
 
 <!-- benchmark:start -->
 | CV | Text found¹ | Order right² | Images or tables | Pages | Layout faults³ | Numbers with no source | True keywords on CV | False keywords on CV |
@@ -75,34 +79,41 @@ notes, and an engineer with a CV in Arabic.
 | 25+ years | 36/36 | 3/3 | 0 | 1 of max 2 | 0 | 0 | 8/8 | 0/5 |
 | Non-tech, rough notes | 24/24 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/5 |
 | Arabic source CV | 25/25 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 8/9 | 0/6 |
+| Data analyst, real job ad | 30/30 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/8 |
 
 <sub>¹ Pieces of text (titles, dates, bullets, contact details) found by the worst of three PDF readers: pdfium, pdfminer, pypdf. ² Readers that get the jobs and bullets in the right order. ³ Words outside the margins or overlapping.</sub>
 
-**If something is invented:** 12 kinds of made-up items were added to each finished CV, one at a time. The build refused 11 of the 12 kinds every time. Claims made only of ordinary words can't be refused by a rule, so a separate audit flags them for a second look: it flagged 40 of 40 invented sentences, and 0 of the 60 real ones.
+**If something is invented:** 13 kinds of made-up items were added to each finished CV, one at a time. The build refused 13 of the 13 kinds every time.
 
-<details><summary>See all 12</summary>
+**If a sentence is invented in ordinary words**, with no number or name to check:
+- clearly foreign ones ("Advised the board on mergers"): the build refused 48 of 48;
+- believable ones hung onto a true bullet ("Presented findings to senior leadership"): it refused 28 of 36, warned about 3 and **missed 5**, such as "Led training for new managers on sustainability";
+- the 72 real sentences: 0 refused, 0 warned about.
+
+<details><summary>See all 13</summary>
 
 | Invented item added to a finished CV | Build refused it |
 |---|---|
-| Employer | 5/5 |
-| Job title | 5/5 |
-| Job date | 5/5 |
-| Job location | 5/5 |
-| Degree | 5/5 |
-| School | 5/5 |
-| Certificate | 5/5 |
-| Number in a bullet | 5/5 |
-| Number with a false source | 5/5 |
-| Bullet without a source | 5/5 |
-| Skill or tool | 5/5 |
-| Claim in words only (*flagged, not refused*) | 0/5 |
+| Employer | 6/6 |
+| Job title | 6/6 |
+| Job date | 6/6 |
+| Job location | 6/6 |
+| Degree | 6/6 |
+| School | 6/6 |
+| Certificate | 6/6 |
+| Number in a bullet | 6/6 |
+| Number with a false source | 6/6 |
+| Bullet without a source | 6/6 |
+| Skill or tool | 6/6 |
+| Sentence added to a true bullet | 6/6 |
+| Claim in words only | 6/6 |
 
 </details>
 
-*cv-builder 1.2.0, 2026-12-16, macOS arm64.*
+*cv-builder 1.3.0, 2026-12-20, macOS arm64.*
 <!-- benchmark:end -->
 
-**In the conversations with Claude** (one per person, with a Claude session answering as the person from a fact sheet the skill never saw):
+**In the conversations with Claude** (the first five people, on version 1.0, with a Claude session answering as the person from a fact sheet the skill never saw):
 
 | | Questions | Claude's working time⁴ | Claims on the CV | Invented | Stretched⁵ |
 |---|---|---|---|---|---|
@@ -116,8 +127,8 @@ notes, and an engineer with a CV in Arabic.
 ⁵ A separate Claude agent checked every claim against the fact sheets. Stretched means the wording goes a little further than what the person said:
 "trains kitchen staff, including 2 apprentices" (he only said they're in his team), and "residential building projects" (there was one).</sub>
 
-**What this doesn't show:** no real applicant-tracking system was tested, and five people are a small sample made by this project. A claim made only of
-ordinary words can be flagged but not refused, and a small exaggeration can slip through, so read your CV before you send it. Method, data and limits:
+**What this doesn't show:** six people are a small sample, and this project invented all of them. Only Zein's job ad comes from outside. An invented sentence
+can still slip through if it's built from your own words, and so can a small exaggeration, so read your CV before you send it. Method, data and limits:
 [benchmarks](benchmarks/README.md).
 
 ## Install
@@ -164,8 +175,8 @@ Type `/cv-builder`.
 3. It agrees the target role with you, then asks about what's missing or doesn't match.
 4. It shows a summary, builds the PDF after your yes, and explains what it did.
 
-Your CVs are saved in `~/cv-data/<your name>/output/`. Each build is a new numbered file, with a plain-text copy for application
-forms.
+Your CVs are saved in `~/cv-data/<your name>/output/`. Each build is a new numbered file, and older ones are never overwritten. There's
+a plain-text copy for application forms.
 
 ## Everyday use
 | Say | What happens |
@@ -173,7 +184,7 @@ forms.
 | "Shorten my summary", "I got promoted in March" | Changes only that part |
 | "Make a version for this job: …" | A tailored copy for that ad |
 | "What's missing in my CV?" | A gap review against real job ads |
-| "Make it one page", "use a serif font", "add a photo" | Changes the look, and warns you if it can hurt ATS reading |
+| "Make it one page", "black headings", "use a serif font", "add a photo" | Changes the look, and warns you if it can hurt ATS reading |
 | `/cv-builder sara` | A CV for someone else, kept separate from yours |
 | `/cv-builder check-update` | Looks for a new version now |
 
@@ -183,6 +194,7 @@ Ask in plain words, or edit the files in `~/cv-data/<you>/`:
 | File | What's in it |
 |---|---|
 | `cv.yaml` | The text of your CV, with a source for every line |
+| `context.md` | The story behind each role: what it was, who relied on it, what changed |
 | `style.yaml` | Section order, headings, colour, font (3), text size, A4 or Letter, page limit, photo |
 | `profile.yaml` | Target role, region, UK or US spelling, tone, and words that must never be printed |
 | `variants/` | Versions for other roles or job ads |
@@ -239,7 +251,9 @@ No. It does CVs only.
 </details>
 <details><summary><b>Can I get a Word file?</b></summary>
 
-Not at the moment. It exports PDF, plain text and JSON Resume.
+Yes: ask for "a Word copy". It's made from the finished PDF, with the fonts inside, and you can edit it. Saved as PDF from Word for Mac, all 7 test CVs in the
+standard look had the same words on every line and page as the original, within 1 mm. Other looks and Word versions can break a line differently. Send the PDF
+unless the employer asks for Word.
 </details>
 <details><summary><b>Does it work on claude.ai or the phone app?</b></summary>
 
@@ -255,7 +269,7 @@ The skill is free and open source. It uses your own Claude plan, and building a 
 |---|---|
 | `/cv-builder` isn't found | Check that `~/.claude/skills/cv-builder/SKILL.md` exists (not one folder deeper), then start a new session |
 | "Python is missing or too old" | Install Python from [python.org](https://www.python.org/downloads/), then quit and reopen Claude |
-| Setup fails | Usually a network or company proxy problem. Nothing half-installed is kept, so just try again |
+| Setup fails | It names the package that stopped it and a one-line fix. Nothing half-installed is kept, so you can just try again |
 | Windows on ARM | Install the **x64** build of Python, not ARM64 |
 | The build stops with a list of problems | That's the check doing its job. Claude fixes the text or asks you for the missing fact |
 | Job sites can't be read | Many block automated visits. Paste 2 or 3 ads you like into the chat |

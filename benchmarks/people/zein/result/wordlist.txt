@@ -1,0 +1,17 @@
+# Words the spell-checker should accept for this person: their name, employers, schools,
+# places and specialist terms. One per line.
+Zein
+Zeshan
+Larkmoor
+Fennimore
+Averham
+Nottingham
+Derby
+DAX
+KPI
+KPIs
+pandas
+VBA
+GDPR
+lookups
+PL

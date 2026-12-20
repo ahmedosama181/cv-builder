@@ -35,9 +35,11 @@ A positioning statement, not a recap of the bullets. In this order:
 - If the person wrote their own summary, keep it word for word, and record that in `decisions`.
 
 ## Bullets
-- Start with a strong verb; put the result or scope first and the method second.
+- **Context → action → result.** Say what the thing was and who relied on it, what they did, and what changed for the business. The answers are in
+  `context.md`; how to ask and write it is in `references/context.md`. Read it before writing bullets.
+- Start with a strong verb. No jargon an outsider wouldn't know, except the terms the job ads ask for.
 - Bold one key phrase per bullet (`*…*`).
-- 1–3 lines each. Use 4–6 bullets for the current role, 2–4 for earlier ones, and 1–2 for short or old roles.
+- 1–2 lines each. Use 4–6 bullets for the current role, 2–4 for earlier ones, and 1–2 for short or old roles.
 - Promotions under one employer print the bullets once under both titles. When it matters which role a result belongs
   to, say so in the bullet ("As Director, cut late deliveries by 22% in 2023").
 - Prefer outcomes to duties: "cut reporting time by 40%" beats "responsible for reporting". The build warns about
@@ -133,8 +135,18 @@ credential. Note expired credentials in the report.
 
 ## Named tools in the skills list
 The build fails if the skills list names a tool, system or standard (a word with capitals or digits, such as SAP or GA4) that no
-source mentions. If the person said they use it, log that in `sources/answers.md` first. Otherwise leave it out. Sentences written
-in ordinary words can't be checked this way: re-read each one against its source before you show the text.
+source mentions. If the person said they use it, log that in `sources/answers.md` first. Otherwise leave it out.
+
+## Every sentence needs its source to say it
+The build takes each sentence, and each part after ", and" or ", cutting", and looks for its words in the files its `src` names. If half or more of them
+(and at least two) aren't there, it fails and names the sentence and the file. Then:
+1. **It isn't true or they never said it:** cut it, or ask, log the answer and cite it.
+2. **It's in another of their files:** add that file to `src`.
+3. **It's true, and you only said it differently:** show the passage. One quote per sentence, word for word:
+   `{src: ans, text: "Provided daily personal care.", reworded: [{says: "Provided daily personal care", quote: "helped her wash and get dressed, care every day"}]}`
+   This is for honest rewording only. Never point it at a passage that says something else: the report lists every one.
+
+It compares words, not meaning. "Trains staff on allergens" → "trains staff" still passes, so re-read every line against its source.
 
 **Don't let the scope grow while rewording.** One project stays one ("Residential building project", not "projects"). "Trains
 staff on allergens" doesn't become "trains staff". Having apprentices in the team isn't the same as training them: ask.

@@ -22,13 +22,13 @@ def dispatch(cmd: str, args: list[str]) -> int:
             a = ap.parse_args(args)
             from . import profiles
             return profiles.new(a.person, a.name, a.self)
-        if cmd in ("status", "summary", "audit", "diff", "build", "export", "style", "match", "onboard"):
+        if cmd in ("status", "summary", "audit", "diff", "build", "export", "style", "match", "onboard", "context"):
             ap.add_argument("person")
             if cmd == "match":
                 ap.add_argument("keywords_file")
             ap.add_argument("--variant")
             if cmd == "export":
-                ap.add_argument("--format", required=True, choices=["txt", "json"])
+                ap.add_argument("--format", required=True, choices=["docx", "txt", "json"])
             if cmd == "build":
                 ap.add_argument("--dry-run", action="store_true", help="measure pages and list cuts; save nothing")
             if cmd == "style":
@@ -54,6 +54,9 @@ def dispatch(cmd: str, args: list[str]) -> int:
                 from . import style
                 mode = "options" if a.options else "set" if a.set else "check"
                 return style.show(a.person, a.variant, mode, a.set or [])
+            if cmd == "context":
+                from . import context
+                return context.context(a.person, a.variant)
             if cmd == "audit":
                 from . import evidence
                 return evidence.audit(a.person, a.variant)

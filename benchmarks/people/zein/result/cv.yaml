@@ -1,0 +1,59 @@
+# CV content: the only thing the template prints.
+sources:
+  cv: sources/old-cv.txt
+  ans: sources/answers.md
+  ctx: context.md
+numbers:
+  "3": {src: cv, quote: "from 3 hours to 40 minutes"}
+  "40": {src: cv, quote: "from 3 hours to 40 minutes"}
+  "5": {src: ctx, quote: "deliveries from 5 depots"}
+  "12": {src: ctx, quote: "12 Power BI dashboards"}
+  "60": {src: ctx, quote: "about 60 people"}
+  "1": {src: ctx, quote: "takes about 1 hour to check"}
+  "8": {src: ctx, quote: "8 automatic data quality checks"}
+  "24": {src: ctx, quote: "24 store managers"}
+  "6": {src: ctx, quote: "6 of the Excel reports"}
+  "18,000": {src: cv, quote: "approx 18,000 duplicate records"}
+  "2": {src: cv, quote: "2017 - 2020, 2:1"}
+  "300": {src: cv, quote: "(PL-300)"}
+meta:
+  name: Zein Zeshan
+  headline: Data Analyst | SQL, Power BI and Excel
+  headline_src: cv
+  location: Nottingham, UK
+  phone: "07700 900614"
+  email: zein.zeshan@example.com
+  linkedin: linkedin.com/in/zein-zeshan-example
+summary:
+  src: cv ans ctx
+  text: >-
+    Data analyst in logistics and retail who builds the reports that managers plan their day and week with.
+    Uses SQL, Power BI (DAX, Power Query), Excel and some Python, and automates weekly reports and data quality checks.
+    Maths and statistics degree; trained in GDPR every year.
+experience:
+  - company: Larkmoor Logistics Ltd
+    location: Nottingham
+    src: cv
+    roles: [{title: Data Analyst, start: Feb 2023, end: Present}]
+    bullets:
+      - {src: cv ctx, text: "Rewrote the *nightly SQL job* that loads deliveries from 5 depots into the data warehouse, cutting it from 3 hours to 40 minutes so transport planners have today's numbers before the shift starts."}
+      - {src: ctx cv, text: "Automated the *weekly KPI pack* on late and failed deliveries for the operations directors with Python and Power BI, turning a day of manual Excel work into about 1 hour of checking."}
+      - {src: ctx ans, text: "Built *12 Power BI dashboards* with DAX and Power Query, used by about 60 people, with row-level security so each depot manager sees only their own depot."}
+      - {src: ctx, text: "Set up *8 automatic data quality checks* that flag missing or duplicate deliveries before reports go out."}
+  - company: Fennimore Home Stores
+    location: Derby
+    src: cv ans
+    roles:
+      - {title: Junior Data Analyst, start: Sep 2020, end: Jan 2023}
+      - {title: Retail Assistant (part time), start: Jun 2018, end: Aug 2020}
+    bullets:
+      - {src: ctx cv, text: "Produced *weekly sales reports by store* for 24 store managers in Excel, using pivot tables, lookups and VBA macros."}
+      - {src: ctx, text: "Rebuilt *6 of the Excel reports in Power BI* and showed the store managers how to use them."}
+      - {src: cv ctx, text: "Removed about *18,000 duplicate records* from the customer mailing list, saving on postage."}
+skills:
+  - {group: Data analysis, src: cv ans ctx, items: "SQL, T-SQL, Excel (pivot tables, lookups, VBA macros), Python (pandas)"}
+  - {group: Reporting, src: cv ans ctx, items: "Power BI, DAX, Power Query, row-level security, dashboards, KPI reporting, data quality checks"}
+education:
+  - {degree: BSc (Hons) Mathematics and Statistics, school: University of Averham, start: "2017", end: "2020", details: "2:1", src: cv}
+certifications:
+  - {name: "Microsoft Certified: Power BI Data Analyst Associate (PL-300)", issuer: Microsoft, date: "2024", src: cv}

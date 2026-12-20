@@ -19,9 +19,42 @@ from pathlib import Path
 from . import paths, update
 
 MIN_PY = (3, 11)
+WHY_PY = ("3.11 or newer is needed: pillow 13.0.0, fonttools 4.69.1 and pycparser 3.12, which read and check the PDF, "
+          "don't run on older versions")
 READY_MARKER = ".cvb-ready"
 IMPORT_TEST = ("import typst, pdfplumber, pypdfium2, yaml, spellchecker, docx, fontTools; "
                "print(typst.__version__ if hasattr(typst, '__version__') else 'ok')")
+
+
+def python_fix() -> str:
+    """The one line that gets a newer Python on this computer."""
+    if sys.platform == "darwin":
+        return "Fix: " + ("brew install python@3.14" if shutil.which("brew") else "install Python 3.14 from https://www.python.org/downloads/")
+    if sys.platform == "win32":
+        return "Fix: winget install --id Python.Python.3.14 -e"
+    return "Fix: " + next((c for tool, c in (("apt", "sudo apt install python3.14 python3.14-venv"), ("dnf", "sudo dnf install python3.14"))
+                           if shutil.which(tool)), "install Python 3.14 with your package manager") + " (or any version from 3.11)"
+
+
+def install_problem(log: str) -> str:
+    """Which package stopped the install, why, and one line to fix it, from pip's own message."""
+    name = re.search(r"(?:No matching distribution found for|requirement|Failed building wheel for) ([A-Za-z0-9_.-]+(?:==[\w.]+)?)", log)
+    what = name.group(1) if name else "a package"
+    v = f"{sys.version_info.major}.{sys.version_info.minor}"
+    if re.search(r"No space left|Errno 28|not enough space", log, re.I):
+        return f"✗ {what}: the disk is full.\n  Fix: free about 300 MB and run setup again"
+    if re.search(r"CERTIFICATE_VERIFY_FAILED|SSLError|SSL:", log):
+        return (f"✗ {what}: the secure connection to pypi.org was refused, usually by a company network.\n"
+                "  Fix: use another network, or set PIP_CERT to your company's certificate file, and run setup again")
+    if re.search(r"ProxyError|Tunnel connection failed|\b407\b", log):
+        return f"✗ {what}: the proxy refused the download.\n  Fix: set HTTPS_PROXY to your company's proxy and run setup again"
+    if re.search(r"Read timed out|ConnectTimeout|ConnectionError|NewConnectionError|Temporary failure|Max retries", log):
+        return f"✗ {what}: the download didn't finish.\n  Fix: check the connection and run setup again"
+    if "No matching distribution" in log or "Requires-Python" in log:
+        return (f"✗ {what} has no ready-made build for Python {v} on {os_label()}.\n"
+                f"  {python_fix()}, then run setup again with that Python")
+    last = next((ln.strip() for ln in reversed(log.splitlines()) if "ERROR" in ln), "see the message above")
+    return f"✗ {what}: {last}\n  Fix: run setup again; if it stops at the same place, open an issue with this line"
 
 
 def in_private_env() -> bool:
@@ -69,7 +102,7 @@ def doctor(_args: list[str]) -> int:
     print(f"cv-builder {paths.skill_version()}: environment check")
     v = sys.version_info
     if v < MIN_PY:
-        print(f"✗ Python {v.major}.{v.minor} is too old; 3.11 or newer is needed ({sys.executable})")
+        print(f"✗ Python {v.major}.{v.minor} is too old ({sys.executable}). {WHY_PY}.\n  {python_fix()}")
         blocked = True
     else:
         print(f"✓ Python {v.major}.{v.minor}.{v.micro} ({sys.executable})")
@@ -88,7 +121,7 @@ def doctor(_args: list[str]) -> int:
         if r.returncode == 0:
             print(f"✓ Tools installed (private environment: {venv})")
         else:
-            print(f"✗ Tools are installed but broken: {r.stderr.strip().splitlines()[-1:]}")
+            print(f"✗ Tools are installed but broken: {(r.stderr.strip().splitlines() or ['no message'])[-1]}\n  Fix: run setup again; it replaces them")
             ok = False
     elif venv.exists():
         print(f"✗ An earlier install did not finish ({venv}); setup will redo it")
@@ -155,7 +188,7 @@ def setup(args: list[str]) -> int:
         print("Nothing is installed system-wide. Ask the user, then run: cvb.py setup --yes")
         return 2
     if sys.version_info < MIN_PY:
-        print("✗ Python 3.11+ is needed. Nothing was installed.")
+        print(f"✗ This is Python {sys.version_info.major}.{sys.version_info.minor}. {WHY_PY}. Nothing was installed.\n  {python_fix()}")
         return 4
     arch = python_arch_problem()
     if arch:
@@ -181,15 +214,18 @@ def setup(args: list[str]) -> int:
     subprocess.run([*pip, "install", "-q", "--upgrade", "pip"], timeout=600)
     print("• Installing pinned packages (wheels only, about 60 MB)")
     r = subprocess.run([*pip, "install", "-q", "--only-binary=:all:", "--timeout", "60",
-                        "-r", str(paths.lock_file())], timeout=1800)
+                        "-r", str(paths.lock_file())], timeout=1800, capture_output=True, text=True, errors="replace")
     if r.returncode != 0:
         shutil.rmtree(venv, ignore_errors=True)
-        print("✗ Package install failed (see the pip message above). Nothing half-installed was kept.")
+        log = (r.stdout or "") + (r.stderr or "")
+        print(log.strip()[-1500:])
+        print(install_problem(log) + ". Nothing half-installed was kept.")
         return 7
     t = subprocess.run([py, "-I", "-c", IMPORT_TEST], capture_output=True, text=True)
     if t.returncode != 0:
         shutil.rmtree(venv, ignore_errors=True)
-        print(f"✗ Installed packages failed to load: {t.stderr.strip()[-400:]}")
+        last = (t.stderr.strip().splitlines() or ["no message"])[-1]
+        print(f"✗ A package installed but doesn't load: {last}\n  Fix: run setup again with a standard Python from python.org")
         return 7
     (venv / READY_MARKER).write_text(dt.datetime.now().isoformat(timespec="seconds"), encoding="utf-8")
     for old in paths.cache_dir().glob("venv-*"):

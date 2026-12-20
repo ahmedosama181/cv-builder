@@ -28,6 +28,10 @@ options:
       name: Navy (default)
       pros: Calm and professional; prints well in grey.
       cons: None.
+    '#1A1A1A':
+      name: Black
+      pros: The most traditional; the same black as the text, and identical in print.
+      cons: Headings stand out by size and weight only.
     '#1B5E4B':
       name: Forest green
       pros: Distinctive but still conservative.
@@ -38,7 +42,7 @@ options:
       cons: None.
     '#2D3748':
       name: Charcoal
-      pros: The most neutral; almost black.
+      pros: Neutral; a soft dark grey.
       cons: Less visual structure.
     '#4B2E83':
       name: Deep purple
