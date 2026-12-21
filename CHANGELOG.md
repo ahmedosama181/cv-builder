@@ -3,6 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org): the last number is a fix, the middle one a new feature, the
 first one a change that needs action from you. The current version is in the `VERSION` file.
 
+## 1.3.1 (2026-12-22)
+- **Google Drive: no more "uploads within a minute" when the app is closed.** The build now checks that Google Drive for desktop is running (macOS and Windows).
+  If it's closed, it says your link still opens the old CV and that opening the app is enough. This only matters if you turned Drive on.
+
 ## 1.3.0 (2026-12-21)
 - **Bullets that make sense to an outsider.** Before writing, the skill asks what each piece of work was, who relied on it and what changed, one message per
   role. Your answers are saved in `context.md` and reused, and anything you skip stays a question in the report, never a guess.

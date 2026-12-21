@@ -112,8 +112,8 @@ decision with `--note "..."`. The person can stop and pick up later.
 7. **Report** (`references/report.md`): save it next to the PDF. Show a short version in chat.
 8. **Deliver:**
    - Send the PDF with SendUserFile if available, and give its path.
-   - If the build prints a `Drive` line, it's the person's own standing choice. "updated in place": done, say so. Anything else: follow
-     `references/drive.md`. A link they've shared must keep working.
+   - If the build prints a `Drive` line, it's the person's own standing choice. "updated in place" with no ⚠: say so. "NOT uploaded yet": tell them
+     the link still shows the old CV until they open the Google Drive app. Anything else: follow `references/drive.md`. A link they've shared must keep working.
    - A Word copy, if they or the employer want one: `CVB export <person> --format docx`, after the build. It has the same text, lines and pages as
      the PDF; pass on any ⚠ it prints. Recommend the PDF unless the ad asks for Word.
    - Mention the `.txt` copy, for pasting into application forms.

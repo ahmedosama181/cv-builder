@@ -6,6 +6,8 @@ import difflib
 import os
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -197,6 +199,23 @@ def same_look(a: Path, b: Path) -> bool:
         y.close()
 
 
+def drive_app_running() -> bool | None:
+    """Is Google Drive for desktop running for this user? None: can't tell (Linux has no official app, or the check failed)."""
+    ask = {"darwin": ["ps", "-xo", "comm="],
+           "win32": ["tasklist", "/FO", "CSV", "/NH", "/FI", "IMAGENAME eq GoogleDriveFS.exe"]}.get(sys.platform)
+    if not ask:
+        return None
+    try:
+        r = subprocess.run(ask, capture_output=True, text=True, errors="replace", timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if r.returncode or not r.stdout.strip():
+        return None
+    if sys.platform == "win32":
+        return "googledrivefs.exe" in r.stdout.lower()
+    return any(line.strip().endswith("/Google Drive") for line in r.stdout.splitlines())     # not its helpers
+
+
 def _publish(drive: dict, pdf: Path) -> str:
     """Put the new PDF in the person's synced Google Drive file. The same file is overwritten, so its shared link
     keeps working and opens the new version. Without a synced folder, say what to do."""
@@ -215,7 +234,13 @@ def _publish(drive: dict, pdf: Path) -> str:
         return f"⚠ NOT updated: {target.name} can't be written ({e.strerror}). Fix that and build again"
     if target.read_bytes() != body:
         return f"⚠ NOT updated: {target.name} doesn't match the new CV. Build again"
-    return f"updated in place: {target} (same shared link; Google Drive uploads it within a minute or so)"
+    done, running = f"updated in place: {target} (same shared link", drive_app_running()
+    if running is False:
+        return (f"{done})\n          ⚠ NOT uploaded yet: the Google Drive app is closed, so the link still opens the old CV. "
+                "Open the app and it uploads this file by itself; no new build needed")
+    if running is None:
+        return f"{done}). It uploads when the Google Drive app is running; check that it is"
+    return f"{done}; the Google Drive app is running and normally uploads it within a minute or so)"
 
 
 def _diff(old: Path | None, new_text: str, label: str) -> str:

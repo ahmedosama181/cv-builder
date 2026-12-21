@@ -1726,6 +1726,18 @@ def t_choice1():
     assert "updated in place" in sb.cvb("build", "jordan-avery", check=True).stdout
     newest = max((d / "output").glob("*.pdf"), key=lambda f: f.stat().st_mtime_ns)
     assert shared.stat().st_ino == before and shared.read_bytes() == newest.read_bytes() and len(list(folder.iterdir())) == 1
+    # the message matches the Drive app: a stand-in for the system's process list says it is open, closed (helpers only), or can't say
+    if sys.platform == "darwin":
+        fake, app = sb.root / "fake-bin", "/Applications/Google Drive.app/Contents/"
+        fake.mkdir()
+        for listed, want, never in ((f"/sbin/launchd\n{app}MacOS/Google Drive", "app is running and normally uploads", "⚠ NOT"),
+                                    (f"/sbin/launchd\n{app}MacOS/crashpad_handler", "NOT uploaded yet: the Google Drive app is closed", "within a minute"),
+                                    ("", "check that it is", "within a minute")):
+            (fake / "ps").write_text(f"#!/bin/sh\ncat <<'E'\n{listed}\nE\n", encoding="utf-8")
+            (fake / "ps").chmod(0o755)
+            o = sb.cvb("build", "jordan-avery", check=True, env_extra={"PATH": f"{fake}:{sb.env['PATH']}"}).stdout
+            line = o[o.index("Drive   updated in place"):]
+            assert want in line and never not in line, line
     # a 15-month hole, then the same hole explained
     cv["experience"][0]["roles"][0]["start"] = "Jun 2023"
     cv["experience"][1]["roles"][0].update(start="Sep 2020", end="Feb 2022")
@@ -1735,7 +1747,7 @@ def t_choice1():
     cv["additional"] = [{"src": "ans", "text": "Military service: completed (Mar 2022 – May 2023)."}]
     save_cv(d, cv)
     assert "month gap" not in gaps(sb, m), gaps(sb, m)
-    return "choices printed by people and status; the synced Drive file is overwritten in place (same file); a dated service line closes the gap"
+    return "choices printed by people and status; the synced Drive file is overwritten in place (same file) and the message fits the Drive app (open, closed, unknown); a dated service line closes the gap"
 
 
 @test("AUD1", 9, "Plain-word inventions are refused (until 1.3 only flagged); the audit leaves the real sentences alone")

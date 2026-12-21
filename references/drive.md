@@ -21,8 +21,13 @@ Setup, once, by the person:
      folder_url: https://drive.google.com/drive/folders/…
    ```
 
-After that the **build does it by itself** and prints `Drive   updated in place`. If it prints `NOT updated`, tell the person what it says and fix it. Don't
-fall back to an upload. If a Drive connector is available, check the result after a minute: same file id, new size.
+After that the **build does it by itself** and prints `Drive   updated in place`. If it prints:
+- `NOT uploaded yet`: the file is saved on their computer, but the Google Drive app is closed, so the link still opens the old CV. Offer to open the app
+  (macOS: `open -g -a "Google Drive"`), or ask them to. It then uploads by itself: don't build again.
+- `NOT updated`: tell the person what it says and fix it.
+
+Don't fall back to an upload. A running app can still be paused, offline or signed out, so never say the link shows the new CV unless you checked: with a
+Drive connector, look at the file after a minute (same file id, new size and time). Without one, ask them to open the link.
 
 ## Without a synced folder
 A Drive connector can create and trash files, but it can't change a file's content, so every update gets a **new file link**. Use it only when:
