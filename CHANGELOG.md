@@ -9,6 +9,10 @@ first one a change that needs action from you. The current version is in the `VE
 - **Every sentence is checked, not just every bullet.** An invented sentence added to a true bullet used to pass. Now the build takes each sentence, and each
   part of it, looks for its words in the source it names, and fails if they aren't there. Honest rewording still works: the skill shows the passage it came from.
 - **Blue or black headings.** Setup now asks which you want, and you can switch at any time: "make the headings black".
+- **Short forms written out once.** When the ad says "row-level security" and the CV only "RLS" (or the reverse), the keyword check says
+  exactly what to write, so a search for either finds you.
+- **Section order for new graduates follows the degree.** If it fits the job, Education comes first. If it doesn't, projects or work come first,
+  whichever is closer to the job, and Education moves below Skills. `style --recommend` shows the order and why.
 - **School results are left off** (high school, A levels and similar), unless you ask for them.
 - **Word copy.** `export --format docx` makes an editable Word file with the same text, fonts, lines and pages as the PDF.
 - **Old versions are kept** even if you chose one fixed file: the previous one goes to `output/versions/`.

@@ -23,7 +23,7 @@ environment that `setup` creates, so the user's own Python packages are never to
   build <person> [--variant v] [--dry-run]   compile, check, save a new version (dry run: measure only)
   match <person> <keywords-file> [--variant v]   keyword coverage: in CV / supported / gap
   gaps <person> [<market-file>] [--variant v]    CV gap review against the role's ads: ranked fixes + questions
-  style <person> [--options | --check | --set k=v ... ] [--variant v]
+  style <person> [--options | --check | --recommend | --set k=v ... ] [--variant v]
   variant <person> new <slug> --role "..." [--region "..."] [--jd sources/x.md] | list
   diff <person> [--variant v]    what changed since the last build (YAML paths)
   export <person> --format docx|txt|json [--variant v]   Word, plain text or JSON Resume

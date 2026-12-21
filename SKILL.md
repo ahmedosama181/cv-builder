@@ -92,6 +92,7 @@ decision with `--note "..."`. The person can stop and pick up later.
    Every number gets an entry in `numbers:` with a word-for-word quote.
 3. **Keywords:** `CVB match <person> <research-or-job-file>`.
    - Add a keyword only from "supported, not in CV", and only after reading the passage that supports it.
+   - "In CV, other form": write the long and short form once, as it shows ("row-level security (RLS)").
    - Gaps go in the report.
    - Never add "excluded by person".
 4. **Build:** `CVB build <person> [--variant <v>]`. If a check fails, fix the **content** and build again.
@@ -190,7 +191,7 @@ Each person is a separate world. When working for someone:
 | `build <p> [--variant v] [--dry-run]` | Compile, run every check, save a new numbered version (`--dry-run`: page count and cut list, nothing saved) |
 | `match <p> <file>` | Keyword coverage: in CV / supported / gap / excluded |
 | `gaps <p> [<file>] [--variant v]` | CV gap review against the role's ads: market fit, ranked fixes, questions to ask |
-| `style <p> [--options / --set k=v / --check]` | Show, change and check the look |
+| `style <p> [--options / --set k=v / --check / --recommend]` | Show, change and check the look; the section order to use, and why |
 | `variant <p> new <slug> --role "…"` | A version for another role or job ad |
 | `diff <p>` | Which parts changed since the last build |
 | `export <p> --format docx/txt/json` | Word copy of the last build, plain text, or JSON Resume |

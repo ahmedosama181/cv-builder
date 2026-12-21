@@ -150,6 +150,12 @@ def status(person: str) -> int:
         evidence.print_needed(need)
     else:
         print("Enough to build: yes (more detail makes it stronger)")
+    if P.cv.get("meta"):
+        from . import style as style_mod
+        order, why = style_mod.recommend(P)
+        now = [s for s in P.style["section_order"] if P.cv.get(s)]
+        if [s for s in order if P.cv.get(s)] != now:
+            print(f"Section order: {why} Run style {person} --recommend")
     if context.places(P.cv or {}):
         print(f"Context: {context.line(P)}")
     miss = missing_facts(P) if P.cv.get("meta") else ["cv.yaml content"]
@@ -181,7 +187,7 @@ def summary(person: str, variant: str | None) -> int:
     print(f"- **Target:** {P.target_role} · {P.target_region} · spelling {pr.get('spelling')}")
     if pr.get("other_target_roles"):
         print(f"- **Other target roles:** {', '.join(pr['other_target_roles'])}")
-    print(f"- **Layout:** {st['font']}, accent {st['accent']}, {st['paper']}, max {st['page_limit']} page(s), "
+    print(f"- **Layout:** {st['font']}, colour {next((n for n, h in data.COLOURS.items() if h == st['accent']), st['accent'])}, {st['paper']}, max {st['page_limit']} page(s), "
           f"photo {'on' if st.get('photo') else 'off'}, tone {pr.get('tone', 'balanced')}")
     hidden = st.get("hidden") or []
     print(f"- **Section order:** {', '.join(s for s in st['section_order'] if s not in hidden and (cv.get(s)))}")

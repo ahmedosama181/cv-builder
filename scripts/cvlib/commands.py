@@ -35,6 +35,7 @@ def dispatch(cmd: str, args: list[str]) -> int:
                 g = ap.add_mutually_exclusive_group()
                 g.add_argument("--options", action="store_true")
                 g.add_argument("--check", action="store_true")
+                g.add_argument("--recommend", action="store_true", help="the section order to use, and why")
                 g.add_argument("--set", nargs="+", metavar="key=value")
             if cmd == "onboard":
                 ap.add_argument("--stage")
@@ -52,7 +53,7 @@ def dispatch(cmd: str, args: list[str]) -> int:
                 return export.export(a.person, a.format, a.variant)
             if cmd == "style":
                 from . import style
-                mode = "options" if a.options else "set" if a.set else "check"
+                mode = "options" if a.options else "recommend" if a.recommend else "set" if a.set else "check"
                 return style.show(a.person, a.variant, mode, a.set or [])
             if cmd == "context":
                 from . import context

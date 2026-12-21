@@ -70,7 +70,7 @@ a source, while the dates and bullets still need one. Never "my grandmother" or 
 ## Length: one page preferred, two pages maximum
 | Level | Typical | Pages |
 |---|---|---|
-| Student / fresh graduate | education, projects, internships, volunteering | 1 (put education before experience) |
+| Student / fresh graduate | education, projects, internships, volunteering | 1 (order by degree: `onboarding.md` → Section order) |
 | Early career (under ~5 years) | 2–3 roles | 1 |
 | Mid (5–9 years) | 3–5 roles | 1, or 2 if one page drops strong content (US: 1) |
 | Senior (10–14 years) | recent 10 years in detail, older roles 1 line each | 2 at most |
@@ -111,6 +111,13 @@ It prints as "Earlier career: …" under Experience. Ask before condensing.
 - Use the job ad's and the research's exact wording where it's true for the person.
 - Never add a keyword the profile doesn't support; report it as a gap. Never add `excluded_keywords`.
 - No keyword stuffing, no hidden text. The skills section lists only skills they'd be happy to be tested on.
+
+## Short forms (RLS, KPI, ETL)
+An employer's software searches for the exact words of its job ad. If the ad says "row-level security" and the CV says only "RLS", the search can miss it, and
+the reverse. So write a short form out once, with the short form after it: "Power BI row-level security (RLS)". Later mentions can use "RLS".
+- `CVB match` lists every keyword the CV has only in the other form, under "in CV, other form", with the exact words to write. Do them all.
+- Short forms everyone knows (SQL, CEO, UK, PDF) stay as they are, unless the ad spells them out.
+- In the skills list, "Row-level security (RLS)" counts as writing it out.
 
 ## Spelling and format
 - `en-GB`: analyse, modelling, behaviour, prioritise, centre. `en-US`: analyze, modeling, behavior, prioritize, center.

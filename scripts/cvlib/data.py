@@ -11,6 +11,11 @@ import yaml
 from . import paths
 
 
+# Colours by name (style.yaml can say `accent: black`). Black keeps the whole CV in black and greys, with no blue anywhere.
+COLOURS = {"blue": "#1F3A5F", "navy": "#1F3A5F", "black": "#1A1A1A", "green": "#1B5E4B", "burgundy": "#7A1F2B", "charcoal": "#2D3748",
+           "purple": "#4B2E83"}
+
+
 class DataError(Exception):
     pass
 
@@ -104,6 +109,7 @@ def load(person: str, variant: str | None = None, need_cv: bool = True) -> Perso
                         r[k] = str(r[k])
     overrides = deep_merge(own_style, vdata.get("style") or {})
     style = deep_merge(style_defaults(), overrides)
+    style["accent"] = COLOURS.get(str(style.get("accent", "")).strip().casefold(), style.get("accent"))
     style["region"] = "us" if str(profile.get("spelling", "en-GB")) == "en-US" else "gb"
     return Person(person, d, profile, cv, style, overrides, variant, vdata)
 

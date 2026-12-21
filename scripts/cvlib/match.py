@@ -6,6 +6,7 @@ front matter with `keywords:` written in the posting's exact wording. Each keywo
   in CV, different wording   printed in another form (mentor ~ mentorship): consider the ad's exact wording
   supported, not in CV  the person's sources mention it: a candidate to add after reading the passage
   supported, different wording   a source mentions it in another form: read the passage before using it
+  in CV, other form     the CV has "RLS" and the ad says "row-level security" (or the reverse): write both once
   gap                   nothing supports it: report it, never add it
   excluded by person    declined on purpose (`excluded_keywords`): never suggest it
 """
@@ -117,6 +118,51 @@ def own_sources(P) -> list[Path]:
     return out
 
 
+ABBR = re.compile(r"^[A-Z][A-Za-z0-9&]{0,1}[A-Z0-9&]{0,5}s?$")
+SMALL = {"of", "and", "the", "for", "to", "in", "on", "&", "a", "an", "with"}
+
+
+def is_abbr(kw: str) -> bool:
+    """RLS, KPIs, CI/CD, ETL, P&L: short forms, not ordinary words."""
+    kw = kw.strip()
+    return 2 <= len(kw.rstrip("s")) <= 6 and all(ABBR.match(p) and sum(c.isupper() for c in p) >= 2 for p in kw.split("/"))
+
+
+def initials(words: list[str]) -> str:
+    return "".join(w[0] for w in words if w.casefold() not in SMALL and w[:1].isalpha()).upper()
+
+
+def long_form(text: str, abbr: str) -> str | None:
+    """The words in `text` whose initials spell `abbr`: 'row-level security' for RLS, 'Key Performance Indicators' for KPIs."""
+    want = abbr.rstrip("s").replace("/", "").replace("&", "").upper()
+    words = re.findall(r"[A-Za-z][A-Za-z']*|&", re.sub(r"[-/]", " ", text))
+    for n in range(len(want), len(want) + 3):
+        for i in range(len(words) - n + 1):
+            chunk = words[i:i + n]
+            if chunk[0].casefold() in SMALL or chunk[-1].casefold() in SMALL:
+                continue
+            if len(chunk) > 1 and initials(chunk) == want and any(len(w) > 3 for w in chunk):
+                m = re.search(r"(?<![A-Za-z])" + r"[\s/-]+".join(map(re.escape, chunk)) + r"(?![A-Za-z])", text)
+                return m.group(0) if m else " ".join(chunk)
+    return None
+
+
+def other_form(cv_text: str, kw: str, also_texts: list[str]) -> str | None:
+    """How to write the keyword both ways, when the CV has only the other form. None when it has both, or neither."""
+    if is_abbr(kw):
+        if has(cv_text, kw):
+            return None
+        full = long_form(cv_text, kw)
+        return f"{full} ({kw})" if full else None
+    abbr = initials(re.findall(r"[A-Za-z][A-Za-z']*", re.sub(r"[-/]", " ", kw)))
+    if len(abbr) < 2 or has(cv_text, kw):
+        return None
+    for a in (abbr, abbr + "s"):
+        if re.search(r"(?<![A-Za-z])" + re.escape(a) + r"(?![A-Za-z])", cv_text):
+            return f"{kw} ({a})"
+    return None
+
+
 def match(person: str, kw_file: str, variant: str | None) -> int:
     P = data.load(person, variant)
     f = resolve(P, kw_file)
@@ -135,7 +181,7 @@ def match(person: str, kw_file: str, variant: str | None) -> int:
     # wording, not proof, so they never count as "supported".
     src_text = " ".join(evidence_text(f) for f in own_sources(P))
     excluded = {k.casefold() for k in P.profile.get("excluded_keywords") or []}
-    rows = {"in CV": [], "in CV, different wording": [], "supported, not in CV": [],
+    rows = {"in CV": [], "in CV, different wording": [], "in CV, other form (write both once)": [], "supported, not in CV": [],
             "supported, different wording (read the passage)": [], "gap": [], "excluded by person": []}
     cv_st, src_st = stems(cv_text), stems(src_text)
     for kw in keywords:
@@ -144,6 +190,8 @@ def match(person: str, kw_file: str, variant: str | None) -> int:
             rows["excluded by person"].append(kw)
         elif has(cv_text, kw):
             rows["in CV"].append(kw)
+        elif (both := other_form(cv_text, kw, [])):
+            rows["in CV, other form (write both once)"].append(f"{kw} → write \"{both}\" once")
         elif near(cv_st, kw) or any(has(cv_text, a) for a in also.get(kw.casefold(), [])):
             rows["in CV, different wording"].append(kw)
         elif has(src_text, kw):

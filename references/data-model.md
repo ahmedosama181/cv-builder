@@ -26,6 +26,7 @@ output/             numbered PDFs + .docx (if exported) + .txt + .cv.yaml snapsh
 | `target_region` | e.g. "UK", "UAE", "Germany", "Global"; drives research and norms |
 | `spelling` | `en-GB` or `en-US` (enforced) |
 | `experience_level` | student · early · mid · senior · veteran · switcher (guides length and order) |
+| `degree_fit` | students and new graduates: `related` or `unrelated` to the target role. Decides the section order (a variant can set its own) |
 | `tone` | concise · balanced · energetic |
 | `job_description` | path under `sources/` when tailoring the master CV to one ad |
 | `confidential`, `never_on_cv` | terms that must never print; the build fails if one appears |

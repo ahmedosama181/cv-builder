@@ -763,7 +763,8 @@ def t_d2():
     assert r.returncode == 1 and "too pale" in out(r), out(r)
     assert sb.cvb("build", "jordan-avery").returncode == 0
     import pdfplumber
-    sb.cvb("style", "jordan-avery", "--set", 'accent="#1A1A1A"', check=True)
+    sb.cvb("style", "jordan-avery", "--set", "accent=black", check=True)
+    assert "#1A1A1A" in (sb.person("jordan-avery") / "style.yaml").read_text(encoding="utf-8")
     sb.cvb("build", "jordan-avery", check=True)
     sb.cvb("export", "jordan-avery", "--format", "docx", check=True)
     new = max((sb.person("jordan-avery") / "output").glob("*_v*.pdf"), key=lambda f: int(f.stem.rsplit("_v", 1)[1]))
@@ -1988,6 +1989,64 @@ def t_school1():
     o = sb.cvb("build", "jordan-avery")
     assert o.returncode == 0 and "school-level" not in o.stdout, out(o)
     return "A levels on the CV → warning; recorded as the person's request → no warning"
+
+
+@test("ABBR1", 11, "Short and long forms: the keyword check says what to write when the CV has only the other one")
+def t_abbr1():
+    sb, d, cv = sample("ABBR1-short-forms")
+    cv["skills"].append({"group": "Reporting", "src": "cv", "items": "KPIs, row-level security"})
+    save_cv(d, cv)
+    (d / "sources" / "answers.md").open("a", encoding="utf-8").write("\n- Tracks KPIs; set up row-level security; uses SQL and Excel.\n")
+    kw = d / "sources" / "jd-abbr.md"
+    kw.write_text("---\nkeywords: [RLS, Key Performance Indicators, SQL, Excel, ETL]\n---\nad text\n", encoding="utf-8")
+    m = sb.cvb("match", "jordan-avery", kw).stdout
+    assert 'RLS → write "row-level security (RLS)" once' in m and 'Key Performance Indicators → write "Key Performance Indicators (KPIs)" once' in m, m
+    assert "in CV (2): SQL, Excel" in m and "gap (1): ETL" in m, m
+    cv["skills"][-1]["items"] = "Key Performance Indicators (KPIs), row-level security (RLS)"
+    save_cv(d, cv)
+    m = sb.cvb("match", "jordan-avery", kw).stdout
+    assert "other form (write both once) (0)" in m and "in CV (4)" in m, m
+    return "RLS ↔ row-level security and KPIs ↔ Key Performance Indicators found, with the words to write; written both ways → counted as in the CV"
+
+
+@test("ORDER1", 11, "New graduates: the section order follows the degree; everyone else keeps experience first")
+def t_order1():
+    sb, d, cv = sample("ORDER1-order")
+    prof_f = d / "profile.yaml"
+
+    def setp(**kw):
+        p = yaml.safe_load(prof_f.read_text(encoding="utf-8"))
+        p.update(kw)
+        prof_f.write_text(yaml.safe_dump(p, sort_keys=False), encoding="utf-8")
+
+    def rec():
+        o = sb.cvb("style", "jordan-avery", "--recommend").stdout
+        return o.split("\n")[0].split(": ", 1)[1], o
+    assert rec()[0].startswith("summary → experience → skills → education"), rec()[1]
+    setp(experience_level="student")
+    first, o = rec()
+    assert "Not decided yet" in o and "section_order=" not in o, o
+    setp(degree_fit="related")
+    assert rec()[0].startswith("summary → education → experience"), rec()[1]
+    setp(degree_fit="unrelated")
+    first, o = rec()
+    assert first.startswith("summary → experience") and first.endswith("skills → education"), o
+    cv["projects"] = [{"name": "Campaign analytics study", "src": "cv", "bullets": [{"src": "cv", "text": "As a volunteer marketing analyst, ran *A/B tests on subject lines* for a campaign."}]}]
+    cv["experience"] = cv["experience"][1:]
+    cv["experience"][0]["bullets"] = cv["experience"][0]["bullets"][1:]
+    save_cv(d, cv)
+    first, o = rec()
+    assert first.startswith("summary → projects → experience"), o
+    sb.cvb("style", "jordan-avery", "--set", "section_order=[summary, education, experience, volunteering, projects, skills, certifications, awards, "
+           "publications, languages, additional]", check=True)
+    b = sb.cvb("build", "jordan-avery", "--dry-run").stdout
+    assert "the degree isn't in the target field" in b, b
+    sb.cvb("style", "jordan-avery", "--set", "section_order=[" + o.split("section_order=[")[1].split("]")[0] + "]", check=True)
+    assert "✓ The CV already uses it" in sb.cvb("style", "jordan-avery", "--recommend").stdout
+    assert "the degree isn't" not in sb.cvb("build", "jordan-avery", "--dry-run").stdout
+    setp(experience_level="mid")
+    assert rec()[0].startswith("summary → experience"), "a mid-career person keeps experience first"
+    return "student: related → education first; unrelated → work or projects first (whichever fits the role), education after skills; warning until fixed"
 
 
 # ── runner ──────────────────────────────────────────────────────────────────

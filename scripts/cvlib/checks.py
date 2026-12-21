@@ -572,7 +572,7 @@ def run(pdf: Path, P: data.Person) -> Result:
 
     # ── 8. style warnings ───────────────────────────────────────────────────
     from . import style as style_mod
-    for w in style_mod.ats_warnings(st, P.profile):
+    for w in style_mod.ats_warnings(st, {**P.profile, **{k: v for k, v in P.variant_data.items() if k == "degree_fit"}}):
         R.warn(w)
 
     # ── 9. writing quality + scorecard ──────────────────────────────────────

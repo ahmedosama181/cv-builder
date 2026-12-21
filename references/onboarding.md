@@ -93,8 +93,16 @@ Set these from the region without asking, unless it's unclear:
 - spelling in profile.yaml: UK/Europe/GCC/Asia → `en-GB`; US/Canada → `en-US`;
 - paper: US/Canada → `CVB style <p> --set paper=us-letter`;
 - `experience_level`: student · early · mid · senior · veteran · switcher.
-Students and fresh graduates get education before experience: `CVB style <p> --set section_order=[summary, education,
-experience, volunteering, projects, skills, certifications, awards, publications, languages, additional]`.
+- for students and new graduates, `degree_fit` in profile.yaml: `related` if the degree is in the field of the target role (Computer Science for a developer),
+  `unrelated` if not (Economics for a data analyst). Decide it yourself when it's clear. Ask one question only when it isn't: "Is your degree in the same
+  field as <role>?" **Yes** · **No** · **Partly**. Partly counts as related only if the research lists that subject among the degrees the ads ask for.
+
+**Section order** follows from this, once their jobs and projects are in `cv.yaml`: run `CVB style <p> --recommend` and apply what it shows.
+- Degree fits the role: Education first. It's the strongest proof a new graduate has.
+- Degree doesn't fit: projects or work first, whichever is closer to the role (the tool suggests one, you check it), and Education after Skills.
+- Everyone else: Experience first, Education after Skills (the default).
+Say the reason in one line ("Your degree is in another field, so your projects come first"). If they want another order, it's their choice: record it
+in `decisions`.
 
 **Research comes next, before the questions.** Once the target is agreed, do the research in "Research" below
 (`--stage research`, without writing `cv.yaml` yet). Counting what the ads ask for first lets the discovery questions
@@ -131,7 +139,7 @@ saved), then advise from the real number.
 Then ask about the look.
 
 One question, with the heading colour in it: **Standard layout, blue headings (Recommended)** · **Standard layout, black headings**
-(`CVB style <p> --set accent='"#1A1A1A"'`) · **Let me customise the look**. Both are equally safe for ATS.
+(`CVB style <p> --set accent=black`: black and greys only, no blue anywhere) · **Let me customise the look**. Both are equally safe for ATS.
 If they customise, follow `references/customization.md`. Show pros and cons, and warn about ATS problems.
 Ask about a photo only if the region usually expects one (GCC, Germany, France), or the research found sources that
 disagree (e.g. the Netherlands): **No photo (Recommended for ATS)** · **Add a photo**.

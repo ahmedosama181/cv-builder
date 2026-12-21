@@ -14,10 +14,10 @@ Choices are saved in `~/cv-data/<person>/style.yaml` (only what changed). They'r
 
 | Option | Key | Values | Notes |
 |---|---|---|---|
-| Section order | `section_order` | the full list of sections in the new order | Education before experience suits students and fresh graduates only (⚠ otherwise) |
+| Section order | `section_order` | the full list of sections in the new order | `CVB style <p> --recommend` gives the right order and why. Education first suits new graduates whose degree fits the role only (⚠ otherwise) |
 | Hide a section | `hidden` | list, e.g. `[languages]` | Hiding experience or education ⚠ |
 | Headings | `titles` | e.g. `{summary: Profile}` | Only standard ATS headings: anything else ⚠ |
-| Colour of the name, headings and links | `accent` | navy blue `#1F3A5F` (default) · black `#1A1A1A` · other presets or any hex | Must have contrast ≥ 4.5:1 on white (pale colours are refused) |
+| Colour of the name, headings and links | `accent` | `blue` (default) · `black` (black and greys only) · `green`, `burgundy`, `charcoal`, `purple` · or any hex | Must have contrast ≥ 4.5:1 on white (pale colours are refused) |
 | Font | `font` | `Lato` · `Carlito` · `Libertinus Serif` | All embedded and ATS-safe. Only Lato's Word copy matches the PDF exactly |
 | Text size | `text_size` | 9.5–11.5 (default 10.2) | Below 10 ⚠ |
 | Paper | `paper` | `a4` · `us-letter` | US/Canada use Letter |
@@ -26,6 +26,7 @@ Choices are saved in `~/cv-data/<person>/style.yaml` (only what changed). They'r
 | Tone | profile `tone` | `concise` · `balanced` · `energetic` | Wording only; facts never change |
 
 Examples:
+- `CVB style sara --set accent=black` (no blue anywhere: black headings, grey company lines and dates)
 - `CVB style sara --set accent='"#1B5E4B"' font=Carlito`
 - `CVB style sara --set hidden='[languages]'`
 - `CVB style sara --set reset` (back to the default layout)

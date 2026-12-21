@@ -9,6 +9,7 @@ other_target_roles: []     # each can get its own version (variants/)
 target_region: null        # e.g. "UK", "UAE", "Germany", "Global"
 spelling: en-GB            # en-GB or en-US; the build enforces it
 experience_level: null     # student | early | mid | senior | veteran | switcher
+degree_fit: null           # students and new graduates: related | unrelated to the target role (sets the section order)
 tone: balanced             # concise | balanced | energetic (wording only; facts never change)
 job_description: null      # e.g. sources/jd-acme.md (with `keywords:` front matter)
 confidential: []           # client, deal or project names and figures that must never print
