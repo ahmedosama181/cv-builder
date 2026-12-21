@@ -1,0 +1,10 @@
+{
+  "name": "cv-builder-ats-check",
+  "private": true,
+  "description": "Runs the open-source OpenResume PDF parser (github.com/xitanggg/open-resume) on built CVs. Not part of the skill.",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "0.25.0",
+    "pdfjs-dist": "3.7.107"
+  }
+}

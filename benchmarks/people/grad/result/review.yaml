@@ -1,0 +1,147 @@
+reviewed_by: fresh-agent
+date: '2026-12-21'
+sentences:
+- sentence: 'Dissertation (mark 71): estimated household food waste in three Leeds postcodes, with data analysis
+    in R of a survey of 64 households.'
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: 'Dissertation: Estimating household food waste in three Leeds postcodes (mark 71)'
+  - source: ans
+    quote: 'Dissertation: survey of 64 households, I analysed it in R.'
+- sentence: Replaced paper meter readings with an Excel spreadsheet with pivot tables and charts.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: I used Excel pivot tables and charts for the meter readings. Before my spreadsheet the readings were
+      on paper.
+  - source: ans
+    quote: the spreadsheet replaced the paper readings
+- sentence: Combined part-time work, 12 hours a week, with a BSc from 2023 to 2026.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Barista, Copper Kettle Coffee, Leeds. Oct 2023 - present
+  - source: cv
+    quote: part time, 12 hours a week
+  - source: cv
+    quote: BSc Environmental Science, University of Thornbridge, Sep 2023 - Jun 2026, 2:1
+- sentence: Trained 5 new starters.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: 'Copper Kettle Coffee: I have trained 5 people (new starters).'
+- sentence: Environmental Science graduate (2:1) aiming for a graduate sustainability analyst role.
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: BSc Environmental Science, University of Thornbridge, Sep 2023 - Jun 2026, 2:1
+  - source: ans
+    quote: 'Target: the Graduate Sustainability Analyst job ad (Larkfield Foods, Leeds) I attached.'
+- sentence: Prepared slides for the operations manager to present.
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: made slides for the operations manager
+  - source: ans
+    quote: The operations manager presented the slides, not me.
+- sentence: Geography A, Biology B, Maths B
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: 'A levels: Geography A, Biology B, Maths B. Hollins Cross Sixth Form, 2021 - 2023'
+- sentence: Collected energy data (electricity and gas readings) from 4 sites for Scope 1 and Scope 2 emissions
+    reporting in the company's 2024 carbon footprint report.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: put electricity and gas readings from 4 sites into a spreadsheet
+  - source: ans
+    quote: I worked on Scope 1 and Scope 2 of the 2024 carbon footprint report. I collected the data and wrote the
+      energy section.
+- sentence: Uses Excel pivot tables and R for data analysis, and researched household food waste for a dissertation
+    marked 71.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: I used Excel pivot tables and charts for the meter readings.
+  - source: ans
+    quote: 'Dissertation: survey of 64 households, I analysed it in R.'
+  - source: cv
+    quote: 'Dissertation: Estimating household food waste in three Leeds postcodes (mark 71)'
+- sentence: 'Internship experience of Scope 1 and Scope 2 emissions reporting: collecting energy data from 4 sites
+    and writing the energy section of a carbon footprint report.'
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: I worked on Scope 1 and Scope 2 of the 2024 carbon footprint report. I collected the data and wrote the
+      energy section.
+  - source: cv
+    quote: put electricity and gas readings from 4 sites into a spreadsheet
+- sentence: Full driving licence.
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: I have a full driving licence.
+- sentence: Wrote the energy section of the carbon footprint report.
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: I collected the data and wrote the energy section.
+- sentence: '2:1'
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: BSc Environmental Science, University of Thornbridge, Sep 2023 - Jun 2026, 2:1

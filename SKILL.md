@@ -7,7 +7,7 @@ description: Build, refresh or tailor a professional, ATS-friendly PDF CV (résu
 
 Turns a person's saved profile into a checked, versioned PDF CV with an approved ATS-friendly
 layout. Facts come only from the person; the build checks that every number, name and sentence traces back
-to a source.
+to a source, and every sentence has been judged by meaning against the person's own words.
 
 **Locations** (the same on macOS, Windows and Linux; `~` is the user's home folder):
 - `SKILL` = this skill's folder (the one containing this file).
@@ -56,10 +56,15 @@ hard rules in section 5.
 | "Tailor it to this job" or "a version for another role" | Create or update a variant (`references/customization.md` → Versions). Then run the gap review against that ad. |
 | "What's missing?", "is it strong enough?", "no interviews", "make it more competitive" | **CV gap review** (`references/gaps.md`): market fit against real ads, fixes from their own material, then short questions. |
 | "Change the look", colours, fonts, photo, page length, section order | `references/customization.md`. |
+| Several profiles and none is the default, or the name they give isn't in `CVB people` | Ask which person (their names as options), or whether this is someone new. Never guess, and never pick the first one. |
 | `/cv-builder <name>`, or a CV for someone else | That person's own profile. If it's new, run guided setup for them (see **Isolation**). |
 | `/cv-builder update <name> <what changed>` | Editing workflow for that person (this is about their CV, not the skill). |
 | `/cv-builder check-update`, "is there a new version?", "update the skill" | `CVB check-update` (checks now, whatever the interval), then `references/updates.md`. |
 | "Try the sample" / "show me an example first" | `CVB try-sample` builds the fictional Jordan Avery profile. Show the PDF and explain that it's invented. To show a gap review on it: `CVB gaps jordan-avery sources/jd-sample-market-senior-marketing-analyst.md` (the market file is invented too). |
+
+**Not covered here.** Cover letters, LinkedIn text, interview prep, career advice, and a CV written in a language other than English (their source
+files can be in any language): say so in one line, then offer what is in scope, such as the CV itself, the gap review or a version for a job ad. Don't
+write a rough version "to be helpful": it would skip the checks that make the CV trustworthy.
 
 ## 3. Guided setup (no profile yet)
 
@@ -95,11 +100,12 @@ decision with `--note "..."`. The person can stop and pick up later.
    - "In CV, other form": write the long and short form once, as it shows ("row-level security (RLS)").
    - Gaps go in the report.
    - Never add "excluded by person".
-4. **Build:** `CVB build <person> [--variant <v>]`. If a check fails, fix the **content** and build again.
+4. **Review the meaning, then build:** `CVB review <person>`, judge every sentence it lists (best by a fresh subagent that sees only the sentences and the sources),
+   then `CVB build <person> [--variant <v>]`. If a check fails, fix the **content** and build again.
    A failed build saves nothing. Over the page limit, the build lists what to cut first: ask the person what to cut,
    following the length rule below.
 5. **Look at the pages:** read every `output/.preview/page-N.png` (versions: `output/.preview-<variant>/`). Watch for
-   overlapping text, orphan lines, or a job split across pages. A short CV with white space is fine when the facts are
+   overlapping text, orphan lines, or a job split badly (one bullet carried over before the next job is deliberate: `keep_jobs_whole`). A short CV with white space is fine when the facts are
    few. Never pad. Offer discovery questions (`references/questions.md`) or a larger text size (10.8) instead.
 6. **Gap review** (`references/gaps.md`) after a first build, a tailored version, or when asked: `CVB gaps <p> <research-or-job-file>`.
    (No research and no job ad: skip it and say so.) Apply the fixes from their own material, ask the rest in small groups, rebuild, and show market fit before and after.
@@ -125,8 +131,9 @@ Be strict about facts and generous with ideas: research, question, reposition an
 - **Never invent** metrics, skills, titles, dates, employers or achievements. One invented number found in an
   interview or a background check costs the person the offer. Unsupported things go in the report as a gap or a question.
 - **Keywords only when true.** A keyword the person can't defend gets them past the ATS and then fails them in the interview.
-- **Every sentence traces back** to a source through `src`, and every number through `numbers:`. The build checks the words of each sentence against the
-  files it cites, and fails on the ones that aren't there. It can't check meaning, so you still must.
+- **Every sentence is judged by meaning against the person's own words** (`references/standards.md` → Meaning review). Each one also traces back through `src`, and every
+  number through `numbers:`. You write the judgment in `review.yaml` (verdict, who, how much, result, a word-for-word quote); the build refuses a CV where any sentence lacks one,
+  is `stretched` or `unsupported`, or whose quote isn't in the source. It can check the form of your judgment, not whether it's right, so be strict.
 - **Never invent context or impact.** No answer about who used it or what changed: keep the bullet factual and list it as a gap in the report.
 - **Anonymise by default.** Client, deal and project names and confidential figures never print.
   Put sensitive terms in `confidential:` or `never_on_cv:` so the build blocks them.
@@ -187,7 +194,8 @@ Each person is a separate world. When working for someone:
 | `extract <p> <files…>` | Copy material into `sources/` and extract its text (PDF, DOCX, HTML, TXT, images) |
 | `onboard <p> --stage s --note "…"` / `--done` | Save setup progress |
 | `context <p>` | The story behind each role: what's answered, what to ask now, what's a gap |
-| `audit <p>` | Every sentence next to the closest passage in their material; marks what its source doesn't say |
+| `review <p>` | The sentences that still need a meaning review, with the closest passages of their material; adds empty entries to `review.yaml` |
+| `audit <p>` | Every sentence with its review beside the closest passage in their material, and a word-match hint |
 | `build <p> [--variant v] [--dry-run]` | Compile, run every check, save a new numbered version (`--dry-run`: page count and cut list, nothing saved) |
 | `match <p> <file>` | Keyword coverage: in CV / supported / gap / excluded |
 | `gaps <p> [<file>] [--variant v]` | CV gap review against the role's ads: market fit, ranked fixes, questions to ask |

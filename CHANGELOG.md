@@ -3,11 +3,22 @@
 Versions follow [Semantic Versioning](https://semver.org): the last number is a fix, the middle one a new feature, the
 first one a change that needs action from you. The current version is in the `VERSION` file.
 
-## 1.3.0 (2026-12-20)
+## 1.3.0 (2026-12-21)
 - **Bullets that make sense to an outsider.** Before writing, the skill asks what each piece of work was, who relied on it and what changed, one message per
   role. Your answers are saved in `context.md` and reused, and anything you skip stays a question in the report, never a guess.
-- **Every sentence is checked, not just every bullet.** An invented sentence added to a true bullet used to pass. Now the build takes each sentence, and each
-  part of it, looks for its words in the source it names, and fails if they aren't there. Honest rewording still works: the skill shows the passage it came from.
+- **Every sentence is judged by meaning, not just every bullet.** An invented sentence added to a true bullet used to pass. Now Claude reads each sentence next to
+  your own words (who did it, how much, what changed) and writes its verdict into `review.yaml` with a word-for-word quote. The build refuses a sentence with no
+  review, one judged stretched or unsupported, or a quote that isn't really in your material. In the benchmark, fresh agents refused 84 of 84 invented sentences.
+  A word-matching tripwire stays, only as a warning.
+- **Promotions that parsers can read.** Two titles at one employer used to share one employer line and one list of bullets, and the OpenResume parser took a job
+  title for the employer. Now each title is its own entry with its own dates, employer and bullets, and the city stands apart at the right edge. OpenResume
+  now reads the employer, title and dates of every such job correctly. The build asks which title each bullet belongs to,
+  and refuses one sentence printed under two jobs.
+- **No job is lost at a page break.** A parser that finds each job by the gap above it can merge a job at the top of page 2 into the one before (OpenResume does).
+  When that would happen, the last bullet of the job before now moves to the new page with it. `keep_jobs_whole: true` turns it off.
+- **Years of experience count the time worked.** The market review and the date check used to count from the first job to today, breaks included, so
+  someone could be credited with "5+ years" they hadn't worked. Now gaps don't count and jobs held at the same time count once.
+- **A completely full page builds.** The margin check mistook the letter tails of the very last line for text outside the margin.
 - **Blue or black headings.** Setup now asks which you want, and you can switch at any time: "make the headings black".
 - **Short forms written out once.** When the ad says "row-level security" and the CV only "RLS" (or the reverse), the keyword check says
   exactly what to write, so a search for either finds you.
@@ -17,8 +28,16 @@ first one a change that needs action from you. The current version is in the `VE
 - **Word copy.** `export --format docx` makes an editable Word file with the same text, fonts, lines and pages as the PDF.
 - **Old versions are kept** even if you chose one fixed file: the previous one goes to `output/versions/`.
 - **Clearer setup errors:** the package that failed, why, and one line to fix it. The README says why Python 3.11 is needed.
-- **Benchmark:** a sixth person with a real job ad, and 36 believable invented sentences, including the ones it misses.
-- Existing profiles keep working. A build may now stop at a sentence that passed before: it says which one and what to do.
+- **Benchmark:** a sixth person with a real job ad, and 36 believable invented sentences judged blind by fresh agents. All six CVs also go through the open-source OpenResume parser, results in `benchmarks/README.md`.
+- **Long careers:** full context questions only for the latest 3 roles; the older ones in one combined message.
+- **Checked against odd input before release.** Fixed: a blank name made every other profile's build fail; `--self` could silently replace the default
+  person; a typo in `style --set` (for example `colour=black`) was saved and did nothing; extracting `CV.pdf` and `CV.docx` (or two Arabic-named files)
+  overwrote the first one's text; names with accents (José, Müller) were cut into fragments by the spelling check and printed as `Jos-M-ller` in the
+  file name; "twelve years of experience" in words was never checked against the job dates; a bullet written as plain text or a wrongly shaped
+  `cv.yaml` ended in a Python error instead of one plain line; a profile called `con` or `aux` can't exist on Windows; employers written in Arabic were
+  matched to the wrong story. Files with invisible characters (some hide instructions for an AI) are now reported, and the text copy leaves them out.
+- Existing profiles keep working. A build may now stop at a sentence that passed before, or at a bullet that doesn't say which of two job titles it belongs to:
+  it says which one and what to do.
 
 ## 1.2.0 (2026-12-15)
 - **Standing choices.** What you've decided once ("rebuild without asking", "keep my summary word for word", "two pages") is now shown to

@@ -41,6 +41,7 @@ then restart Claude and type /cv-builder), and stop there. Don't create a profil
 | "An earlier install did not finish" | Setup was interrupted. `setup --yes` deletes the half-finished folder and starts clean |
 | "Tools are installed but broken" | Run `CVB setup --yes` again (after a yes) |
 | "This Python is the ARM64 build" | Windows on ARM: install x64 Python (above) |
+| "… can't be a folder name on Windows" | A profile called con, prn, aux, nul, com1–9 or lpt1–9. Add the surname or a number (`con-1`) |
 | "Data folder … is inside a Git repository" | Move `~/cv-data` somewhere outside any Git project, or set `CV_DATA_ROOT` |
 | "✗ <package>: …" during setup | The package that stopped the install, why, and a one-line fix. Nothing half-installed is kept |
 
@@ -53,10 +54,16 @@ then restart Claude and type /cv-builder), and stop there. Don't create a profil
 | "N pages (limit M)" | Cut using the suggestions printed. Ask the person what to drop. Past 2 pages, warn them that 2 is the maximum; set `page_limit=3` only if they insist. Never shrink the text below 9.5pt |
 | "unknown words" | Fix typos. Add real names (people, employers, tools) to the person's `wordlist.txt` |
 | "number 'X' has no registered claim" | Add it to `numbers:` with a word-for-word quote, or remove the number |
-| "not supported by its source: …" | The sentence says something its source doesn't. Cut it, cite the right file, or ask and log the answer. For an honest rewording, show the passage (`writing-rules.md`) |
+| "N sentence(s) have no meaning review yet" | New or edited sentences. Run `CVB review <person>`, judge each one against the person's material, fill in `review.yaml` (`standards.md` → Meaning review) |
+| "not supported by its source (review says stretched / unsupported)" | Your own review says the sentence goes beyond what they said. Cut it, say it as they said it, or ask them and log the answer |
+| "evidence rejected …" / "review incomplete …" / "review contradicts itself …" | The quote isn't in a source the sentence cites (or is from a job ad), a field is missing, or "supported" has something in `beyond` or a "not-stated". Fix the entry; never loosen the verdict to pass |
+| "has N job titles, so each bullet needs `role:`" | A promotion: each title prints as its own job. Add `role: <title>` to each bullet from the person's material, or ask them which title it belongs to |
+| "review is for another job title" | The bullet moved to another title after it was reviewed. Judge it again for that title and set the entry's `role` |
 | "Build it again first" (Word export) | The Word copy is made only from the last PDF that passed the checks |
 | "date … not found in any source" | Ask the person; log the answer in `answers.md` |
 | "leak: …'s email" | Another person's data got into this profile. Remove it; never copy between profiles |
+| "'…' is not a style setting" | A typo in `style --set`. The message names the real settings ("colour" is `accent`). Nothing was saved |
+| "style setting '…' does nothing" | `style.yaml` holds a key the build doesn't know, so the look isn't what the person thinks. Fix the name or remove it |
 
 ## Update messages
 | Message | Fix |

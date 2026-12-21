@@ -15,7 +15,7 @@
   leading: 0.62em,
   bullet: 0.95em,
   meta: 0.95em,           // same as between bullets; tighter than 0.9em makes pdfminer mix the first bullet with the dates
-  job: 1.65em,
+  job: 1.75em,           // clearly wider than the gap between bullets (0.95em): parsers find a new job by it
   section-above: 1.5em,
   section-below: 0.65em,
 )
@@ -84,17 +84,32 @@
 #md(cv.summary.text)
 ]
 
-#let job(i, e) = block(breakable: false, above: if i == 0 { 0em } else { sp.job }, below: 0.4em)[
+// A place stands at the right edge, never joined to the employer or school: parsers take joined text as one name.
+#let at-place(name, place) = [#text(fill: muted, name)#if place != "" [ #h(1fr) #text(fill: muted, place)]]
+#let place(e) = (e.at("location", default: none), e.at("mode", default: none)).filter(x => x != none).join(" | ", default: "")
+
+// One entry per job title, each with its own dates, employer and bullets. A promotion is two entries, because parsers
+// expect one title, one employer and one date range per job. `cvb.py` splits the titles before the CV gets here (data.entries).
+#let job-block(i, e, bullets) = block(breakable: false, above: if i == 0 { 0em } else { sp.job }, below: 0.4em)[
   #block(sticky: true, below: sp.meta)[
-    #for r in e.at("roles", default: ((title: e.at("title", default: ""), start: e.at("start", default: ""), end: e.at("end", default: "")),)) [
-      #text(weight: "bold", size: 10.6pt, r.title) #h(1fr) #text(weight: "bold", fill: muted, dates(r)) \
-    ]
-    #text(fill: muted, (e.company, e.at("location", default: none), e.at("mode", default: none)).filter(x => x != none).join(" | "))
+    #text(weight: "bold", size: 10.6pt, e.title) #h(1fr) #text(weight: "bold", fill: muted, dates(e)) \
+    #at-place(e.company, place(e))
     #if e.at("note", default: none) != none [ \ #text(style: "italic", fill: muted, e.note)]
   ]
-  #for b in e.at("bullets", default: ()) [- #md(b.text)
+  #for b in bullets [- #md(b.text)
   ]
 ]
+
+// A job stays on one page, unless the next one would then open a new page: `carry` moves this job's last bullet there (build.py says why).
+#let job(i, e) = {
+  let bullets = e.at("bullets", default: ())
+  let carry = e.at("carry", default: false)
+  job-block(i, e, if carry { bullets.slice(0, -1) } else { bullets })
+  if carry {
+    pagebreak()
+    block(above: 0em, below: 0.4em)[- #md(bullets.last().text)]
+  }
+}
 
 #let experience-section() = if cv.at("experience", default: ()).len() > 0 [
 == #title("experience", "Experience")
@@ -135,7 +150,7 @@
     #let start = ed.at("start", default: none)
     #let end = ed.at("end", default: "")
     #text(weight: "bold", ed.degree) #h(1fr) #text(weight: "bold", fill: muted, if start == none or start == "" { end } else { start + " – " + end }) \
-    #text(fill: muted, (ed.school, ed.at("location", default: none)).filter(x => x != none).join(" | ")) \
+    #at-place(ed.school, place(ed)) \
     #ed.at("details", default: "")
     #for b in ed.at("bullets", default: ()) [- #md(b.text)
     ]

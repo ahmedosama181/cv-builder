@@ -8,6 +8,7 @@ defaults:
   paper: a4
   page_limit: 2
   photo: null
+  keep_jobs_whole: false
   section_order: [summary, experience, volunteering, projects, skills, education, certifications, awards, publications, languages, additional]
   hidden: []
   titles: {}
@@ -87,6 +88,14 @@ options:
       pros: Common in the GCC, Germany, France and parts of Asia.
       cons: UK/US recruiters may discard CVs with photos; the ATS cannot read the image.
       ats_warning: true
+
+  keep_jobs_whole:
+    'false':
+      pros: When a job would open a new page, the last bullet of the job before goes with it, so parsers that find jobs by the gap between them see both.
+      cons: That one bullet stands at the top of the next page.
+    'true':
+      pros: No job is ever split across pages.
+      cons: A simple parser can merge a job at the top of a page into the one before it.
 
 # Headings ATS parsers recognise. A custom title outside this list triggers a warning.
 standard_titles:

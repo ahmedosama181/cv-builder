@@ -11,7 +11,7 @@
 
 cv-builder is a skill for [Claude Code](https://claude.com/claude-code). Give it what you have: an old CV, a LinkedIn PDF, a job
 ad, or nothing at all. It reads everything, asks a few short questions, and builds a clean PDF, with a matching Word copy if you need one. Every
-number, date, title and employer is checked against what you gave it or said, and so are the words of every sentence.
+number, date, title and employer is checked against what you gave it or said, and every sentence is judged by meaning against your own words.
 
 ## Quick start
 In the [Claude desktop app](https://claude.com/download), open the **Code** tab (or use Claude Code in a terminal) and paste this:
@@ -62,10 +62,10 @@ CVs are written in **English**. Your source files can be in other languages, suc
 | **Asks until there's enough** | Short multiple-choice questions, a few at a time. Stop any time and continue later |
 | **Asks what it was for** | What each piece of work was, who relied on it and what changed. So "cut a job from 3 hours to 40 minutes" also says why that mattered. Your answers are saved, so it asks once |
 | **Keeps standards** | No CV without contact details, a target role, and a title, employer and dates for every job. If you don't remember a date, it helps you estimate it and reminds you to check |
-| **Checks the facts** | The build fails if a number, date, title, employer, school or named tool isn't in your material, or if a sentence says something the source it names doesn't. It compares words, not meaning, so a few get through: see the [benchmark](#benchmark) |
+| **Checks the facts** | The build fails if a number, date, title, employer, school or named tool isn't in your material, or if Claude, reading each sentence next to your own words, finds it says more than you did (who did it, how much, what changed). Claude's judgment is written down, with a word-for-word quote for every sentence, and the build refuses a CV where any is missing or the quote isn't really in your material. See the [benchmark](#benchmark) |
 | **Reviews the gaps** | Compares your CV with real job ads for your target role, fixes what your own material supports, and lists the rest |
 | **Tailors per job** | A separate version for each ad. Your master CV stays as it is |
-| **Keeps it readable** | One page preferred, two the maximum. Selectable text, one column, no tables or images that confuse tracking software |
+| **Keeps it readable** | One page preferred, two the maximum. Selectable text, one column, no tables or images that confuse tracking software. A promotion prints as two jobs, each with its own title, dates and results, because that is what the software expects |
 
 ## Benchmark
 Six invented people went through the skill: a fresh graduate, a career switcher, someone with 25+ years of work, a chef with only rough
@@ -76,21 +76,21 @@ notes, an engineer with a CV in Arabic, and Zein Zeshan, a data analyst applying
 |---|---|---|---|---|---|---|---|---|
 | Fresh graduate | 26/26 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/4 |
 | Career switcher | 31/31 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 7/7 | 0/5 |
-| 25+ years | 36/36 | 3/3 | 0 | 1 of max 2 | 0 | 0 | 8/8 | 0/5 |
+| 25+ years | 38/38 | 3/3 | 0 | 1 of max 2 | 0 | 0 | 8/8 | 0/5 |
 | Non-tech, rough notes | 24/24 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/5 |
 | Arabic source CV | 25/25 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 8/9 | 0/6 |
-| Data analyst, real job ad | 30/30 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/8 |
+| Data analyst, real job ad | 31/31 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/8 |
 
 <sub>¹ Pieces of text (titles, dates, bullets, contact details) found by the worst of three PDF readers: pdfium, pdfminer, pypdf. ² Readers that get the jobs and bullets in the right order. ³ Words outside the margins or overlapping.</sub>
 
-**If something is invented:** 13 kinds of made-up items were added to each finished CV, one at a time. The build refused 13 of the 13 kinds every time.
+**If something is invented:** 11 kinds of made-up items were added to each finished CV, one at a time. The build refused 11 of the 11 kinds every time.
 
-**If a sentence is invented in ordinary words**, with no number or name to check:
-- clearly foreign ones ("Advised the board on mergers"): the build refused 48 of 48;
-- believable ones hung onto a true bullet ("Presented findings to senior leadership"): it refused 28 of 36, warned about 3 and **missed 5**, such as "Led training for new managers on sustainability";
-- the 72 real sentences: 0 refused, 0 warned about.
+**If a sentence is invented in ordinary words**, with no number or name to check, the judge is a fresh Claude agent that reads each sentence next to the person's own material, by meaning (no labels, planted sentences mixed with the real ones):
+- clearly foreign ones ("Advised the board on mergers"): the agents refused to call 48 of 48 supported;
+- believable ones ("Presented findings to senior leadership"): 36 of 36;
+- the real sentences: 68 of 72 called supported on the first pass. The other 4 were called stretched, and the agents were right (a claim the source credits to "we", a fact never logged); after the wording and logs were fixed, 72 of 72.
 
-<details><summary>See all 13</summary>
+<details><summary>See all 11</summary>
 
 | Invented item added to a finished CV | Build refused it |
 |---|---|
@@ -105,12 +105,10 @@ notes, an engineer with a CV in Arabic, and Zein Zeshan, a data analyst applying
 | Number with a false source | 6/6 |
 | Bullet without a source | 6/6 |
 | Skill or tool | 6/6 |
-| Sentence added to a true bullet | 6/6 |
-| Claim in words only | 6/6 |
 
 </details>
 
-*cv-builder 1.3.0, 2026-12-20, macOS arm64.*
+*cv-builder 1.3.0, 2026-12-21, macOS arm64.*
 <!-- benchmark:end -->
 
 **In the conversations with Claude** (the first five people, on version 1.0, with a Claude session answering as the person from a fact sheet the skill never saw):
@@ -127,8 +125,8 @@ notes, an engineer with a CV in Arabic, and Zein Zeshan, a data analyst applying
 ⁵ A separate Claude agent checked every claim against the fact sheets. Stretched means the wording goes a little further than what the person said:
 "trains kitchen staff, including 2 apprentices" (he only said they're in his team), and "residential building projects" (there was one).</sub>
 
-**What this doesn't show:** six people are a small sample, and this project invented all of them. Only Zein's job ad comes from outside. An invented sentence
-can still slip through if it's built from your own words, and so can a small exaggeration, so read your CV before you send it. Method, data and limits:
+**What this doesn't show:** six people are a small sample, and this project invented all of them. Only Zein's job ad comes from outside. The judge is Claude too, and can be wrong or
+generous: the build checks that its judgment is complete and quoted, not that it's right. A sentence built from your own words can still slip through, so read your CV before you send it. Method, data and limits:
 [benchmarks](benchmarks/README.md).
 
 ## Install

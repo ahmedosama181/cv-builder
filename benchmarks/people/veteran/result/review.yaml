@@ -1,0 +1,162 @@
+reviewed_by: fresh-agent
+date: '2026-12-21'
+sentences:
+- sentence: Ran a 24-hour distribution centre with 85 staff, plus agency staff over the Christmas peak.
+  role: Logistics Manager
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Ran a 24 hour distribution centre with 85 staff
+  - source: cv
+    quote: Managed agency staff over the Christmas peak
+- sentence: Saved about £600,000 a year by renegotiating contracts with 4 hauliers in 2022.
+  role: Supply Chain Manager
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: Renegotiating the contracts with the 4 hauliers saved about £600,000 a year, done in 2022.
+- sentence: Set up the supplier scorecard.
+  role: Supply Chain Manager
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Set up the supplier scorecard
+- sentence: Moved the business from spreadsheets to SAP IBP for demand planning in 2021.
+  role: Supply Chain Manager
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Moved the business from spreadsheets to SAP IBP for demand planning in 2021
+- sentence: Supply chain manager with 20+ years across food, retail and parcels, ready to step up to Head of Supply
+    Chain after chairing the monthly S&OP meeting for six months as Interim Head.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Transport Planner, Tannerway Parcels, Barnsley, August 2004 to April 2006
+  - source: cv
+    quote: Supply Chain Manager, Hallamgate Foods, Sheffield, March 2017 to present
+  - source: ans
+    quote: she chaired the monthly S&OP meeting only while she was Interim Head of Supply Chain (January to June
+      2024)
+  - source: ans
+    quote: 'Target: the Head of Supply Chain job in the attached ad'
+- sentence: Cut waste from out-of-date stock by 18% in 2023, from £1.1m to £0.9m a year, through the shorter planning
+    cycles that followed SAP IBP.
+  role: Supply Chain Manager
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Cut waste from out of date stock by 18% in 2023
+  - source: ans
+    quote: Waste from out of date stock went from £1.1m to £0.9m a year (the 18% cut in 2023) because the planning
+      cycles got shorter after SAP IBP went live.
+- sentence: Introduced barcode scanning, cutting picking errors from 2.4% to 0.9%.
+  role: Logistics Manager
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Introduced barcode scanning, picking errors went down from 2.4% to 0.9%
+- sentence: Lead planning, warehousing and transport for 3 factories, with a team of 22 (4 direct reports) and £14m
+    annual logistics spend.
+  role: Supply Chain Manager
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Manage planning, warehousing and transport for 3 factories
+  - source: ans
+    quote: The 22 is the whole team; 4 of them report to her directly.
+  - source: ans
+    quote: the figures (team of 22, £14m annual logistics spend, 3 factories) are right today
+- sentence: Renegotiated haulier contracts to save about £600,000 a year.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: saved about £600,000 a year
+  - source: cv
+    quote: Renegotiated the contracts with 4 hauliers
+- sentence: Runs planning, warehousing and transport for 3 factories at a food business, with a team of 22 and £14m
+    annual logistics spend.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Manage planning, warehousing and transport for 3 factories
+  - source: cv
+    quote: Annual logistics spend of £14m
+  - source: cv
+    quote: Team of 22
+- sentence: Managed 3 shift managers and reorganised the warehouse layout.
+  role: Warehouse Operations Manager
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Managed 3 shift managers
+  - source: cv
+    quote: Reorganised the warehouse layout
+- sentence: Chaired the monthly S&OP meeting and reported to the COO while the post was vacant.
+  role: Interim Head of Supply Chain
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: As Interim Head of Supply Chain she reported to the COO.
+  - source: cv
+    quote: Interim Head of Supply Chain from January to June 2024 while the post was vacant
+  - source: ans
+    quote: The main differences from her normal job were chairing S&OP and reporting to the COO.
+- sentence: Opened the company's second distribution centre in 2015.
+  role: Logistics Manager
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Opened the second distribution centre in 2015

@@ -18,18 +18,26 @@ from .match import NOT_EVIDENCE
 from .pdftext import norm
 
 FILE = "context.md"
+FULL_ROLES = 3        # a long career: full questions for the latest roles, one combined message for the rest
 PARTS = (("what", "What it was"), ("who", "Who relied on it"), ("changed", "What changed"))
 LINE = re.compile(r"^\s*[-*]\s*(?:\*\*)?(What it was|Who relied on it|What changed)\s*:?(?:\*\*)?\s*:?\s*(.*)$", re.I)
 
 
 def _known(s: str) -> str:
-    return re.sub(r"[^a-z0-9]+", " ", norm(str(s)).casefold()).strip()
+    """Letters and digits in any script, so an employer written in Arabic is still told apart from the others."""
+    return re.sub(r"[\W_]+", " ", norm(str(s)).casefold()).strip()
+
+
+def _same(a: str, b: str) -> bool:
+    """One name is the other, or whole words of it ("Acme" and "Acme Retail Ltd", but not "Meta" and "Metal Works")."""
+    a, b = _known(a), _known(b)
+    return bool(a and b) and (a == b or f" {a} " in f" {b} " or f" {b} " in f" {a} ")
 
 
 def parse(text: str) -> list[dict]:
     """[{role, name, what, who, changed}]: one entry per `###`, or per `##` without any. "" = empty, None = skipped."""
     out, role, cur = [], "", None
-    for ln in text.splitlines():
+    for ln in text.lstrip("\ufeff").splitlines():            # Windows editors add a byte-order mark
         if m := re.match(r"^##\s+(.+)$", ln):
             role, cur = m.group(1).strip(), None
         elif m := re.match(r"^###\s+(.+)$", ln):
@@ -62,8 +70,7 @@ def review(P: data.Person) -> dict:
     res = {"file": f.is_file(), "answered": [], "gaps": [], "ask": []}
     for name, label in places(P.cv or {}):
         k = _known(name)
-        mine = [e for e in entries if k in _known(e["role"]) or (_known(e["role"]) and _known(e["role"]) in k)
-                or (e["name"] and k in _known(e["name"]))]
+        mine = [e for e in entries if _same(name, e["role"]) or (e["name"] and _same(name, e["name"]))]
         if not mine:
             res["ask"].append(label)
             continue
@@ -102,13 +109,20 @@ def context(person: str, variant: str | None = None) -> int:
         for a in r["answered"]:
             print(f"  ✓ {a}")
     if r["ask"]:
+        full, rest = r["ask"][:FULL_ROLES], r["ask"][FULL_ROLES:]
         print("\nASK: one message per role, all its questions together (references/context.md):")
-        for a in r["ask"]:
+        for a in full:
             print(f"  {a}\n"
                   "    For your main piece of work there (two or three if they were different):\n"
                   "    1. What was it, in plain words: the system, product, report or service?\n"
                   "    2. Who relied on it: which team, clients, customers or users?\n"
                   "    3. What changed for them or the business because of your work?")
+        if rest:
+            print(f"\nOLDER ({len(rest)}): ask these in ONE short combined message, not one each. Only the latest {FULL_ROLES} roles get the full questions:")
+            for a in rest:
+                print(f"  {a}")
+            print("    \"For the older roles, is there anything where you know who used your work and what it changed? Tell me the ones that come to mind; "
+                  "'skip' is fine.\" Save what they say, and mark the others `[skipped]`.")
     if r["gaps"]:
         print("\nGAPS: keep these bullets factual and list them in the report:")
         for what, lacks, skipped in r["gaps"]:

@@ -1,0 +1,145 @@
+reviewed_by: fresh-agent
+date: '2026-12-21'
+sentences:
+- sentence: Built a data visualisation dashboard in Tableau from the results.
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: I cleaned and analysed 3 years of public bus punctuality data in SQL and Python (pandas) and built a
+      Tableau dashboard.
+  - source: ans
+    quote: '"Data visualisation" is fine as wording for the Tableau dashboard.'
+- sentence: Present exam results to 9 school governors every term, explaining data to a non-technical audience in
+    plain language.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: When I present exam results to the governors each term, I explain the figures in plain language to people
+      without a data background (a non-technical audience). There are 9 governors.
+  - source: cv
+    quote: Present results to the governors every term
+- sentence: Cleaned and analysed 3 years of public bus punctuality data in SQL and Python (pandas) for the final
+    project of the Data Analytics Certificate.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: 'Final project of the Openfield certificate: I cleaned and analysed 3 years of public bus punctuality
+      data in SQL and Python (pandas) and built a Tableau dashboard.'
+- sentence: Taught maths, ran the after-school club and served as a form tutor.
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Taught maths and ran the after school club
+  - source: cv
+    quote: Form tutor
+- sentence: Secondary-school maths teacher and Key Stage 4 Data Lead moving into data analysis, aiming for a Junior
+    Data Analyst role, with 8 years in education and a maths degree.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Dedicated Maths teacher with 8 years in secondary education.
+  - source: cv
+    quote: Maths Teacher and Key Stage 4 Data Lead, Penrallt Community School, Cardiff
+  - source: ans
+    quote: I'm a maths teacher and I want to move into data analysis.
+- sentence: Teach maths to years 7 to 11 in a department whose GCSE maths pass rate rose from 61% to 70% between
+    2022 and 2025.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Teach maths to years 7 to 11
+  - source: cv
+    quote: GCSE maths pass rate rose from 61% to 70% between 2022 and 2025
+  - source: ans
+    quote: The GCSE maths pass rate (61% to 70%) is the whole maths department's result, not just mine.
+- sentence: '2:1'
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: BSc Mathematics, Severnside University, 2014 - 2017, 2:1
+- sentence: Built the Excel tracking workbook that 14 teachers use for Key Stage 4 exam data, with lookups, pivot
+    tables and conditional formatting.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Built a tracking workbook in Excel used by 14 teachers
+  - source: cv
+    quote: Responsible for Key Stage 4 exam data.
+  - source: ans
+    quote: The Key Stage 4 tracking workbook uses lookups, pivot tables and conditional formatting.
+- sentence: Trained in SQL, Python and Tableau through a data analytics certificate completed in 2026.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: I could answer interview questions about SQL, Tableau and Python. All three are from the Openfield certificate.
+  - source: ans
+    quote: The Data Analytics Certificate is completed (2026).
+- sentence: Built the Excel workbook that 14 teachers use to track exam data, and explains exam results to a non-technical
+    audience every term.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Built a tracking workbook in Excel used by 14 teachers
+  - source: ans
+    quote: When I present exam results to the governors each term, I explain the figures in plain language to people
+      without a data background (a non-technical audience).
+- sentence: Track about 240 pupils a year in the workbook, which flags those who fall behind.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: The workbook tracks about 240 pupils a year and flags the pupils who fall behind.
+- sentence: 'Published the project on GitHub: github.com/tomas-brandvik-example'
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: 'The project is on my GitHub: github.com/tomas-brandvik-example'
+  - source: ans
+    quote: it is public and the bus project is there.

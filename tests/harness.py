@@ -57,8 +57,24 @@ class Sandbox:
             shutil.copytree(top / "cv-builder", dest / "cv-builder")
             shutil.copyfile(top / "README.md", self.root / "README.md")
 
+    autoreview = True      # tests of the review gate itself switch this off
+
+    def _venv_python(self) -> Path | None:
+        found = sorted(self.cache.glob("venv-*/bin/python")) + sorted(self.cache.glob("venv-*/Scripts/python.exe"))
+        return found[0] if found else None
+
+    def review_for(self, person: str, variant: str | None = None):
+        """Stand-in for the agent's meaning review (tests/autoreview.py), so builds in tests have the review the real skill needs."""
+        py = self._venv_python()
+        if py and (self.data / person / "cv.yaml").is_file():
+            subprocess.run([str(py), "-I", str(KIT / "tests" / "autoreview.py"), str(self.skill / "scripts"), person, *([variant] if variant else [])],
+                           env=self.env, capture_output=True, text=True, cwd=str(self.home))
+
     def cvb(self, *args, check=False, input=None, env_extra=None) -> subprocess.CompletedProcess:
         env = dict(self.env, **(env_extra or {}))
+        if self.autoreview and args and args[0] == "build" and len(args) > 1 and not str(args[1]).startswith("-"):
+            variant = next((str(args[i + 1]) for i, a in enumerate(args) if a == "--variant" and i + 1 < len(args)), None)
+            self.review_for(str(args[1]), variant)
         r = subprocess.run([FRIEND_PY, str(self.skill / "scripts" / "cvb.py"), *map(str, args)],
                            env=env, capture_output=True, text=True, encoding="utf-8", input=input, cwd=str(self.home))
         if check and r.returncode != 0:

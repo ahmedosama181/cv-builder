@@ -1,0 +1,128 @@
+reviewed_by: fresh-agent
+date: '2026-12-21'
+sentences:
+- sentence: Lead menu development, with a new menu that changes every season and uses mostly local suppliers.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: wrote a new menu that changes every season
+    mostly local suppliers: null
+- sentence: Lead a team of 11 staff, plan the rota and order about £9,000 of food a week.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: i run the kitchen
+    11 staff: null
+    do the rota and ordering: null
+  - source: ans
+    quote: 'The Saltmarsh Inn: orders about £9,000 of food a week.'
+- sentence: 'Manage allergens: wrote the allergen sheets and train staff to use them.'
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: in charge of allergens. Wrote the allergen sheets and trains the staff on them.
+- sentence: Deliver about 10 weddings a year, for up to 120 guests.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: 'The Saltmarsh Inn: weddings up to 120 guests, about 10 a year.'
+- sentence: Head chef whose kitchen was awarded 2 AA Rosettes in 2023, leading a team of 11 staff at a 90-seat pub
+    restaurant with rooms.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: we got 2 AA rosettes in 2023
+  - source: cv
+    quote: 11 staff
+  - source: cv
+    quote: its a pub restaurant with rooms
+    90 seats: null
+- sentence: Train kitchen staff, including 2 apprentices who have both completed their Level 2.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: trains staff and apprentices. 2 apprentices in the team now
+    both finished their level 2.: null
+- sentence: As head chef, the kitchen gained 2 AA Rosettes in 2023 at a 90-seat pub restaurant with rooms.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: we got 2 AA rosettes in 2023
+  - source: cv
+    quote: its a pub restaurant with rooms
+    90 seats: null
+- sentence: Has worked up from commis chef since 2011 and is now looking to step up to Executive Chef.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: commis chef same hotel 2011 - 2013
+  - source: ans
+    quote: 'Target: the attached advert (Executive Chef, Wrenfield House Hotel, near Bath).'
+- sentence: Experienced in menu development with seasonal, local produce, food cost control, allergen management
+    and weddings for up to 120 guests.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: wrote a new menu that changes every season
+    mostly local suppliers: null
+  - source: ans
+    quote: in charge of allergens.
+  - source: ans
+    quote: weddings up to 120 guests
+- sentence: Cut food cost from about 34% to 29% of sales between 2021 and 2023 through portion control and weekly
+    stock takes.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: food cost went from about 34% to 29% of sales
+    between 2021 and 2023: null
+    through portion control and weekly stock takes.: null
+- sentence: Achieved a food hygiene rating of 5 every year.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: food hygiene rating 5 every year

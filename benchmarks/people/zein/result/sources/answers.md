@@ -17,5 +17,11 @@ number can quote it word for word. cv.yaml cites this file as `ans`.
 - [no] Anyone reporting to Zein, mentoring
 - VBA: macros at Fennimore.
 
+## 2026-12-20: what Zein did himself (answers to the context questions)
+- Zein rewrote the SQL of the nightly job, so it is ready before the shift starts.
+- Zein automated the weekly KPI pack with Python (pandas) and Power BI. It is one weekly report.
+- Zein built the 8 automatic data quality checks that flag missing or duplicate deliveries before the reports go out.
+- Zein rebuilt 6 of the Excel reports in Power BI and showed the store managers how to use them.
+
 ## 2026-12-20: approval
 - The CV text is approved. One page, standard look, no photo. Leave the interests and references lines out.

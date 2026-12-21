@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import datetime as dt
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -73,11 +74,53 @@ def deep_merge(base: dict, over: dict) -> dict:
     return out
 
 
+LISTS_OF_ITEMS = ("experience", "volunteering", "projects", "education", "certifications", "skills", "awards", "publications", "additional")
+HOW = {"bullets": "- {src: ans, text: \"Verb-first sentence.\"}", "roles": "- {title: Job Title, start: Mar 2022, end: Present}"}
+
+
+def shape_problems(cv) -> list[str]:
+    """Mistakes in the shape of cv.yaml (a bullet written as plain text, `numbers` as a list), told in plain words.
+    Without this they surface as a Python error with no hint about which line is wrong."""
+    if not isinstance(cv, dict):
+        return ["cv.yaml must be a set of `key: value` lines, starting with `sources:` and `meta:` (references/data-model.md)"]
+    out = []
+
+    def show(x) -> str:
+        return f"{str(x)[:40]!r}" if not isinstance(x, (dict, list)) else type(x).__name__
+
+    for k in ("sources", "numbers", "meta", "summary", "experience_earlier"):
+        if cv.get(k) not in (None, "") and not isinstance(cv[k], dict):
+            out.append(f"`{k}:` must be a set of `key: value` lines, not {show(cv[k])}")
+    for sec in LISTS_OF_ITEMS:
+        items = cv.get(sec)
+        if items in (None, ""):
+            continue
+        if not isinstance(items, list):
+            out.append(f"`{sec}:` must be a list (each item starts with `- `), not {show(items)}")
+            continue
+        for i, e in enumerate(items):
+            if not isinstance(e, dict):
+                out.append(f"{sec}[{i}] is plain text ({show(e)}). Each item needs its fields, such as `- {{src: ans, text: \"…\"}}`")
+                continue
+            for sub in ("bullets", "roles"):
+                subs = e.get(sub)
+                if subs in (None, ""):
+                    continue
+                if not isinstance(subs, list):
+                    out.append(f"{sec}[{i}].{sub} must be a list, not {show(subs)}")
+                    continue
+                out += [f"{sec}[{i}].{sub}[{j}] is plain text ({show(b)}). Write it as {HOW[sub]}" for j, b in enumerate(subs) if not isinstance(b, dict)]
+    return out
+
+
 def load(person: str, variant: str | None = None, need_cv: bool = True) -> Person:
     d = paths.person_dir(person)
     if not d.is_dir():
         raise DataError(f"No profile called '{person}' in {paths.data_root()}. "
                         f"Existing: {', '.join(list_people()) or 'none'}")
+    if not (d / "profile.yaml").is_file():
+        raise DataError(f"{d / 'profile.yaml'} is missing, so this isn't a complete profile. Restore it from a backup (the `.backup/` folder next to it, or the computer's own backups). "
+                        f"If there is none, make a new profile with another name and carry the answers over.")
     profile = load_yaml(d / "profile.yaml", {}) or {}
     schema = int(profile.get("schema", 1))
     if schema < paths.SCHEMA:
@@ -87,6 +130,9 @@ def load(person: str, variant: str | None = None, need_cv: bool = True) -> Perso
         raise DataError(f"{person}'s profile was written by a newer cv-builder (schema {schema}); "
                         "update the skill first")
     cv = load_yaml(d / "cv.yaml", {}) or {}
+    if bad := shape_problems(cv):
+        raise DataError(f"{d / 'cv.yaml'} has a part that is the wrong shape:\n  - " + "\n  - ".join(bad[:6])
+                        + ("\n  (and more)" if len(bad) > 6 else ""))
     if need_cv and not cv.get("meta"):
         raise DataError(f"{d / 'cv.yaml'} has no `meta:` block yet (finish onboarding first)")
     own_style = load_yaml(d / "style.yaml", {}) or {}
@@ -101,6 +147,8 @@ def load(person: str, variant: str | None = None, need_cv: bool = True) -> Perso
         cv = deep_merge(cv, {k: v for k, v in (vdata.get("override") or {}).items() if k != "meta"})
         if (vdata.get("override") or {}).get("meta"):
             cv["meta"] = {**cv.get("meta", {}), **vdata["override"]["meta"]}
+        if bad := shape_problems(cv):
+            raise DataError(f"{vf} (the `override:` part) has a part that is the wrong shape:\n  - " + "\n  - ".join(bad[:6]))
     for sec in ("experience", "volunteering", "projects", "education"):      # YAML reads an unquoted 2019 as a number
         for e in cv.get(sec) or []:
             for r in [e, *(e.get("roles") or [])]:
@@ -134,9 +182,6 @@ def set_default(person: str) -> None:
 
 
 # ── text helpers shared by build and checks ──────────────────────────────────
-MARKUP_FIELDS = ("summary", "experience", "volunteering", "projects", "education", "awards", "publications")
-
-
 def escape_markup(s: str) -> str:
     """Make free text safe for Typst markup. Keeps *bold*; everything else prints literally
     (so 'C#', '@company', '<5%' or a planted '#read(...)' can never run as code)."""
@@ -145,7 +190,11 @@ def escape_markup(s: str) -> str:
 
 
 def escaped_cv(cv: dict) -> dict:
+    """What the template prints: jobs split into one entry per title, free text made safe."""
     out = copy.deepcopy(cv)
+    for sec in ("experience", "volunteering"):
+        if out.get(sec):
+            out[sec] = [x for e in out[sec] for x in entries(e)]
     if out.get("summary", {}).get("text"):
         out["summary"]["text"] = escape_markup(out["summary"]["text"])
     for sec in ("experience", "volunteering", "projects", "education"):
@@ -162,3 +211,79 @@ def escaped_cv(cv: dict) -> dict:
 
 def roles(e: dict) -> list[dict]:
     return e.get("roles") or [{"title": e.get("title", ""), "start": e.get("start", ""), "end": e.get("end", "")}]
+
+
+def entries(e: dict) -> list[dict]:
+    """The job as it is printed: one entry per title, each with its own dates and bullets, and the employer on every one.
+    Parsers expect one title, one employer and one date range per job, so a promotion is printed as two entries."""
+    rs, shared = roles(e), {k: v for k, v in e.items() if k not in ("roles", "bullets", "note", "title", "start", "end")}
+    out = []
+    for i, r in enumerate(rs):
+        mine = [b for b in e.get("bullets") or [] if len(rs) == 1 or same_title(b.get("role"), r.get("title"))]
+        out.append({**shared, "title": r.get("title", ""), "start": r.get("start", ""), "end": r.get("end", ""), "bullets": mine,
+                    **({"note": e["note"]} if i == 0 and e.get("note") is not None else {})})
+    return out
+
+
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def _month_no(s, end: bool) -> int | None:
+    """A month as one running number. A year alone counts from its middle, so "2010 to 2015" is five years, not four or six."""
+    s = str(s or "").strip()
+    if s == "Present":
+        t = dt.date.today()
+        return t.year * 12 + t.month
+    if m := re.fullmatch(r"([A-Z][a-z]{2}) ((?:19|20)\d\d)", s):
+        return int(m[2]) * 12 + MONTHS.index(m[1]) + 1 if m[1] in MONTHS else None
+    return int(s) * 12 + (6 if end else 7) if re.fullmatch(r"(?:19|20)\d\d", s) else None
+
+
+def years_worked(cv: dict, titles: list[str] | None = None) -> int:
+    """Full years in the jobs on the CV: gaps don't count, and jobs held at the same time count once.
+    `titles`: only the jobs whose title contains one of these."""
+    months: set[int] = set()
+
+    def add(start, end) -> None:
+        a, b = _month_no(start, False), _month_no(end, True)
+        if a and b:
+            months.update(range(a, max(a + 5, b) + 1) if str(start) == str(end) and len(str(start)) == 4 else range(a, b + 1))
+
+    for e in cv.get("experience") or []:
+        for r in roles(e):
+            if titles is None or any(t.casefold() in str(r.get("title", "")).casefold() for t in titles):
+                add(r.get("start"), r.get("end"))
+    if titles is None:                                    # "Earlier career (2002–2010): …"
+        text = str((cv.get("experience_earlier") or {}).get("text", ""))
+        spans = re.findall(r"(?<!\d)((?:19|20)\d\d)\s*(?:–|-|to)\s*((?:19|20)\d\d)(?!\d)", text)
+        for a, b in spans:
+            add(a, b)
+        lone = re.findall(r"(?<!\d)(?:19|20)\d\d(?!\d)", text)
+        if lone and not spans:                            # a first year only: that work ran up to the first job listed
+            first = int(min(lone)) * 12 + 7
+            months.update(range(first, min(months, default=first)))
+    return len(months) // 12
+
+
+def same_title(a, b) -> bool:
+    return " ".join(str(a or "").split()).casefold() == " ".join(str(b or "").split()).casefold()
+
+
+def role_problems(cv: dict) -> list[str]:
+    """Bullets that don't say which title they belong to. Printed under the wrong title, a true sentence becomes a false one."""
+    out = []
+    for sec in ("experience", "volunteering"):
+        for e in cv.get(sec) or []:
+            titles = [str(r.get("title") or "") for r in roles(e)]
+            if len({t.casefold() for t in titles}) < len(titles):
+                out.append(f"{e.get('company')}: the same job title is listed twice. Write each period as its own job (its own `- company:` item)")
+                continue
+            for b in e.get("bullets") or []:
+                who = b.get("role")
+                if (who is None and len(titles) == 1) or any(same_title(who, t) for t in titles):
+                    continue
+                text = f"\"{str(b.get('text'))[:60]}\""
+                out.append(f"{e.get('company')}: `role: {who}` isn't one of the job titles there ({', '.join(titles)}): {text}" if who is not None else
+                           f"{e.get('company')} has {len(titles)} job titles, so each bullet needs `role:` with the title it belongs to: {text}. "
+                           "Look in the person's material, or ask them. For work done in every title, use the newest one and say so in the sentence (\"In both roles, …\")")
+    return out

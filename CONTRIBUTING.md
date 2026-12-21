@@ -10,7 +10,7 @@ phone numbers use the UK range reserved for fiction (07700 900000 to 900999), fo
 git clone https://github.com/ahmedosama181/cv-builder.git
 cd cv-builder
 python3 -m venv .venv
-.venv/bin/pip install -r assets/requirements.lock pyflakes
+.venv/bin/pip install -r assets/requirements.lock -r benchmarks/requirements.txt pyflakes
 git config core.hooksPath tools/hooks
 ```
 On Windows use `.venv\Scripts\python` in place of `.venv/bin/python`. The last line turns on the privacy scan before each
@@ -20,9 +20,11 @@ commit and push.
 | Command | What it does |
 |---|---|
 | `.venv/bin/python tools/release.py` | Scans for personal data and builds `dist/cv-builder-<version>.zip` |
-| `.venv/bin/python tests/run_matrix.py` | Main tests, run from that zip as a made-up user |
+| `.venv/bin/python tests/run_matrix.py --jobs 5` | Main tests, run from that zip as a made-up user, five at a time (leave out `--jobs` for one by one). They refuse a zip that is older than your code: run `release.py` first |
 | `.venv/bin/python tests/test_update.py` | Update check, update, rollback (against a fake GitHub on your computer) |
 | `.venv/bin/python benchmarks/run.py` | The benchmark in the README |
+| `.venv/bin/python -m pyflakes scripts tests tools benchmarks` | Unused or misspelled names |
+| `.venv/bin/python tools/check_docs.py` | Links, version and changelog |
 
 GitHub runs the same checks on an Intel Mac, Windows and Linux for every push. Apple-chip Macs are tested by hand: GitHub rarely has a free one.
 

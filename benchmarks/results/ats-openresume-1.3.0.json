@@ -1,0 +1,317 @@
+{
+ "parser": "OpenResume (github.com/xitanggg/open-resume) commit 4f8255a, parsing steps 2-4 unchanged, PDF reading with pdfjs-dist 3.7.107 in Node",
+ "date": "2026-12-21",
+ "cv_version": "1.3.0",
+ "totals": {
+  "employer": 12,
+  "title": 12,
+  "dates": 14,
+  "bullets": 14,
+  "jobs": 14,
+  "schools": 7,
+  "of_schools": 8,
+  "name": 4,
+  "email": 6,
+  "phone": 0,
+  "location": 4,
+  "of_name": 6,
+  "of_email": 6,
+  "of_phone": 5,
+  "of_location": 6
+ },
+ "people": {
+  "grad": {
+   "jobs": [
+    {
+     "job": "Sustainability Intern, Greenacre Packaging",
+     "employer": true,
+     "title": true,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "Greenacre Packaging",
+      "jobTitle": "Sustainability Intern",
+      "date": "Jun 2025 – Aug 2025"
+     }
+    },
+    {
+     "job": "Barista, Copper Kettle Coffee",
+     "employer": false,
+     "title": false,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "Barista",
+      "jobTitle": "",
+      "date": "Oct 2023 – Present"
+     }
+    }
+   ],
+   "extra_entries": 0,
+   "contact": {
+    "name": true,
+    "email": true,
+    "phone": false,
+    "location": true
+   },
+   "contact_read_as": {
+    "name": "Priya Nandavale",
+    "email": "priya.nandavale@example.com",
+    "phone": "",
+    "location": "Leeds, UK"
+   },
+   "schools": [
+    1,
+    2
+   ]
+  },
+  "switcher": {
+   "jobs": [
+    {
+     "job": "Maths Teacher and Key Stage 4 Data Lead, Penrallt Community School",
+     "employer": false,
+     "title": false,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "Maths Teacher and Key Stage 4 Data Lead",
+      "jobTitle": "",
+      "date": "Sep 2021 – Present"
+     }
+    },
+    {
+     "job": "Maths Teacher, Harrow Lane Academy",
+     "employer": true,
+     "title": true,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "Harrow Lane Academy",
+      "jobTitle": "Maths Teacher",
+      "date": "Sep 2018 – Aug 2021"
+     }
+    }
+   ],
+   "extra_entries": 0,
+   "contact": {
+    "name": true,
+    "email": true,
+    "phone": false,
+    "location": true
+   },
+   "contact_read_as": {
+    "name": "Tomas Brandvik",
+    "email": "tomas.brandvik@example.com",
+    "phone": "",
+    "location": "Cardiff, UK"
+   },
+   "schools": [
+    2,
+    2
+   ]
+  },
+  "veteran": {
+   "jobs": [
+    {
+     "job": "Supply Chain Manager, Hallamgate Foods",
+     "employer": true,
+     "title": true,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "Hallamgate Foods",
+      "jobTitle": "Supply Chain Manager",
+      "date": "Mar 2017 – Present"
+     }
+    },
+    {
+     "job": "Interim Head of Supply Chain, Hallamgate Foods",
+     "employer": true,
+     "title": true,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "Hallamgate Foods",
+      "jobTitle": "Interim Head of Supply Chain",
+      "date": "Jan 2024 – Jun 2024"
+     }
+    },
+    {
+     "job": "Logistics Manager, Norwell Home Retail",
+     "employer": true,
+     "title": true,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "Norwell Home Retail",
+      "jobTitle": "Logistics Manager",
+      "date": "Apr 2012 – Feb 2017"
+     }
+    },
+    {
+     "job": "Warehouse Operations Manager, Norwell Home Retail",
+     "employer": true,
+     "title": true,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "Norwell Home Retail",
+      "jobTitle": "Warehouse Operations Manager",
+      "date": "Jun 2009 – Mar 2012"
+     }
+    }
+   ],
+   "extra_entries": 1,
+   "contact": {
+    "name": false,
+    "email": true,
+    "phone": false,
+    "location": true
+   },
+   "contact_read_as": {
+    "name": "Margaret",
+    "email": "m.okororeed@example.com",
+    "phone": "",
+    "location": "Rotherham, UK"
+   },
+   "schools": [
+    1,
+    1
+   ]
+  },
+  "chef": {
+   "jobs": [
+    {
+     "job": "Head Chef, The Saltmarsh Inn",
+     "employer": true,
+     "title": true,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "The Saltmarsh Inn",
+      "jobTitle": "Head Chef",
+      "date": "Feb 2020 – Present"
+     }
+    }
+   ],
+   "extra_entries": 1,
+   "contact": {
+    "name": true,
+    "email": true,
+    "phone": false,
+    "location": false
+   },
+   "contact_read_as": {
+    "name": "Luis Ferreday",
+    "email": "luis.ferreday@example.com",
+    "phone": "",
+    "location": ""
+   },
+   "schools": [
+    1,
+    1
+   ]
+  },
+  "arabic": {
+   "jobs": [
+    {
+     "job": "Senior Site Engineer, Al-Rawabi Construction Company",
+     "employer": true,
+     "title": true,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "Al-RawabiConstruction Company",
+      "jobTitle": "Senior Site Engineer",
+      "date": "Mar 2021 – Present"
+     }
+    },
+    {
+     "job": "Site Engineer, Green Bridge Contracting",
+     "employer": true,
+     "title": true,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "Green Bridge Contracting",
+      "jobTitle": "Site Engineer",
+      "date": "Jul 2017 – Feb 2021"
+     }
+    }
+   ],
+   "extra_entries": 0,
+   "contact": {
+    "name": false,
+    "email": true,
+    "location": false
+   },
+   "contact_read_as": {
+    "name": "Omar",
+    "email": "omar.altamimi@example.com",
+    "phone": "",
+    "location": ""
+   },
+   "schools": [
+    1,
+    1
+   ]
+  },
+  "zein": {
+   "jobs": [
+    {
+     "job": "Data Analyst, Larkmoor Logistics Ltd",
+     "employer": true,
+     "title": true,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "Larkmoor Logistics Ltd",
+      "jobTitle": "Data Analyst",
+      "date": "Feb 2023 – Present"
+     }
+    },
+    {
+     "job": "Junior Data Analyst, Fennimore Home Stores",
+     "employer": true,
+     "title": true,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "Fennimore Home Stores",
+      "jobTitle": "Junior Data Analyst",
+      "date": "Sep 2020 – Jan 2023"
+     }
+    },
+    {
+     "job": "Retail Assistant (part time), Fennimore Home Stores",
+     "employer": true,
+     "title": true,
+     "dates": true,
+     "bullets": true,
+     "read_as": {
+      "company": "Fennimore Home Stores",
+      "jobTitle": "Retail Assistant (part time)",
+      "date": "Jun 2018 – Aug 2020"
+     }
+    }
+   ],
+   "extra_entries": 0,
+   "contact": {
+    "name": true,
+    "email": true,
+    "phone": false,
+    "location": true
+   },
+   "contact_read_as": {
+    "name": "Zein Zeshan",
+    "email": "zein.zeshan@example.com",
+    "phone": "",
+    "location": "Nottingham, UK"
+   },
+   "schools": [
+    1,
+    1
+   ]
+  }
+ }
+}

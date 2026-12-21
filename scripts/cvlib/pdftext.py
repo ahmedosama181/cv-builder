@@ -25,6 +25,10 @@ def reading_text(pdf: Path) -> str:
 
 def content_text(pdf: Path) -> str:
     """Text in content-stream order: what most ATS parsers read."""
+    return "\n".join(page_texts(pdf))
+
+
+def page_texts(pdf: Path) -> list[str]:
     doc = pdfium.PdfDocument(str(pdf))
     try:
         out = []
@@ -33,7 +37,7 @@ def content_text(pdf: Path) -> str:
             out.append(tp.get_text_range())
             tp.close()
             page.close()
-        return "\n".join(out)
+        return out
     finally:
         doc.close()
 

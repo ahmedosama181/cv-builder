@@ -14,7 +14,7 @@ number can quote it word for word. cv.yaml cites this file as `ans`.
 - The Tillwren payments API is in Python (FastAPI) with PostgreSQL and takes about 2 million requests a day.
 - Most proud of: "I moved the nightly settlement job to a queue on AWS SQS, and it went from 3 hours to 40 minutes."
 - Has used in real work: Python with FastAPI, PostgreSQL, designing REST API endpoints, writing automated tests, CI/CD pipelines, message queues.
-- CI is GitHub Actions; he set it up himself.
+- Tillwren, the payments API: CI runs on GitHub Actions, and he set it up himself.
 - The message queue is AWS SQS.
 - Also uses ECS on AWS, and Docker for everything.
 - Reviews other people's code regularly and mentors 2 junior developers, both at Tillwren. He is not their manager.

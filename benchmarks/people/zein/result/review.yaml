@@ -1,0 +1,161 @@
+reviewed_by: fresh-agent
+date: '2026-12-21'
+sentences:
+- sentence: Rebuilt 6 of the Excel reports in Power BI and showed the store managers how to use them.
+  role: Junior Data Analyst
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: Zein rebuilt 6 of the Excel reports in Power BI and showed the store managers how to use them.
+  - source: ans
+    quote: The junior analyst job started in September 2020.
+- sentence: Automated the weekly KPI pack on late and failed deliveries for the operations directors with Python
+    and Power BI, turning a day of manual Excel work into about 1 hour of checking.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: Zein automated the weekly KPI pack with Python (pandas) and Power BI.
+  - source: ctx
+    quote: it took a day by hand in Excel; automated with Python and Power BI, it now takes about 1 hour to check
+  - source: ctx
+    quote: 'Who relied on it: the operations directors'
+- sentence: Produced weekly sales reports by store for 24 store managers in Excel, using pivot tables, lookups and
+    VBA macros.
+  role: Junior Data Analyst
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Weekly sales reports in Excel (pivot tables, vlookups, macros)
+  - source: ctx
+    quote: weekly sales reports by store in Excel, with pivot tables, lookups and VBA macros
+  - source: ctx
+    quote: 'Who relied on it: 24 store managers'
+- sentence: Set up 8 automatic data quality checks that flag missing or duplicate deliveries before reports go out.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: Zein built the 8 automatic data quality checks that flag missing or duplicate deliveries before the reports
+      go out.
+- sentence: Data analyst in logistics and retail who runs dashboards for depot managers and reporting for operations
+    directors.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Data Analyst, Larkmoor Logistics Ltd, Nottingham
+  - source: cv
+    quote: Junior Data Analyst, Fennimore Home Stores, Derby
+  - source: cv
+    quote: Responsible for Power BI dashboards (12+)
+  - source: ctx
+    quote: such as depot managers who each see only their own depot
+  - source: ctx
+    quote: a weekly report on late and failed deliveries
+- sentence: Run 12 Power BI dashboards used by about 60 people, working in DAX and Power Query every week, and set
+    up row-level security so each depot manager sees only their own depot.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: ctx
+    quote: 12 Power BI dashboards built with DAX and Power Query
+  - source: ctx
+    quote: about 60 people, such as depot managers
+  - source: ans
+    quote: 'DAX and Power Query: every week at Larkmoor.'
+  - source: ans
+    quote: 'Row-level security: set it up once, so each depot manager sees only their own depot.'
+- sentence: '2:1'
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: University of Averham, 2017 - 2020, 2:1
+- sentence: trained in GDPR every year.
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: Customer records at both jobs; yearly GDPR training.
+- sentence: Maths and statistics degree
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: BSc (Hons) Mathematics and Statistics
+- sentence: Uses SQL, Power BI (DAX, Power Query), Excel and some Python, and automates a weekly report and data
+    quality checks.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Writing SQL queries and stored procedures against the data warehouse
+  - source: ans
+    quote: 'DAX and Power Query: every week at Larkmoor.'
+  - source: cv
+    quote: SQL, T-SQL, Power BI, Excel, Python
+  - source: ans
+    quote: 'Python (pandas): only for the weekly KPI pack.'
+  - source: ans
+    quote: Zein built the 8 automatic data quality checks
+- sentence: Rewrote the nightly SQL job that loads deliveries from 5 depots into the data warehouse, cutting it
+    from 3 hours to 40 minutes so transport planners have today's numbers before the shift starts.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: Zein rewrote the SQL of the nightly job, so it is ready before the shift starts.
+  - source: ctx
+    quote: a nightly SQL job that loads the day's deliveries from 5 depots into the data warehouse
+  - source: cv
+    quote: Cut nightly delivery job from 3 hours to 40 minutes
+  - source: ctx
+    quote: they no longer plan on yesterday's numbers
+- sentence: Removed about 18,000 duplicate records from the customer mailing list, saving on postage.
+  role: Junior Data Analyst
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Cleaned customer data, removed approx 18,000 duplicate records
+  - source: ctx
+    quote: saved on postage, amount not known

@@ -31,8 +31,9 @@ version in chat: the PDF link, what changed, the top 3 gaps, and anything that f
 <Each role or piece of work where what it was, who relied on it or what changed is unknown, as a question: "Larkmoor dashboards: what could the depots do
 once they had them?" "None" if all are answered.>
 
-## Reworded lines
-<Every `reworded:` pair the build printed: the CV sentence and the passage it stands on, so they can check it. Leave out if none.>
+## Meaning review
+<Who did it (`fresh-agent` or `same-agent`: say so plainly if it was the same agent that wrote the CV), how many sentences, and every sentence where the quote says it in quite different
+words than the CV, as the pair: the CV sentence and the passage it stands on, so they can check it. Also any "agent and word check disagree" warning.>
 
 ## Keywords (<source: job ad / research file>)
 - In CV: … · Supported, could be added: … (added / not added because …) · Gaps: … · Excluded by them: …

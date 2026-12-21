@@ -13,13 +13,14 @@ environment that `setup` creates, so the user's own Python packages are never to
   setup --yes                    install the pinned packages (only after the user agreed)
   people                         list profiles and who is the default
   try-sample                     build the fictional sample profile (no personal data needed)
-  new <person> --name "Full Name" [--self]
+  new <person> --name "Full Name" [--self [--replace-default]]
   status <person>                onboarding stage, whether there's enough to build, what to ask next
   onboard <person> --stage <s> [--note "..."] | --done
   summary <person>               profile summary to confirm before building
   extract <person> <file>...     copy materials into sources/ and extract their text
   context <person>               the story behind each role: what's answered, what to ask (saved in context.md)
-  audit <person> [--variant v]   every sentence next to the closest passage in the person's own material
+  review <person> [--variant v] [--tidy]   list the sentences that need a meaning review and add empty entries to review.yaml
+  audit <person> [--variant v]   every sentence, its meaning review, and the closest passage in the person's own material
   build <person> [--variant v] [--dry-run]   compile, check, save a new version (dry run: measure only)
   match <person> <keywords-file> [--variant v]   keyword coverage: in CV / supported / gap
   gaps <person> [<market-file>] [--variant v]    CV gap review against the role's ads: ranked fixes + questions

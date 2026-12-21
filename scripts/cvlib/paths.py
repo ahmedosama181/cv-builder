@@ -54,13 +54,23 @@ def venv_python(v: Path | None = None) -> Path:
     return v / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 
 
+_LETTERS = str.maketrans({"ß": "ss", "ø": "o", "Ø": "O", "æ": "ae", "Æ": "AE", "œ": "oe", "Œ": "OE", "đ": "d", "Đ": "D", "ł": "l", "Ł": "L",
+                          "ı": "i", "þ": "th", "Þ": "Th"})
+
+
+def plain(s: str) -> str:
+    """José → Jose, Müller → Muller, Šimić → Simic: file and folder names are ASCII, and must stay readable."""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKD", str(s).translate(_LETTERS)) if not unicodedata.combining(c))
+
+
 def slug(s: str) -> str:
-    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", s.casefold())).strip("-")
+    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", plain(s).casefold())).strip("-")
 
 
 def file_slug(s: str) -> str:
     """For file names: keeps case, ASCII letters/digits only."""
-    return re.sub(r"-+", "-", re.sub(r"[^A-Za-z0-9]+", "-", s)).strip("-")
+    return re.sub(r"-+", "-", re.sub(r"[^A-Za-z0-9]+", "-", plain(s))).strip("-")
 
 
 def person_dir(person: str) -> Path:

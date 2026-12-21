@@ -31,7 +31,7 @@ from pathlib import Path
 import yaml
 
 TEXT_EXT = {".md", ".py", ".typ", ".yaml", ".yml", ".txt", ".lock", ".json", ".keep", "", ".svg", ".html", ".css",
-            ".sh", ".ps1", ".toml", ".cfg", ".csv"}
+            ".sh", ".ps1", ".mjs", ".toml", ".cfg", ".csv"}
 JUNK = re.compile(r"(^|/)(\.DS_Store|__pycache__|.*\.pyc|\.git|\.venv|output|\.preview|cv-data|\.backup|Thumbs\.db)(/|$)")
 FICTION_PHONE = re.compile(r"\+44 ?7700 ?900\d{3}")
 SAFE_EMAIL = re.compile(r"@example\.(com|org|net)$|^team@latofonts\.com$|^noreply@anthropic\.com$", re.I)  # Lato licence contact; commit attribution

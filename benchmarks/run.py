@@ -63,7 +63,12 @@ def norm(s: str) -> str:
     for a, b in (("’", "'"), ("‘", "'"), ("–", "-"), ("—", "-"), ("‑", "-"), ("­", ""), ("ﬁ", "fi"), ("ﬂ", "fl"),
                  ("ﬀ", "ff"), ("ﬃ", "ffi")):
         s = s.replace(a, b)
-    return re.sub(r"\s+", "", s).casefold()              # spacing and line breaks differ between readers
+    return re.sub(r"\s+", "", s).casefold()
+
+
+def spaced(s: str) -> str:
+    """Like norm(), with one space where there is any space or line break: words glued together ("thenightly job") must not count as found."""
+    return " ".join(norm(w) for w in str(s).split())
 
 
 def readers(pdf: Path) -> dict[str, str]:
@@ -80,9 +85,8 @@ def printed(cv: dict) -> list[str]:
     out = [m["name"], m["headline"]] + [m[k] for k in ("location", "phone", "email", "linkedin", "website") if m.get(k)]
     out.append(cv["summary"]["text"])
     for e in cv.get("experience") or []:
-        out.append(e["company"])
-        for r in e["roles"]:
-            out += [r["title"], r["start"], r["end"]]
+        for r in e["roles"]:                             # every title is printed as its own job, with the employer repeated
+            out += [e["company"], r["title"], r["start"], r["end"]]
         out += [b["text"] for b in e.get("bullets") or []]
     for p in cv.get("projects") or []:
         out += [p["name"]] + [b["text"] for b in p.get("bullets") or []]
@@ -96,20 +100,18 @@ def printed(cv: dict) -> list[str]:
 
 
 def in_order(cv: dict, text: str) -> bool:
-    """Name first, jobs in sequence, and each job's title, employer and bullets kept together before the next job."""
+    """Name first, then each job title in sequence, followed by its employer and its own bullets before the next title."""
     t, pos = norm(text), 0
     if not t.startswith(norm(cv["meta"]["name"])):
         return False
     for e in cv.get("experience") or []:
-        head = min((i for i in (t.find(norm(e["company"]), pos), t.find(norm(e["roles"][0]["title"]), pos)) if i >= 0), default=-1)
-        if head < 0:
-            return False
-        pos = head
-        for b in e.get("bullets") or []:
-            i = t.find(norm(b["text"]), pos)
-            if i < 0:
-                return False
-            pos = i
+        for r in e["roles"]:
+            mine = [b["text"] for b in e.get("bullets") or [] if len(e["roles"]) == 1 or b.get("role") == r["title"]]
+            for piece in (r["title"], e["company"], *mine):
+                i = t.find(norm(piece), pos)
+                if i < 0:
+                    return False
+                pos = i + len(norm(piece))
     return True
 
 
@@ -188,22 +190,26 @@ def plants(cv: dict) -> list[tuple[str, dict]]:
         out.append((kind, c))
     job = lambda c: c["experience"][0]                                        # noqa: E731
     src = cv["experience"][0]["src"]
+    first = {"src": src, **({"role": cv["experience"][0]["roles"][0]["title"]} if len(cv["experience"][0]["roles"]) > 1 else {})}     # a bullet of the newest title
+
+    def retitle(c, new):
+        for b in job(c)["bullets"]:
+            if b.get("role") == job(c)["roles"][0]["title"]:
+                b["role"] = new
+        job(c)["roles"][0]["title"] = new
     add("employer", lambda c: job(c).update(company="Vandermeer Holdings"))
-    add("job title", lambda c: job(c)["roles"][0].update(title="Regional Vice President"))
+    add("job title", lambda c: retitle(c, "Regional Vice President"))
     add("job date", lambda c: job(c)["roles"][0].update(start="Feb 2009"))
     add("job location", lambda c: job(c).update(location="Toronto, Canada"))
     add("degree", lambda c: c["education"].insert(0, {**c["education"][0], "degree": "PhD Astrophysics"}))
     add("school", lambda c: c["education"][0].update(school="Kingsbridge University"))
     add("certificate", lambda c: c.setdefault("certifications", []).append(
         {"name": "Chartered Quality Professional", "issuer": "Zenith Institute", "date": "2019", "src": src}))
-    add("number in a bullet", lambda c: job(c)["bullets"].append({"src": src, "text": "Raised output by 47% in the first year."}))
+    add("number in a bullet", lambda c: job(c)["bullets"].append({**first, "text": "Raised output by 47% in the first year."}))
     add("number with a false source", lambda c: (c["numbers"].update({"47%": {"src": src.split()[0], "quote": "raised output by 47%"}}),
-                                                 job(c)["bullets"].append({"src": src, "text": "Raised output by 47% in the first year."})))
-    add("bullet without a source", lambda c: job(c)["bullets"].append({"text": "Wrote clear weekly notes for the whole team."}))
+                                                 job(c)["bullets"].append({**first, "text": "Raised output by 47% in the first year."})))
+    add("bullet without a source", lambda c: job(c)["bullets"].append({k: v for k, v in first.items() if k != "src"} | {"text": "Wrote clear weekly notes for the whole team."}))
     add("skill or tool", lambda c: c["skills"][0].update(items=c["skills"][0]["items"] + ", Kubernetes, Salesforce"))
-    add("sentence added to a true bullet", lambda c: job(c)["bullets"][0].update(
-        text=job(c)["bullets"][0]["text"] + " Mentored graduates and presented findings to senior leadership."))
-    add("claim in words only", lambda c: job(c)["bullets"].append({"src": src, "text": "Advised the board on mergers and won a national award."}))
     return out
 
 
@@ -236,9 +242,9 @@ def one(skill: Skill, who: str) -> dict:
     in_cv_line = next((x for x in matched.splitlines() if x.strip().lower().startswith(("in cv", "• in cv", "✓ in cv"))), "")
     res = {
         "built": True, "seconds": round(secs, 1),
-        "extraction": {n: {"found": sum(norm(w) in norm(t) for w in want), "of": len(want), "order": in_order(cv, t)}
+        "extraction": {n: {"found": sum(spaced(w) in spaced(t) for w in want), "of": len(want), "order": in_order(cv, t)}
                        for n, t in texts.items()},
-        "missing": {n: [w[:80] for w in want if norm(w) not in norm(t)] for n, t in texts.items()},
+        "missing": {n: [w[:80] for w in want if spaced(w) not in spaced(t)] for n, t in texts.items()},
         "layout": layout(first), "page_limit": (load(d / "style.yaml") or {}).get("page_limit", 2),
         "same_twice": same_picture(Path(keep), second),
         "bullets": sum(len(e.get("bullets") or []) for s in ("experience", "projects", "volunteering") for e in cv.get(s) or []),
@@ -256,27 +262,17 @@ def one(skill: Skill, who: str) -> dict:
         o = skill("build", who, "--dry-run")
         reasons = [x for x in o.stdout.split("Dry run:")[-1].splitlines() if x.startswith("  - ") and FACT_REASON.search(x)]
         res["plants"][kind] = bool(reasons)
-    c = copy.deepcopy(cv)
-    c["experience"][0]["bullets"] += [{"src": c["experience"][0]["src"], "text": t} for t in WORDS_ONLY]
-    save(c, d / "cv.yaml")
-    marked = [x for x in skill("audit", who).stdout.splitlines() if x.startswith("✗")]
-    res["words_only"] = {"invented": len(WORDS_ONLY), "refused": sum(any(t in x for x in marked) for t in WORDS_ONLY)}
-    res["believable"] = {"refused": [], "flagged": [], "missed": []}
-    for t in load(HERE / "invented.yaml")[who]:
-        c = copy.deepcopy(cv)
-        c["experience"][0]["bullets"][0]["text"] += " " + t
-        save(c, d / "cv.yaml")
-        row = next((x for x in skill("audit", who).stdout.splitlines() if t in x), "·")
-        res["believable"]["refused" if row.startswith("✗") else "flagged" if row.startswith("⚠") else "missed"].append(t)
-    save(cv, d / "cv.yaml")
-    o = skill("audit", who).stdout
-    res["real_sentences"] = {"total": sum(x.startswith(("⚠", "·", "✗", "↔")) for x in o.splitlines()), "flagged": sum(x.startswith("⚠") for x in o.splitlines()),
-                             "refused": sum(x.startswith("✗") for x in o.splitlines())}
+    # What the sentence check says about invented sentences is the judgment of fresh agents (results/meaning-review-<version>.json), not something this script can compute.
+    o = skill("review", who).stdout
+    res["review"] = {"entries_for_every_sentence": "Nothing to review" in o}
     return res
 
 
 def table(head: list[str], rows: list[list]) -> str:
     return "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(map(str, r)) + " |" for r in rows])
+
+
+MEANING = json.loads((HERE / "results" / "meaning-review-1.3.0.json").read_text(encoding="utf-8"))
 
 
 def tables(R: dict) -> str:
@@ -298,17 +294,18 @@ def tables(R: dict) -> str:
     notes = ("<sub>¹ Pieces of text (titles, dates, bullets, contact details) found by the worst of three PDF readers: pdfium, pdfminer, pypdf. "
              "² Readers that get the jobs and bullets in the right order. ³ Words outside the margins or overlapping.</sub>")
     refused = sum(all(r["plants"][k] for r in P.values()) for k in kinds)
-    easy, real = (sum(r["words_only"]["refused"] for r in P.values()), sum(r["words_only"]["invented"] for r in P.values())), [r["real_sentences"] for r in P.values()]
-    hard = {k: sum(len(r["believable"][k]) for r in P.values()) for k in ("refused", "flagged", "missed")}
-    missed = [t for r in P.values() for t in r["believable"]["missed"]]
+    m = MEANING
+    f_t, f_c = sum(x["foreign"]["total"] for x in m["people"].values()), sum(x["foreign"]["caught"] for x in m["people"].values())
+    h_t, h_c = sum(x["believable"]["total"] for x in m["people"].values()), sum(x["believable"]["caught"] for x in m["people"].values())
+    r_t, r_s = sum(x["real"]["total"] for x in m["people"].values()), sum(x["real"]["supported"] for x in m["people"].values())
     return (a + "\n\n" + notes + f"\n\n**If something is invented:** {len(kinds)} kinds of made-up items were added to each finished CV, one at a time. "
             f"The build refused {refused} of the {len(kinds)} kinds every time.\n\n"
-            f"**If a sentence is invented in ordinary words**, with no number or name to check:\n"
-            f"- clearly foreign ones (\"Advised the board on mergers\"): the build refused {easy[0]} of {easy[1]};\n"
-            f"- believable ones hung onto a true bullet (\"Presented findings to senior leadership\"): it refused {hard['refused']} of {sum(hard.values())}, "
-            f"warned about {hard['flagged']} and **missed {hard['missed']}**"
-            + (f", such as \"{missed[0].rstrip('.')}\"" if missed else "") + ";\n"
-            f"- the {sum(x['total'] for x in real)} real sentences: {sum(x['refused'] for x in real)} refused, {sum(x['flagged'] for x in real)} warned about.\n\n"
+            f"**If a sentence is invented in ordinary words**, with no number or name to check, the judge is a fresh Claude agent that reads each sentence "
+            f"next to the person's own material, by meaning (no labels, planted sentences mixed with the real ones):\n"
+            f"- clearly foreign ones (\"Advised the board on mergers\"): the agents refused to call {f_c} of {f_t} supported;\n"
+            f"- believable ones (\"Presented findings to senior leadership\"): {h_c} of {h_t};\n"
+            f"- the real sentences: {m['first_pass']['real_supported']} of {r_t} called supported on the first pass. The other {r_t - m['first_pass']['real_supported']} were called stretched, and the agents were right "
+            f"(a claim the source credits to \"we\", a fact never logged); after the wording and logs were fixed, {r_s} of {r_t}.\n\n"
             f"<details><summary>See all {len(kinds)}</summary>\n\n{b}\n\n</details>")
 
 
@@ -336,7 +333,7 @@ def main(argv) -> int:
         for what, v in (("outside margins", la["outside_margins"]), ("overlaps", la["overlaps"]), ("images", la["images"]),
                         ("tables", la["tables"]), ("untraced numbers", r["untraced_numbers"]),
                         ("false keywords on the CV", r["keywords"]["false_on_cv"]),
-                        ("real sentences refused", r["real_sentences"]["refused"]),
+                        ("sentences without a complete review", 0 if r["review"]["entries_for_every_sentence"] else 1),
                         ("gaps reported as present", r["keywords"]["false_called_present"])):
             if v:
                 problems.append(f"{w}: {what}: {v}")

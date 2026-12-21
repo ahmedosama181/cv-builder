@@ -35,7 +35,7 @@ def validate(st: dict) -> list[str]:
     if st.get("font") not in FONTS:
         errs.append(f"font must be one of {sorted(FONTS)}")
     if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(st.get("accent", ""))):
-        errs.append("accent must be a hex colour like #1F3A5F")
+        errs.append(f"accent must be a colour name ({', '.join(data.COLOURS)}) or a hex code like #1F3A5F")
     elif contrast_on_white(st["accent"]) < 4.5:
         errs.append(f"accent {st['accent']} is too pale to read (contrast {contrast_on_white(st['accent']):.1f}:1, "
                     "needs 4.5:1 or more)")
@@ -49,6 +49,8 @@ def validate(st: dict) -> list[str]:
         errs.append("paper must be a4 or us-letter")
     if int(st.get("page_limit") or 0) not in (1, 2, 3):
         errs.append("page_limit must be 1, 2 or 3")
+    if not isinstance(st.get("keep_jobs_whole", False), bool):
+        errs.append("keep_jobs_whole must be true or false")
     unknown = [s for s in st.get("section_order") or [] if s not in SECTIONS]
     if unknown:
         errs.append(f"unknown sections in section_order: {unknown} (known: {SECTIONS})")
@@ -115,6 +117,9 @@ def ats_warnings(st: dict, profile: dict) -> list[str]:
     out = []
     cat = data.style_catalogue()
     region = str(profile.get("target_region", "")).casefold()
+    for k in sorted(set(st) - set(data.style_defaults()) - {"region"}):          # a typo that would otherwise change nothing, silently
+        out.append(f"style setting '{k}' does nothing (the settings are {', '.join(sorted(data.style_defaults()))}); "
+                   "fix or remove it in style.yaml")
     if st.get("photo"):
         msg = "photo is on: many ATS ignore images, and UK/US/Canada/Ireland/Australia recruiters may reject CVs with photos"
         if region_has(region, NO_PHOTO_REGIONS):
@@ -183,12 +188,28 @@ def show(person: str, variant: str | None, mode: str, sets: list[str]) -> int:
                 print(f"✗ expected key=value, got {kv!r}")
                 return 2
             k, v = kv.split("=", 1)
-            val = yaml.safe_load(v) if v else None
+            k = k.strip()
+            known = sorted(data.style_defaults())
+            if k not in known:
+                alias = {"colour": "accent", "color": "accent", "size": "text_size", "pages": "page_limit", "order": "section_order"}.get(k.casefold())
+                print(f"✗ Not saved: '{k}' is not a style setting." + (f" Did you mean '{alias}'?" if alias else "")
+                      + f" The settings are: {', '.join(known)}.")
+                return 2
+            try:
+                val = v.strip() if v.strip().startswith("#") else yaml.safe_load(v) if v else None      # "#1B5E4B" is a colour, not a YAML comment
+            except yaml.YAMLError:
+                print(f"✗ Not saved: couldn't read the value {v!r} for {k}. Put text with special characters in quotes.")
+                return 2
             if k == "accent":
                 val = data.COLOURS.get(str(val).strip().casefold(), val)
-            if k == "photo" and val and not (P.dir / str(val)).is_file():
-                print(f"✗ photo file not found: {P.dir / str(val)}")
-                return 2
+            if k == "photo" and val:
+                shot = (P.dir / str(val)).resolve()
+                if not shot.is_relative_to(P.dir.resolve()):           # one person's folder never reaches into another's (or into the computer)
+                    print(f"✗ The photo must be a file inside {person}'s own folder (for example sources/photo.jpg): copy it there first.")
+                    return 2
+                if not shot.is_file():
+                    print(f"✗ photo file not found: {P.dir / str(val)}")
+                    return 2
             bucket[k] = val
         merged = data.deep_merge(data.style_defaults(), data.deep_merge(own, (vdata or {}).get("style") or {}))
         merged["region"] = P.style["region"]

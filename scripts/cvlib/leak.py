@@ -38,7 +38,10 @@ def run(P: data.Person, pdf) -> tuple[list[str], list[str], int]:
         others += 1
         m = cv.get("meta") or {}
         for key in ("name", "email", "linkedin"):
-            if m.get(key) and _norm(m[key]) in hay:
+            v = _norm(m.get(key) or "")
+            if len(v) < 3 or v.startswith("<"):         # blank or a placeholder: it identifies nobody, and must not block everyone else
+                continue
+            if re.search(r"(?<!\w)" + re.escape(v) + r"(?!\w)", hay):      # whole words: "Li" is not in "Lily"
                 fails.append(f"{other}'s {key} ({m[key]})")
         phone = re.sub(r"\D", "", str(m.get("phone") or ""))
         if len(phone) >= 8 and phone[-8:] in digits:

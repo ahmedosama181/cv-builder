@@ -28,7 +28,9 @@ don't ask. Otherwise ask one question (AskUserQuestion):
 
 Then ask for their full name as it should appear on the CV, unless you already know it from their message.
 - Pick a profile name: a lowercase slug of the first name, e.g. `sara`. Add a surname letter if it's taken (`sara-k`).
-- Create the profile: `CVB new <slug> --name "<Full Name>" [--self]`. Use `--self` only for the computer's owner.
+- Create the profile: `CVB new <slug> --name "<Full Name>" [--self]`. Use `--self` only for the computer's owner. If it says someone is already the default
+  person, this isn't the owner: leave `--self` out. (`--replace-default` is for when the owner really has changed. Ask first.)
+  A name that Windows reserves ("con", "aux", "nul") gets a number added: `con-1`.
 - If `new` says the name exists, ask whether it's the same person (then resume) or someone else (then pick another slug).
   Never overwrite.
 
@@ -119,6 +121,8 @@ Ask **only** about what's missing, conflicting or weak. Use `references/question
 - after each round, log the answers, update `cv.yaml` and run `CVB status <p>`. While it says **Enough to build: NO**, ask its
   questions next. Don't move on to the style or the build before it says yes;
 - conflicts first, then missing essentials (dates, titles, contact), then achievements and numbers (discovery questions).
+- **Promotions:** when an employer has two or more titles and the material doesn't say which one a piece of work belongs to, ask, in the same message
+  ("The barcode project at Norwell: were you Warehouse Manager or already Logistics Manager?"). Each title prints as its own job.
 - **The story behind the work** (`references/context.md`): once the jobs are in `cv.yaml`, run `CVB context <p>` and ask what each role's main work was,
   who relied on it and what changed, in one message per role. Save the answers in `context.md`. Do this before any bullet is written.
 - Pick discovery questions from what the research says the ads ask for most.
@@ -151,7 +155,7 @@ and the summary they approve already use the right wording. Count requirements f
 (`requirements:` in the research file, see `references/gaps.md` step 1); the gap review after the build needs them.
 After the style stage, finish `cv.yaml` (summary, headline, bullets, skills).
 
-Before showing it, do the fresh-eyes audit in `standards.md` (`CVB audit <p>`): reread every sentence of the summary and every bullet. Each claim must come from their materials or
+Before showing it, do the meaning review (`CVB review <p>`, `standards.md` → Meaning review) and the fresh-eyes audit (`CVB audit <p>`): reread every sentence of the summary and every bullet. Each claim must come from their materials or
 answers. Remove anything you inferred ("clear communicator", "passionate"); the build can't catch adjectives.
 
 ## Stage 7: confirm (`--stage confirm`)

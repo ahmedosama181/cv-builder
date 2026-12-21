@@ -42,7 +42,42 @@ def make_pdf(P: data.Person, stage: Path) -> tuple[Path, str | None]:
         st["photo_ext"] = ext
     (stage / "style.yaml").write_text(yaml.safe_dump(st, allow_unicode=True, sort_keys=False), encoding="utf-8")
     pdf = stage / "cv.pdf"
-    return pdf, _compile(stage, pdf)
+    err = _compile(stage, pdf)
+    if err or P.style.get("keep_jobs_whole"):
+        return pdf, err
+    _no_job_opens_a_page(stage, pdf)
+    return pdf, None
+
+
+def _no_job_opens_a_page(stage: Path, pdf: Path) -> None:
+    """A parser that finds a new job by the gap above it sees no gap at the top of a page, and adds that job to the one
+    before (OpenResume does). So the job before sends its last bullet over, and the new job follows it with its usual gap.
+    Kept only if the CV stays as many pages long."""
+    file = stage / "cv.yaml"
+    cv = yaml.safe_load(file.read_text(encoding="utf-8"))
+    flat = lambda s: re.sub(r"\s+", "", pdftext.norm(str(s)))                                                # noqa: E731
+    pages, tried = pdftext.page_texts(pdf), set()
+    while True:
+        tops = [flat(t) for t in pages[1:]]
+        hit = next(((sec, i) for sec in ("experience", "volunteering") for i, e in enumerate(cv.get(sec) or []) if i and (sec, i) not in tried
+                    and any(t.startswith(flat(e["title"]) + flat(e["start"])) for t in tops)), None)
+        if not hit:
+            return
+        tried.add(hit)
+        before = cv[hit[0]][hit[1] - 1]
+        if len(before.get("bullets") or []) < 2 or before.get("carry"):                          # its only bullet stays under its title
+            continue
+        kept_yaml, kept_pdf = file.read_text(encoding="utf-8"), pdf.read_bytes()
+        before["carry"] = True
+        file.write_text(yaml.safe_dump(cv, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        err = _compile(stage, pdf)
+        new = [] if err else pdftext.page_texts(pdf)
+        if len(new) != len(pages):
+            before.pop("carry")
+            file.write_text(kept_yaml, encoding="utf-8")
+            pdf.write_bytes(kept_pdf)
+        else:
+            pages = new
 
 
 def build(person: str, variant: str | None = None, dry_run: bool = False) -> int:
@@ -64,6 +99,9 @@ def build(person: str, variant: str | None = None, dry_run: bool = False) -> int
         print("✗ NEEDS_INFO: not enough for an honest CV yet. Nothing was built. Ask the person:")
         evidence.print_needed(need)
         print("  Log the answers in sources/answers.md, add them to cv.yaml, then build again. Never fill these in yourself.")
+        return 1
+    if unplaced := data.role_problems(P.cv):
+        print("✗ Nothing was built. Each job title is printed as its own job, so every bullet needs the right one:\n  - " + "\n  - ".join(unplaced))
         return 1
     photo = P.style.get("photo")
     if photo and not (P.dir / photo).is_file():

@@ -7,7 +7,7 @@
 4. Grammar lint: repeated words, doubled punctuation.
 5. Dates: valid form, start <= end, newest first, each job date found in a source.
 6. Facts: every item has a `src`; contact details, years and every number trace to a source; every sentence's words are in
-   the sources it cites (support.py).
+   the sources it cites, judged by meaning and anchored in a quote (review.py).
 7. Confidentiality: nothing from `confidential:` or `never_on_cv:` prints.
 8. Style: ATS and readability warnings for the chosen options.
 9. Writing: weak or cliché phrases (warnings) and a scorecard.
@@ -27,6 +27,26 @@ MONTHS = dict(Jan="January", Feb="February", Mar="March", Apr="April", May="May"
 ORDER = {k: i for i, k in enumerate(MONTHS, 1)}
 YEAR_RE = r"(?:19|20)\d\d"
 DATE_RE = r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (19|20)\d\d"
+UNITS = {w: i for i, w in enumerate("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+                                      "seventeen eighteen nineteen".split(), 1)}
+TENS = {w: 10 * i for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)}
+YEARS_IN_WORDS = re.compile(
+    r"\b(?:(" + "|".join(TENS) + r")(?:[- ](" + "|".join(list(UNITS)[:9]) + r"))?|(" + "|".join(sorted(UNITS, key=len, reverse=True)) + r")|(?:a|one)\s+(decade))"
+    r"\s*(?:\+\s*|plus\s+)?(?:or\s+more\s+)?(?:(years?|yrs?)\b)?", re.I)
+
+
+def years_in_words(text: str) -> list[tuple[str, int]]:
+    """'twelve years', 'twenty-five years', 'a decade' → what the text says, in years. Digits are checked through `numbers:`; words weren't."""
+    out = []
+    for m in YEARS_IN_WORDS.finditer(text):
+        tens, unit, small, decade, years = m.groups()
+        if not (years or decade):
+            continue
+        n = 10 if decade else (TENS[tens.casefold()] + (UNITS[unit.casefold()] if unit else 0) if tens else UNITS[small.casefold()])
+        out.append((m.group(0).strip(), n))
+    return out
+
+
 PAPER = {"a4": (595.3, 841.9), "us-letter": (612.0, 792.0)}
 MX, MY = 1.7 / 2.54 * 72, 1.4 / 2.54 * 72
 
@@ -120,12 +140,10 @@ def expected_pieces(cv: dict, st: dict) -> list[str]:
     def t(key, default):
         return titles.get(key, default)
 
-    def jobs(entries):
+    def jobs(items):
         res = []
-        for e in entries:
-            for r in data.roles(e):
-                d = r["start"] if r["start"] == r["end"] else f'{r["start"]} – {r["end"]}'
-                res += [r["title"], d]
+        for e in (x for item in items for x in data.entries(item)):
+            res += [e["title"], e["start"] if e["start"] == e["end"] else f'{e["start"]} – {e["end"]}']
             res += [e[k] for k in ("company", "location", "mode") if e.get(k)]
             if e.get("note"):
                 res.append(e["note"])
@@ -232,8 +250,9 @@ def run(pdf: Path, P: data.Person) -> Result:
     allowed_images = 1 if st.get("photo") else 0
     if inf["images"] > allowed_images:
         R.fail(f"{inf['images']} image(s) found; only an opted-in photo is allowed")
+    # The last line of a full page stands on the margin, so its letter tails (g, y) reach up to 4pt into it.
     out_of_bounds = [w[5] for w in inf["words"]
-                     if w[1] < MX - 1 or w[3] > w[6] - MX + 1 or w[2] < MY - 8 or w[4] > w[7] - MY + 1]
+                     if w[1] < MX - 1 or w[3] > w[6] - MX + 1 or w[2] < MY - 8 or w[4] > w[7] - MY + 4]
     if out_of_bounds:
         R.fail(f"text outside the margins: {out_of_bounds[:8]}")
     links = set(inf["links"])
@@ -251,7 +270,7 @@ def run(pdf: Path, P: data.Person) -> Result:
     for key in ("email", "linkedin", "website"):
         if m.get(key):
             spell_body = spell_body.replace(str(m[key]), " ")
-    words = {w for w in re.findall(r"[A-Za-z][A-Za-z']*", spell_body) if len(w) > 1}
+    words = {w for w in re.findall(r"[^\W\d_](?:[^\W\d_]|')*", spell_body) if len(w) > 1}      # any letters: "Müller" is one word, not "M" and "ller"
     words = {w[:-2] if w.endswith("'s") else w.rstrip("'") for w in words}
     spell = SpellChecker(language="en")
     unknown = sorted(w for w in words if w.casefold() not in wordlist and spell.unknown([w.casefold()]))
@@ -397,7 +416,7 @@ def run(pdf: Path, P: data.Person) -> Result:
                             years_only.add(str(e.get("company")))
                         continue
                     if d != "Present" and not re.fullmatch(DATE_RE, d):
-                        R.fail(f"date {d!r} ({e.get('company')}) is not in 'Mon YYYY' form")
+                        R.fail(f"date {d!r} ({e.get('company')}) is not in 'Mon YYYY' form (three-letter month and year, like Sep 2020; the year alone is fine; Present for a current job)")
                         good = False
                         continue
                     if d != "Present":
@@ -425,15 +444,8 @@ def run(pdf: Path, P: data.Person) -> Result:
 
     registry = cv.get("numbers") or {}
     import datetime as _dt
-    earliest = [ym(r["start"]) for e in cv.get("experience") or [] for r in data.roles(e)
-                if re.fullmatch(DATE_RE, str(r.get("start", "")))]
-    earliest += [(int(r["start"]), 12) for e in cv.get("experience") or [] for r in data.roles(e)   # month unknown: count late
-                 if re.fullmatch(YEAR_RE, str(r.get("start", "")))]
-    early_years = re.findall(r"(?<!\d)(?:19|20)\d\d(?!\d)", str((cv.get("experience_earlier") or {}).get("text", "")))
-    if early_years:                       # an "Earlier career (2002–2010)" line counts from January of its first year
-        earliest.append((int(min(early_years)), 1))
     today = _dt.date.today()
-    career_years = ((today.year * 12 + today.month) - (min(earliest)[0] * 12 + min(earliest)[1])) // 12 if earliest else 0
+    career_years = data.years_worked(cv)
     for num, claims in registry.items():
         for claim in (claims if isinstance(claims, list) else [claims]):
             quote = squash(str(claim.get("quote", "")))
@@ -441,7 +453,7 @@ def run(pdf: Path, P: data.Person) -> Result:
                 # years of experience worked out from the job dates: never more than the dates allow
                 val = float(re.match(r"[\d.]+", str(num)).group(0))
                 if val > career_years:
-                    R.fail(f"numbers[{num}]: the job dates support at most {career_years} years")
+                    R.fail(f"numbers[{num}]: the jobs on the CV add up to {career_years} full years (gaps don't count)")
                 continue
             if claim.get("src") not in sources:
                 R.fail(f"numbers[{num}] names unknown source {claim.get('src')!r}")
@@ -456,6 +468,13 @@ def run(pdf: Path, P: data.Person) -> Result:
         if len(parts) == 2:
             suffix = re.sub(r"[\d.,]", "", parts[1])
             registered |= {parts[0], parts[0] + suffix, parts[1]}
+    # "twelve years" written in words escaped every number check. In the summary and headline it needs the job dates, or the person's own words, behind it.
+    said = re.sub(r"\s+", " ", " ".join(str(x) for x in ((cv.get("summary") or {}).get("text"), m.get("headline"), (cv.get("experience_earlier") or {}).get("text")) if x))
+    stated = {n for _, n in years_in_words(all_src)} | {int(x) for x in re.findall(r"(?<![\d.])(\d{1,2})\+?\s*(?:years?|yrs?)\b", all_src, re.I)}
+    for phrase, n in years_in_words(said):
+        if n > career_years and n not in stated:
+            R.fail(f"'{phrase}' in the summary or headline claims more than the job dates support (the jobs add up to {career_years} full years, gaps not counted) and no source of theirs says {n} years. "
+                   "Use the real figure, or log what the person said in answers.md")
     no_urls = re.sub(r"\S*(?:https?://|www\.|\.com|\.org)\S*", " ", all_src)
     source_years = set(re.findall(r"(?<!\d)(?:19|20)\d\d(?!\d)", no_urls))
     body_wo_contact = body
@@ -471,23 +490,15 @@ def run(pdf: Path, P: data.Person) -> Result:
             R.fail(f"number {t!r} has no registered claim in cv.yaml `numbers:`")
     R.lines.append(f"• facts: {len(tokens)} distinct numbers, {len(registry)} registered claims, sources and dates checked")
 
-    # Every sentence, and every clause in it, against the sources it cites (support.py).
-    from . import support
-    units, bad_quotes = support.check(P)
-    refused = [u for u in units if u.level == "refused"]
-    for u in refused:
-        R.fail(support.explain(u))
-    for b in bad_quotes:
-        R.fail(b)
-    reworded = [u for u in units if u.level == "reworded"]
-    R.lines.append(f"• support: {len(units)} sentences checked against the sources they cite, {len(refused)} not supported, "
-                   f"{len(reworded)} reworded on a quote")
-    for u in reworded:
-        R.lines.append(f"    reworded: \"{u.sentence[:90]}\" ← \"{u.quote[:90]}\"")
-    look = [u for u in units if u.level == "look"]
-    if look:
-        R.warn(f"{len(look)} sentence(s) go a little further than their source. Check each one (cvb.py audit) and fix or ask: "
-               + " | ".join(f"\"{u.part[:70]}\" ({', '.join(u.new[:4])})" for u in look[:5]))
+    # Every sentence, judged by meaning by the agent and anchored in a word-for-word quote (review.py). The word matcher is only a tripwire.
+    from . import review
+    res = review.verify(P)
+    fails, warns, info = review.report_lines(res)
+    for x in fails:
+        R.fail(x)
+    for x in warns:
+        R.warn(x)
+    R.lines.extend(info)
 
     from . import evidence
     rows = evidence.check(P)
@@ -541,8 +552,9 @@ def run(pdf: Path, P: data.Person) -> Result:
                         R.fail(f"{e.get('company')}: {k} date {v} is in the future (use 'Present' for a current job)")
             if sec == "experience" and not e.get("bullets"):
                 R.warn(f"nothing said about the job at {e.get('company')}: ask for one thing they did there")
-            if len(e.get("bullets") or []) > 8:
-                R.warn(f"{len(e['bullets'])} bullets at {e.get('company')}: keep the best 4 to 6")
+            for x in data.entries(e):
+                if len(x["bullets"]) > 8:
+                    R.warn(f"{len(x['bullets'])} bullets for {x['title']} at {e.get('company')}: keep the best 4 to 6")
     texts = [t.casefold() for _, t in claims]
     twice = sorted({t[:60] for t in texts if texts.count(t) > 1})
     if twice:

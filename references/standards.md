@@ -65,9 +65,8 @@ Inside those limits, don't work like a form. Be the sharp, honest adviser they'd
 Mark your own ideas as ideas ("I suggest…"), and facts as theirs. Suggestions are free. Facts need a source.
 
 ## 4. Fresh-eyes audit (before you show the text)
-1. **Facts:** run `CVB audit <person>`. It puts every sentence next to the closest passage in their material. ✗ means the source it cites doesn't say
-   it (the build refuses it), ⚠ means it goes a little further. Read all of them, not only the marked ones: it can't notice a small exaggeration ("trains staff on allergens" → "trains staff").
-   Check who did it, how much, how often, and the result.
+1. **Facts:** the meaning review below. Then run `CVB audit <person>` and read what it shows: your review beside every sentence, and a word-match hint
+   (✗ = its words aren't in its sources) that is only there to make you look twice.
 2. **The wording:** does each bullet sound like the field, or like a diary? Lift plain phrases without adding facts
    (`writing-rules.md` → Plain words in, professional words out) and join bullets that are only a few words long.
 3. **The outsider:** would someone from another industry know what each piece of work was, who relied on it and why it mattered
@@ -77,3 +76,28 @@ Mark your own ideas as ideas ("I suggest…"), and facts as theirs. Suggestions 
 6. **The person:** could they explain every line in an interview without notes?
 
 Fix what you find. Tell the person about the two or three things that matter most, not everything.
+
+## 5. Meaning review (every sentence, every build)
+The build needs `review.yaml` to hold a complete judgment of every sentence on the CV. It is your judgment, by meaning; the build only checks it is complete and anchored.
+1. `CVB review <person>` lists the sentences with no review yet (new, or edited since), the closest passages of their material, and adds empty entries.
+2. **Best: a fresh pair of eyes.** If you can start a subagent, give it only the list of sentences and the person's source files (not your reasoning, not the profile
+   goals) and ask it to fill in the entries with this rubric. Set `reviewed_by: fresh-agent`. Otherwise do it yourself as a separate pass, slowly, and set `same-agent`:
+   the report will say so.
+3. For each sentence:
+   ```yaml
+   - sentence: "Built a customer segmentation in SQL and Python that a CRM team of 6 now uses for every send."   # exactly as on the CV
+     role: Data Analyst        # only when the employer has several job titles: the one the CV prints it under
+     verdict: supported        # supported | stretched (goes beyond what they said) | unsupported (they never said it)
+     who: matches              # matches | not-stated: does the evidence say THEY did it, and in that role?
+     scope: matches            # matches | not-stated | none-claimed: how much / many / often / long
+     result: matches           # matches | not-stated | none-claimed: what changed because of it
+     beyond: ""                # what the sentence says that the evidence doesn't. Empty only when supported
+     evidence:
+       - {source: ans, quote: "The segmentation is used by a CRM team of 6 people."}   # word for word, from a source this sentence cites
+   ```
+   `source: cv.yaml` may be used for job titles, employers, schools and dates (the quote is a line printed by `CVB review`), for example for "four years in retail".
+4. `supported` means every part of the sentence is in the evidence. If any part isn't, it's `stretched` and it stays out of the CV. Never mark `supported` to get a build through.
+5. The build refuses: a sentence with no review; `stretched` or `unsupported`; a quote that isn't in a cited source (or is from a job ad); a quote that shares no word with the
+   sentence; a `supported` with something in `beyond` or a "not-stated"; a quote that vouches for more than three sentences; the same sentence under
+   two jobs or two titles (one review covers one place: say what was different, or keep it once).
+6. Editing a sentence, or moving it to another job title, needs a new review of it. Text that is unchanged keeps its review, in every version of the CV.

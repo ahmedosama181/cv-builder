@@ -241,6 +241,9 @@ def research_status(args: list[str]) -> int:
         print('usage: cvb.py research-status "<target role>" "<region>"')
         return 2
     role, region = args
+    if not paths.slug(role) or not paths.slug(region):
+        print("✗ Give both the target role and the region, for example: research-status \"Data Analyst\" \"UK\"")
+        return 2
     path = paths.data_root() / "_research" / f"{paths.slug(role)}__{paths.slug(region)}.md"
     print(path)
     if not path.exists():

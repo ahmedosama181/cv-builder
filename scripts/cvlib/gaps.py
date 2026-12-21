@@ -239,30 +239,6 @@ def _months(a, b) -> int:
     return (b[0] * 12 + b[1]) - (a[0] * 12 + a[1])
 
 
-def role_years(cv: dict, terms: list[str]) -> int:
-    """Years in roles whose title contains one of the terms (for '2+ years as X' requirements)."""
-    months = 0
-    for e in cv.get("experience") or []:
-        for r in data.roles(e):
-            if any(t.casefold() in str(r.get("title", "")).casefold() for t in terms):
-                a, b = _ym(r.get("start")), _ym(r.get("end"), end=True)
-                if a and b:
-                    months += _months(a, b) + 1
-    return months // 12
-
-
-def career_years(cv: dict) -> int:
-    starts = [_ym(r.get("start")) for e in cv.get("experience") or [] for r in data.roles(e)]
-    starts = [s for s in starts if s]
-    early = re.findall(r"(?<!\d)(?:19|20)\d\d(?!\d)", str((cv.get("experience_earlier") or {}).get("text", "")))
-    if early:
-        starts.append((int(min(early)), 1))
-    if not starts:
-        return 0
-    t = dt.date.today()
-    return _months(min(starts), (t.year, t.month)) // 12
-
-
 def timeline_gaps(cv: dict, min_months: int = 6) -> list[tuple[str, str, int]]:
     """Stretches of 6+ months with no job, study, volunteering or project after the first job started."""
     spans = []
@@ -323,6 +299,14 @@ def validate(fm: dict) -> list[str]:
             probs.append(f"requirement {i} has no name")
         elif str(r.get("kind", "keyword")).casefold() not in KINDS:
             probs.append(f"requirement {i} ({r['name']!r}): kind must be one of {sorted(KINDS)}")
+        else:
+            for k in ("ads", "years"):                      # words here ("three", "many") would otherwise stop the review or skew the weights
+                v = r.get(k)
+                if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0):
+                    probs.append(f"requirement {i} ({r['name']!r}): `{k}` must be a number (like {k}: 4), not {v!r}")
+    ar = fm.get("ads_read")
+    if ar is not None and (isinstance(ar, bool) or not isinstance(ar, (int, float)) or ar <= 0):
+        probs.append(f"`ads_read` must be the number of ads read (like ads_read: 8), not {ar!r}")
     return probs
 
 
@@ -361,7 +345,7 @@ def review(P: data.Person, market: Path) -> dict:
     cv = P.cv
     gaps, rows = [], []
     pend: dict[str, list] = {"PROVE": [], "ASK": [], "LEAD": []}
-    yrs = career_years(cv)
+    yrs = data.years_worked(cv)
     exact_proven: list = []
 
     for r in reqs:
@@ -377,11 +361,11 @@ def review(P: data.Person, market: Path) -> dict:
         if kind == "years":
             need = int(r.get("years") or (re.findall(r"\d+", name) or [0])[0])
             summ = (cv.get("summary") or {}).get("text", "")
-            have = role_years(cv, [str(t) for t in r["in_roles"]]) if r.get("in_roles") else yrs
+            have = data.years_worked(cv, [str(t) for t in r["in_roles"]]) if r.get("in_roles") else yrs
             if r.get("in_roles"):
                 terms = [str(t) for t in r["in_roles"]]
                 literal = [t for t in terms if t.casefold() in name.casefold()]
-                stated = role_years(cv, literal) >= need if literal else False
+                stated = data.years_worked(cv, literal) >= need if literal else False
                 confirmed = any(has(src_text, t) for t in literal) or (not literal and len(terms) == 1
                                                                        and terms[0].casefold() in name.casefold())
                 if have >= need and (stated or confirmed):
@@ -418,10 +402,10 @@ def review(P: data.Person, market: Path) -> dict:
                 status = "unknown"
                 gaps.append(dict(pri=_priority(w, bool(r.get("must"))), w=w, area="Experience level", what=name,
                                  why=why, fix="ASK",
-                                 how=f"Your job dates show {yrs} years. Ask whether earlier relevant work is missing "
+                                 how=f"Your jobs add up to {yrs} full years (gaps not counted). Ask whether earlier relevant work is missing "
                                      "(internships, freelance, part-time, volunteering) and add it only if real. "
                                      "If not, don't stretch dates: lead the summary with depth and results instead.",
-                                 question=f"The ads ask for {name}; your CV dates show about {yrs} years. Is there earlier "
+                                 question=f"The ads ask for {name}; the jobs on your CV add up to {yrs} full years. Is there earlier "
                                           "relevant work not on the CV yet (internship, freelance, part-time, volunteering)?"))
             rows.append((name, kind, status, w))
             continue

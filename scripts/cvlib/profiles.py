@@ -28,6 +28,10 @@ def people(_args) -> int:
     if not ppl:
         print("No profiles yet (STATUS: EMPTY). Start the guided setup.")
         return 0
+    ghost = cfg.get("default_person")
+    if ghost and ghost not in ppl:
+        print(f"⚠ The default person '{ghost}' has no profile folder any more (deleted or moved). "
+              "Ask who the CV is for; don't pick someone. `new <person> --name \"…\" --self` sets the owner again.")
     for p in ppl:
         ob = data.load_yaml(paths.person_dir(p) / "onboarding.yaml", {}) or {}
         stage = ob.get("stage", "done")
@@ -44,11 +48,23 @@ def people(_args) -> int:
     return 0
 
 
-def new(person: str, name: str, is_self: bool) -> int:
+# Windows keeps these as device names: a folder called "con" can't be created there, and Con is a common Irish first name.
+WINDOWS_RESERVED = {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(1, 10)), *(f"lpt{i}" for i in range(1, 10))}
+
+
+def new(person: str, name: str, is_self: bool, replace_default: bool = False) -> int:
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", person):
         print(f"✗ '{person}' is not a valid profile name: use lowercase letters, digits and hyphens "
               f"(e.g. {paths.slug(name) or 'sara-ali'})")
         return 2
+    if person in WINDOWS_RESERVED:
+        print(f"✗ '{person}' can't be a folder name on Windows (the system reserves it). "
+              f"Add the surname or a number, for example '{person}-1'.")
+        return 2
+    if not name or not name.strip():
+        print("✗ --name is empty. Ask for the full name, as it should appear on the CV, then run this again.")
+        return 2
+    name = " ".join(name.split())
     d = paths.person_dir(person)
     if d.exists():
         print(f"✗ A profile called '{person}' already exists ({d}). Ask whether it's the same person; "
@@ -58,6 +74,12 @@ def new(person: str, name: str, is_self: bool) -> int:
     if repo:
         print(f"✗ The data folder is inside a Git repository ({repo}); refusing to create personal data there")
         return 4
+    owner = data.config().get("default_person")
+    if is_self and owner and owner != person and paths.person_dir(owner).exists() and not replace_default:
+        print(f"✗ '{owner}' is already the default person (the computer's owner), and --self would replace them. "
+              "--self is only for the owner's own CV. For someone else, leave it out. "
+              "If the owner really has changed, add --replace-default.")
+        return 5
     shutil.copytree(paths.ASSETS / "profile-skeleton", d)
     prof = data.load_yaml(d / "profile.yaml")
     prof.update(person=person, full_name=name, owner=bool(is_self), schema=paths.SCHEMA)
@@ -89,6 +111,9 @@ def onboard(person: str, stage: str | None, note: str | None, done: bool) -> int
             fh.write(f"- {stamp} {note}\n")
         print(f"✓ {person}: note saved in notes.md (setup stays finished)")
         return 0
+    if note is not None and not note.strip():
+        print("✗ The note is empty. Say what was decided or what is left to ask.")
+        return 2
     ob = data.load_yaml(f, {}) or {}
     if stage:
         if stage not in STAGES:
@@ -99,7 +124,7 @@ def onboard(person: str, stage: str | None, note: str | None, done: bool) -> int
     if note:
         ob.setdefault("log", []).append(f"{ob['updated']} [{ob.get('stage')}] {note}")
     data.dump_yaml(ob, f)
-    print(f"✓ {person}: {'now at stage ' + stage if stage else 'note saved (stage ' + str(ob.get('stage')) + ')'}")
+    print(f"✓ {person}: {'now at stage ' + stage if stage else 'note saved (stage ' + str(ob.get('stage') or 'not set') + ')'}")
     return 0
 
 
@@ -195,10 +220,9 @@ def summary(person: str, variant: str | None) -> int:
     for sec in ("experience", "volunteering"):
         if cv.get(sec):
             print(f"**{sec.title()}:**")
-            for e in cv[sec]:
-                rs = "; ".join(f"{r['title']} ({r['start']} – {r['end']})" for r in data.roles(e))
-                print(f"- **{e.get('company')}**: {rs}")
-                for b in e.get("bullets") or []:
+            for e in (x for job in cv[sec] for x in data.entries(job)):          # as printed: one entry per title
+                print(f"- **{e.get('company')}**: {e['title']} ({e['start']} – {e['end']})")
+                for b in e["bullets"]:
                     print(f"    - {str(b.get('text', '')).replace('*', '')}")
             if sec == "experience" and cv.get("experience_earlier"):
                 print(f"- Earlier career: {cv['experience_earlier']['text']}")

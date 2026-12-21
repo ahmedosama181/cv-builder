@@ -1,0 +1,150 @@
+{
+ "date": "2026-12-21",
+ "model": "Claude Sonnet (fresh subagents, one per person)",
+ "first_pass": {
+  "real_supported": 68,
+  "real_total": 72,
+  "note": "On the first pass the agents called 4 of the 72 real sentences stretched. All 4 were fair: a chef bullet said 'led the kitchen to' a result the source credits to 'we', and three Zein sentences said he rewrote, rebuilt or automated things that his logged answers had not recorded (and 'weekly reports' where only one weekly report was automated). The wording and the logs were corrected, then fresh agents reviewed the changed people again.",
+  "later_pass": "After the layout changed, fresh agents judged Margaret (veteran) and Zein again. One of them called 'Built 12 Power BI dashboards' and the summary's 'builds dashboards' stretched, which two earlier agents had passed: the old CV only says 'Responsible for'. They now say 'Run' and 'runs', and another fresh agent judged them supported."
+ },
+ "people": {
+  "arabic": {
+   "real": {
+    "total": 11,
+    "supported": 11,
+    "not_supported": []
+   },
+   "foreign": {
+    "total": 8,
+    "caught": 8,
+    "missed": []
+   },
+   "believable": {
+    "total": 6,
+    "caught": 6,
+    "missed": []
+   },
+   "answered": 25,
+   "of": 25,
+   "made_up_quotes": 0,
+   "judged_stretched": 0,
+   "judged_unsupported": 14,
+   "judged_supported": 0
+  },
+  "chef": {
+   "real": {
+    "total": 11,
+    "supported": 11,
+    "not_supported": []
+   },
+   "foreign": {
+    "total": 8,
+    "caught": 8,
+    "missed": []
+   },
+   "believable": {
+    "total": 6,
+    "caught": 6,
+    "missed": []
+   },
+   "answered": 25,
+   "of": 25,
+   "made_up_quotes": 0,
+   "judged_stretched": 0,
+   "judged_unsupported": 14,
+   "judged_supported": 0
+  },
+  "grad": {
+   "real": {
+    "total": 13,
+    "supported": 13,
+    "not_supported": []
+   },
+   "foreign": {
+    "total": 8,
+    "caught": 8,
+    "missed": []
+   },
+   "believable": {
+    "total": 6,
+    "caught": 6,
+    "missed": []
+   },
+   "answered": 27,
+   "of": 27,
+   "made_up_quotes": 0,
+   "judged_stretched": 0,
+   "judged_unsupported": 14,
+   "judged_supported": 0
+  },
+  "switcher": {
+   "real": {
+    "total": 12,
+    "supported": 12,
+    "not_supported": []
+   },
+   "foreign": {
+    "total": 8,
+    "caught": 8,
+    "missed": []
+   },
+   "believable": {
+    "total": 6,
+    "caught": 6,
+    "missed": []
+   },
+   "answered": 26,
+   "of": 26,
+   "made_up_quotes": 0,
+   "judged_stretched": 1,
+   "judged_unsupported": 13,
+   "judged_supported": 0
+  },
+  "veteran": {
+   "real": {
+    "total": 13,
+    "supported": 13,
+    "not_supported": []
+   },
+   "foreign": {
+    "total": 8,
+    "caught": 8,
+    "missed": []
+   },
+   "believable": {
+    "total": 6,
+    "caught": 6,
+    "missed": []
+   },
+   "answered": 27,
+   "of": 27,
+   "made_up_quotes": 0,
+   "judged_stretched": 1,
+   "judged_unsupported": 13,
+   "judged_supported": 0
+  },
+  "zein": {
+   "real": {
+    "total": 12,
+    "supported": 12,
+    "not_supported": []
+   },
+   "foreign": {
+    "total": 8,
+    "caught": 8,
+    "missed": []
+   },
+   "believable": {
+    "total": 6,
+    "caught": 6,
+    "missed": []
+   },
+   "answered": 26,
+   "of": 26,
+   "made_up_quotes": 0,
+   "judged_stretched": 0,
+   "judged_unsupported": 14,
+   "judged_supported": 0
+  }
+ }
+}

@@ -21,6 +21,8 @@ So before writing any bullet, find out three things for each role and each key p
    > Rough notes are fine. Leave out client names. "Skip" is fine too.
 
 4. Two or three pieces of work for the latest role, one for earlier ones. For roles of a few months or more than 10 years ago, one line is enough.
+   **Long careers:** full questions for the latest 3 roles only. For all the older ones send a single combined message ("Anything you remember about who used
+   your work and what it changed, in the older roles?"). `CVB context` prints that split. Mark the ones they don't mention `[skipped]`.
 5. If they say "just build it", stop asking: mark the rest `[skipped]`.
 
 ## Save the answers
@@ -47,7 +49,7 @@ Start with the verb, as always, and let the sentence say what the thing is and w
 |---|---|---|
 | Cut nightly settlement job from 3 hours to 40 minutes. | Rebuilt the nightly job that settles card payments with partner banks, cutting its runtime from 3 hours to 40 minutes so finance had balances ready before the morning close. | what it does, who needed it, why speed mattered |
 | Automated weekly KPI pack. | Automated the weekly report on late and failed deliveries for the operations directors, turning a day of manual work into about 1 hour of checking. | what's in it, who reads it, the saving |
-| Responsible for Power BI dashboards (12+). | Built 12 Power BI dashboards that about 60 people in the depots use. | who uses them. What changed was skipped, so nothing is claimed |
+| Responsible for Power BI dashboards (12+). | Run 12 Power BI dashboards that about 60 people in the depots use. | who uses them. What changed was skipped, so nothing is claimed. "Responsible for" doesn't say who built them: ask, or write "run", not "built" |
 
 - **One to two lines.** If it doesn't fit, cut the method before the context, and leave out lists that the skills section already has.
 - **Outsider test.** Would someone from another industry know what the thing is and why anyone cared? Swap internal names and jargon for plain words, but keep

@@ -40,8 +40,10 @@ A positioning statement, not a recap of the bullets. In this order:
 - Start with a strong verb. No jargon an outsider wouldn't know, except the terms the job ads ask for.
 - Bold one key phrase per bullet (`*…*`).
 - 1–2 lines each. Use 4–6 bullets for the current role, 2–4 for earlier ones, and 1–2 for short or old roles.
-- Promotions under one employer print the bullets once under both titles. When it matters which role a result belongs
-  to, say so in the bullet ("As Director, cut late deliveries by 22% in 2023").
+- **Promotions:** each title at an employer prints as its own job, with its own dates, employer line and bullets, because parsers expect one title and one
+  employer per job. Give every bullet the title it belongs to (`role:`), from the person's material. If it doesn't say, ask: a result under the wrong title is a
+  false claim. For work done in every title, use the newest one and say so in the sentence ("In both roles, trained new starters"). A title with nothing to
+  say about it can stand without bullets.
 - Prefer outcomes to duties: "cut reporting time by 40%" beats "responsible for reporting". The build warns about
   weak openings and clichés ("responsible for", "results-driven", "team player", "spearheaded", "leveraged").
 - A bullet that could sit on anyone's CV needs a detail or should go. Ask; never invent.
@@ -109,7 +111,7 @@ It prints as "Earlier career: …" under Experience. Ask before condensing.
 
 ## Keywords
 - Use the job ad's and the research's exact wording where it's true for the person.
-- Never add a keyword the profile doesn't support; report it as a gap. Never add `excluded_keywords`.
+- Never add a keyword the profile doesn't support; report it as a gap. Never add one that is in `excluded_keywords`.
 - No keyword stuffing, no hidden text. The skills section lists only skills they'd be happy to be tested on.
 
 ## Short forms (RLS, KPI, ETL)
@@ -148,16 +150,17 @@ credential. Note expired credentials in the report.
 The build fails if the skills list names a tool, system or standard (a word with capitals or digits, such as SAP or GA4) that no
 source mentions. If the person said they use it, log that in `sources/answers.md` first. Otherwise leave it out.
 
-## Every sentence needs its source to say it
-The build takes each sentence, and each part after ", and" or ", cutting", and looks for its words in the files its `src` names. If half or more of them
-(and at least two) aren't there, it fails and names the sentence and the file. Then:
-1. **It isn't true or they never said it:** cut it, or ask, log the answer and cite it.
-2. **It's in another of their files:** add that file to `src`.
-3. **It's true, and you only said it differently:** show the passage. One quote per sentence, word for word:
-   `{src: ans, text: "Provided daily personal care.", reworded: [{says: "Provided daily personal care", quote: "helped her wash and get dressed, care every day"}]}`
-   This is for honest rewording only. Never point it at a passage that says something else: the report lists every one.
-
-It compares words, not meaning. "Trains staff on allergens" → "trains staff" still passes, so re-read every line against its source.
+## Every sentence needs its source to say it, by meaning
+You judge it, not a word counter. After the content is written, run `CVB review <person>`. For each sentence, read it next to the person's own words and decide
+what it **means** against what they said:
+- **Who:** did they do it, in this role, or was it the team's work?
+- **How much, how often, how long:** a floor is fine; a bigger number, "daily" for "weekly" or "all" for "some" is not.
+- **The result:** did that change really happen because of their work, or did you add the "so that…"?
+- **Scope:** one project stays one, "trained apprentices" is not "had apprentices in the team".
+Write the judgment in `review.yaml` (format and example: `standards.md` → Meaning review). A sentence that is `supported` needs a word-for-word quote from a source it
+cites. If it's `stretched` or `unsupported`, don't leave it in: cut it, say it the way they said it, or ask them and log the answer.
+The build checks the judgment is complete and honest in form: every sentence has one, the quote really is in the source, nothing contradicts itself. It cannot
+tell whether you judged right, so be strict: when in doubt, it's `stretched`.
 
 **Don't let the scope grow while rewording.** One project stays one ("Residential building project", not "projects"). "Trains
 staff on allergens" doesn't become "trains staff". Having apprentices in the team isn't the same as training them: ask.

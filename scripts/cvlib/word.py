@@ -85,11 +85,14 @@ def paragraphs(cv: dict, st: dict) -> list[Para]:
             runs += ([Run(" | ", size=9.6)] if runs else []) + [Run(text, size=9.6, link=url)]
     out.append(Para("contact", runs))
 
-    def jobs(entries):
-        for e in entries:
-            lines = [Para("jobtitle", [Run(r["title"], bold=True, size=10.6)], [Run(dates(r["start"], r["end"]), bold=True, color=muted)], keep=True)
-                     for r in data.roles(e)]
-            lines.append(Para("line", [Run(" | ".join(str(e[k]) for k in ("company", "location", "mode") if e.get(k) is not None), color=muted)], keep=True))
+    def at_place(name, e, keep):
+        place = " | ".join(str(e[k]) for k in ("location", "mode") if e.get(k) is not None)
+        return Para("line", [Run(name, color=muted)], [Run(place, color=muted)] if place else None, keep=keep)
+
+    def jobs(items):
+        for e in (x for item in items for x in data.entries(item)):
+            lines = [Para("jobtitle", [Run(e["title"], bold=True, size=10.6)], [Run(dates(e["start"], e["end"]), bold=True, color=muted)], keep=True),
+                     at_place(e["company"], e, True)]
             if e.get("note") is not None:
                 lines.append(Para("line", [Run(e["note"], italic=True, color=muted)], keep=True))
             if not e.get("bullets"):
@@ -131,7 +134,7 @@ def paragraphs(cv: dict, st: dict) -> list[Para]:
                 start, end = str(ed.get("start") or ""), str(ed.get("end") or "")
                 out.append(Para("line", [Run(ed["degree"], bold=True)], [Run(f"{start} – {end}" if start else end, bold=True, color=muted)], keep=True))
                 more = bool(ed.get("details") or ed.get("bullets"))
-                out.append(Para("line", [Run(" | ".join(str(ed[k]) for k in ("school", "location") if ed.get(k) is not None), color=muted)], keep=more))
+                out.append(at_place(ed["school"], ed, more))
                 if ed.get("details"):
                     out.append(Para("line", [Run(ed["details"])], keep=bool(ed.get("bullets"))))
                 bullets(ed.get("bullets"))

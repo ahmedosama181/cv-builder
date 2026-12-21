@@ -19,16 +19,19 @@ def dispatch(cmd: str, args: list[str]) -> int:
             ap.add_argument("person")
             ap.add_argument("--name", required=True)
             ap.add_argument("--self", action="store_true", help="this profile is the computer's owner (default person)")
+            ap.add_argument("--replace-default", action="store_true", help="with --self: make this person the default even though someone else is")
             a = ap.parse_args(args)
             from . import profiles
-            return profiles.new(a.person, a.name, a.self)
-        if cmd in ("status", "summary", "audit", "diff", "build", "export", "style", "match", "onboard", "context"):
+            return profiles.new(a.person, a.name, a.self, a.replace_default)
+        if cmd in ("status", "summary", "audit", "diff", "build", "export", "style", "match", "onboard", "context", "review"):
             ap.add_argument("person")
             if cmd == "match":
                 ap.add_argument("keywords_file")
             ap.add_argument("--variant")
             if cmd == "export":
                 ap.add_argument("--format", required=True, choices=["docx", "txt", "json"])
+            if cmd == "review":
+                ap.add_argument("--tidy", action="store_true", help="remove entries for sentences no longer on the CV")
             if cmd == "build":
                 ap.add_argument("--dry-run", action="store_true", help="measure pages and list cuts; save nothing")
             if cmd == "style":
@@ -58,6 +61,9 @@ def dispatch(cmd: str, args: list[str]) -> int:
             if cmd == "context":
                 from . import context
                 return context.context(a.person, a.variant)
+            if cmd == "review":
+                from . import review
+                return review.command(a.person, a.variant, a.tidy)
             if cmd == "audit":
                 from . import evidence
                 return evidence.audit(a.person, a.variant)

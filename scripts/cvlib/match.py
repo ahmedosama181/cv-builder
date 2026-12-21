@@ -166,12 +166,15 @@ def other_form(cv_text: str, kw: str, also_texts: list[str]) -> str | None:
 def match(person: str, kw_file: str, variant: str | None) -> int:
     P = data.load(person, variant)
     f = resolve(P, kw_file)
+    if not f.is_file():
+        print(f"✗ {f} not found. Give the research file (~/cv-data/_research/<role>__<region>.md) or a saved job ad.")
+        return 2
     fm = front_matter(f)
     keywords = fm.get("keywords") or []
     also = {str(r.get("name", "")).casefold(): [str(a) for a in r.get("also") or []]
             for r in fm.get("requirements") or [] if isinstance(r, dict)}      # same variants as the gap review
     if not keywords:
-        print(f"✗ {f} has no `keywords:` list in its front matter")
+        print(f"✗ {f} has no `keywords:` list in its front matter (the format is in references/research.md)")
         return 2
     visible = {k: v for k, v in P.cv.items() if k not in ("sources", "numbers")}
     visible["meta"] = {k: v for k, v in (P.cv.get("meta") or {}).items()

@@ -139,24 +139,30 @@ def audit(person: str, variant: str | None) -> int:
     from . import support
     P = data.load(person, variant)
     rows = check(P)
-    units, bad_quotes = support.check(P)
+    units = support.check(P)
     refused = [u for u in units if u.level == "refused"]
     old = {r["text"] for r in rows if r["flag"]}
     look = [u for u in units if u.level == "look" or (u.level == "ok" and any(u.sentence in t for t in old))]
     print(f"Fact audit of {person}: {len(units)} sentences, {len(refused)} not supported, {len(look)} to look at again.\n"
           "Compare each sentence with the passage under it. Who did it, how much, how often, and the result must match.\n")
-    mark = {"refused": "✗", "reworded": "↔", "ok": "·", "look": "⚠"}
+    from . import review
+    rv = review.verify(P)
+    print(f"Meaning review (review.yaml, {rv['by'] or 'none yet'}): {rv['ok']} supported with evidence, {len(rv['refused'])} stretched or unsupported, "
+          f"{len(rv['missing'])} not reviewed, {len(rv['problems'])} entries to fix. The build needs every sentence supported.\n")
+    for line in rv["refused"] + rv["problems"] + rv["disagree"]:
+        print(f"✗ {line}")
+    for m in rv["missing"]:
+        print(f"? not reviewed: [{m['where']}] {m['sentence']}")
+    print("\nWord-match tripwire (a hint, not the judge):")
+    mark = {"refused": "✗", "ok": "·", "look": "⚠"}
     passages = [(f.name, norm(ln.strip(" -*•\t#"))) for f in own_sources(P) for ln in evidence_text(f).splitlines()]
     passages = [(n, t, support.keys(t)) for n, t in passages if len(t) > 8]
-    order = {"✗": 0, "⚠": 1, "↔": 2, "·": 3}
+    order = {"✗": 0, "⚠": 1, "·": 2}
     shown = [("⚠" if u in look else mark[u.level], u) for u in units]
     for m, u in sorted(shown, key=lambda x: order[x[0]]):
         print(f"{m} [{u.where}] {u.sentence}")
         if u.part and u.part != u.sentence:
             print(f"    this part stands out: {u.part}")
-        if u.level == "reworded":
-            print(f"    reworded from → {u.quote}")
-            continue
         if u.new:
             print(f"    words not in its source ({', '.join(u.cited) or 'none cited'}): {', '.join(u.new)}")
         if u.elsewhere:
@@ -164,13 +170,11 @@ def audit(person: str, variant: str | None) -> int:
         want = {support.key(w) for w in content_words(u.part or u.sentence)}
         best = max(passages, key=lambda p: len(p[2] & want), default=None)
         print(f"    closest passage → {f'{best[0]}: {best[1][:140]}' if best and best[2] & want else 'nothing similar'}")
-    for b in bad_quotes:
-        print(f"✗ {b}")
     print()
-    if refused or bad_quotes:
-        print("The build refuses every ✗ line. Cut it, or ask the person and log the answer, then cite it.")
+    if refused:
+        print("✗ here means its words are not in its sources: judge it by meaning in the review, and cut or reword it if it says more than they do.")
     if look:
         print("⚠ lines go further than the source in places. Reword them closer to what the person said, or ask.")
-    if not (refused or bad_quotes or look):
-        print(f"All {len(units)} sentences use words from the sources they cite. Still read the list: a match in words isn't proof.")
+    if not (refused or look):
+        print(f"All {len(units)} sentences use words from the sources they cite. Meaning is judged in review.yaml, not by this list.")
     return 0

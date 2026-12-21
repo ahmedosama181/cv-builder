@@ -1,6 +1,7 @@
 # Customising the look, and versions per role
 
-The default is the approved ATS-friendly layout: single column, Lato, navy headings, A4, 2 pages max, no photo.
+The default is the approved ATS-friendly layout: single column, Lato, navy headings, A4, 2 pages max, no photo. Every job title is its own entry (title and dates,
+then employer and city), so a promotion prints as two jobs with the same employer.
 Choices are saved in `~/cv-data/<person>/style.yaml` (only what changed). They're never saved in the skill.
 
 ## Offering choices
@@ -23,11 +24,12 @@ Choices are saved in `~/cv-data/<person>/style.yaml` (only what changed). They'r
 | Paper | `paper` | `a4` · `us-letter` | US/Canada use Letter |
 | Page limit | `page_limit` | 1 (preferred) · 2 (maximum) · 3 | 3 only if they insist after a warning ⚠; keep aiming for 2 |
 | Photo | `photo` | path inside their folder, e.g. `sources/photo.jpg`, or `null` | ⚠ ATS and UK/US norms; ask the region first |
+| Whole jobs | `keep_jobs_whole` | `false` (default) · `true` | When a job would open a new page, the last bullet of the job before moves there with it, because some parsers merge a job at the top of a page into the one before. `true` never splits a job |
 | Tone | profile `tone` | `concise` · `balanced` · `energetic` | Wording only; facts never change |
 
 Examples:
 - `CVB style sara --set accent=black` (no blue anywhere: black headings, grey company lines and dates)
-- `CVB style sara --set accent='"#1B5E4B"' font=Carlito`
+- `CVB style sara --set accent=#1B5E4B font=Carlito`
 - `CVB style sara --set hidden='[languages]'`
 - `CVB style sara --set reset` (back to the default layout)
 

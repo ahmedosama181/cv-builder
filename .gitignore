@@ -7,3 +7,4 @@ Thumbs.db
 /output/
 /cv-data/
 .claude/
+node_modules/

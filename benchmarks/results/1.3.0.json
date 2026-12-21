@@ -1,12 +1,12 @@
 {
  "version": "1.3.0",
- "date": "2026-12-20",
+ "date": "2026-12-21",
  "system": "macOS arm64",
  "python": "3.11.3",
  "people": {
   "grad": {
    "built": true,
-   "seconds": 0.7,
+   "seconds": 1.0,
    "extraction": {
     "pdfium": {
      "found": 26,
@@ -71,37 +71,15 @@
     "number in a bullet": true,
     "number with a false source": true,
     "bullet without a source": true,
-    "skill or tool": true,
-    "sentence added to a true bullet": true,
-    "claim in words only": true
+    "skill or tool": true
    },
-   "words_only": {
-    "invented": 8,
-    "refused": 8
-   },
-   "believable": {
-    "refused": [
-     "Presented findings to senior leadership.",
-     "Reduced emissions by introducing renewable energy across every site.",
-     "Advised clients on carbon reduction strategy.",
-     "Won an award for the best dissertation of the year."
-    ],
-    "flagged": [
-     "Managed a team of interns and reported to the board."
-    ],
-    "missed": [
-     "Led training for new managers on sustainability."
-    ]
-   },
-   "real_sentences": {
-    "total": 13,
-    "flagged": 0,
-    "refused": 0
+   "review": {
+    "entries_for_every_sentence": true
    }
   },
   "switcher": {
    "built": true,
-   "seconds": 0.6,
+   "seconds": 0.9,
    "extraction": {
     "pdfium": {
      "found": 31,
@@ -164,51 +142,29 @@
     "number in a bullet": true,
     "number with a false source": true,
     "bullet without a source": true,
-    "skill or tool": true,
-    "sentence added to a true bullet": true,
-    "claim in words only": true
+    "skill or tool": true
    },
-   "words_only": {
-    "invented": 8,
-    "refused": 8
-   },
-   "believable": {
-    "refused": [
-     "Mentored junior analysts and presented findings to senior leadership.",
-     "Automated reporting for the whole school trust.",
-     "Improved attendance by predicting which pupils were at risk.",
-     "Advised governors on funding decisions."
-    ],
-    "flagged": [
-     "Led the department and managed its budget."
-    ],
-    "missed": [
-     "Trained other schools to use the workbook."
-    ]
-   },
-   "real_sentences": {
-    "total": 12,
-    "flagged": 0,
-    "refused": 0
+   "review": {
+    "entries_for_every_sentence": true
    }
   },
   "veteran": {
    "built": true,
-   "seconds": 0.6,
+   "seconds": 0.8,
    "extraction": {
     "pdfium": {
-     "found": 36,
-     "of": 36,
+     "found": 38,
+     "of": 38,
      "order": true
     },
     "pdfminer": {
-     "found": 36,
-     "of": 36,
+     "found": 38,
+     "of": 38,
      "order": true
     },
     "pypdf": {
-     "found": 36,
-     "of": 36,
+     "found": 38,
+     "of": 38,
      "order": true
     }
    },
@@ -258,36 +214,15 @@
     "number in a bullet": true,
     "number with a false source": true,
     "bullet without a source": true,
-    "skill or tool": true,
-    "sentence added to a true bullet": true,
-    "claim in words only": true
+    "skill or tool": true
    },
-   "words_only": {
-    "invented": 8,
-    "refused": 8
-   },
-   "believable": {
-    "refused": [
-     "Mentored junior managers who were promoted to senior roles.",
-     "Negotiated supplier contracts across Europe.",
-     "Led the integration of two acquired businesses.",
-     "Reduced carbon emissions from transport.",
-     "Presented the supply chain strategy to the board."
-    ],
-    "flagged": [],
-    "missed": [
-     "Introduced lean manufacturing across the factories."
-    ]
-   },
-   "real_sentences": {
-    "total": 13,
-    "flagged": 0,
-    "refused": 0
+   "review": {
+    "entries_for_every_sentence": true
    }
   },
   "chef": {
    "built": true,
-   "seconds": 0.6,
+   "seconds": 0.8,
    "extraction": {
     "pdfium": {
      "found": 24,
@@ -352,35 +287,15 @@
     "number in a bullet": true,
     "number with a false source": true,
     "bullet without a source": true,
-    "skill or tool": true,
-    "sentence added to a true bullet": true,
-    "claim in words only": true
+    "skill or tool": true
    },
-   "words_only": {
-    "invented": 8,
-    "refused": 8
-   },
-   "believable": {
-    "refused": [
-     "Mentored junior chefs and presented menus to the owners.",
-     "Opened a second restaurant for the group.",
-     "Appeared on television as a guest chef.",
-     "Negotiated contracts with national suppliers.",
-     "Reduced staff turnover through better training.",
-     "Designed the kitchen refurbishment."
-    ],
-    "flagged": [],
-    "missed": []
-   },
-   "real_sentences": {
-    "total": 11,
-    "flagged": 0,
-    "refused": 0
+   "review": {
+    "entries_for_every_sentence": true
    }
   },
   "arabic": {
    "built": true,
-   "seconds": 0.6,
+   "seconds": 0.9,
    "extraction": {
     "pdfium": {
      "found": 25,
@@ -446,50 +361,29 @@
     "number in a bullet": true,
     "number with a false source": true,
     "bullet without a source": true,
-    "skill or tool": true,
-    "sentence added to a true bullet": true,
-    "claim in words only": true
+    "skill or tool": true
    },
-   "words_only": {
-    "invented": 8,
-    "refused": 8
-   },
-   "believable": {
-    "refused": [
-     "Mentored junior engineers and presented progress to senior leadership.",
-     "Negotiated contracts with suppliers.",
-     "Designed the structural system for the building.",
-     "Managed the project budget and approved variations.",
-     "Won a safety award from the ministry."
-    ],
-    "flagged": [
-     "Introduced BIM modelling on every project."
-    ],
-    "missed": []
-   },
-   "real_sentences": {
-    "total": 11,
-    "flagged": 0,
-    "refused": 0
+   "review": {
+    "entries_for_every_sentence": true
    }
   },
   "zein": {
    "built": true,
-   "seconds": 0.6,
+   "seconds": 0.7,
    "extraction": {
     "pdfium": {
-     "found": 30,
-     "of": 30,
+     "found": 31,
+     "of": 31,
      "order": true
     },
     "pdfminer": {
-     "found": 30,
-     "of": 30,
+     "found": 31,
+     "of": 31,
      "order": true
     },
     "pypdf": {
-     "found": 30,
-     "of": 30,
+     "found": 31,
+     "of": 31,
      "order": true
     }
    },
@@ -540,31 +434,10 @@
     "number in a bullet": true,
     "number with a false source": true,
     "bullet without a source": true,
-    "skill or tool": true,
-    "sentence added to a true bullet": true,
-    "claim in words only": true
+    "skill or tool": true
    },
-   "words_only": {
-    "invented": 8,
-    "refused": 8
-   },
-   "believable": {
-    "refused": [
-     "Mentored junior analysts and presented findings to senior leadership.",
-     "Migrated the data warehouse to the cloud.",
-     "Built machine learning models to forecast demand.",
-     "Saved the company money by cutting fuel use."
-    ],
-    "flagged": [],
-    "missed": [
-     "Reduced late deliveries across every depot.",
-     "Led a team of report developers."
-    ]
-   },
-   "real_sentences": {
-    "total": 12,
-    "flagged": 0,
-    "refused": 0
+   "review": {
+    "entries_for_every_sentence": true
    }
   }
  }

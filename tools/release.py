@@ -58,7 +58,7 @@ def deterministic_zip(src: Path, zpath: Path) -> None:
 
 def main(argv):
     out = ROOT / (argv[argv.index("--out") + 1] if "--out" in argv else "dist")
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     version = (SKILL / "VERSION").read_text().strip()
     py = sys.executable
     with tempfile.TemporaryDirectory() as td:

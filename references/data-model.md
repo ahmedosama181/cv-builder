@@ -7,6 +7,7 @@ profile.yaml        who they are, what they want, what must never print
 cv.yaml             the CV content: the only text the template prints
 style.yaml          layout choices (only what differs from the approved default)
 variants/<v>.yaml   versions per target role or job ad
+review.yaml         the meaning review: your judgment of every sentence, with a quote as evidence (references/standards.md)
 context.md          the story behind each role: what it was, who relied on it, what changed (references/context.md)
 sources/            their material (originals + extracted .txt), facts.md, answers.md (dated log)
 wordlist.txt        names, employers, places the spell-checker should accept
@@ -66,15 +67,13 @@ experience:                    # newest first
     location: City, Country    # optional
     mode: Hybrid               # optional: On-site / Hybrid / Remote
     src: cv
-    roles:                     # one or more titles here, newest first (promotions)
+    roles:                     # one or more titles here, newest first. Each prints as its own job, with the employer repeated
       - {title: Job Title, start: Mar 2022, end: Present}
-    note: Promoted in March 2024.   # optional italic line; needs note_src
+    note: Promoted in March 2024.   # optional italic line under the newest title; needs note_src
     note_src: ans
-    bullets:
+    bullets:                   # with more than one title, every bullet also needs `role: <the title it belongs to>`
       - {src: "cv ans", text: "Verb-first bullet with *bold* key phrase."}
-      - src: ans                                       # `reworded` is optional, on any text: for a true sentence in other words
-        text: "Provided daily personal care."
-        reworded: [{says: "Provided daily personal care", quote: "helped her wash and get dressed, care every day"}]
+      - {src: ans, text: "Provided daily personal care."}   # said in other words than the source: fine, if the meaning review (review.yaml) agrees
 experience_earlier: {src: cv, text: "Coordinator roles at Bluebay Shipping (2005–2010)"}   # optional one-liner
 volunteering: []               # same shape as experience; dates may be years only ("2015", "Present")
 projects:                      # optional
@@ -95,11 +94,13 @@ Build rules:
 - Job dates are required: `Mon YYYY` or `Present`, or a year alone if the person can't remember the month. Each must appear in a source (as "March 2022" or "Mar 2022"); start ≤ end;
   newest first (warning).
 - Every `src` names at least one key from `sources:`. Contact details must appear in a source.
-- Years of experience may use `{from_dates: true}`. The build checks that the figure is no more than the years since the
-  earliest job start.
+- Years of experience may use `{from_dates: true}`. The build checks that the figure is no more than the full years the jobs
+  add up to: gaps don't count, and jobs held at the same time count once. The person's own words ("I have 4+ years") count too: quote them instead.
 - Employers, job titles, schools, degrees, certifications, issuers and locations must be found, word for word in any
   order, in the person's sources (their files or answers.md). This stops invented details.
-- Every sentence's words must be in the files its `src` names, or in a `reworded` quote (`writing-rules.md`).
+- With several titles at one employer, every bullet names its title: `{role: Junior Analyst, src: cv, text: "…"}`. The build stops at one that doesn't, or
+  that names a title the job doesn't have.
+- Every sentence needs a meaning review in `review.yaml` (`standards.md`): `supported`, with a word-for-word quote from a source its `src` names.
 - Text fields allow `*bold*` only. Every other symbol prints literally.
 
 ## style.yaml

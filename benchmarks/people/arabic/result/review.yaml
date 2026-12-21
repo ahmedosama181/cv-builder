@@ -1,0 +1,120 @@
+reviewed_by: fresh-agent
+date: '2026-12-21'
+sentences:
+- sentence: Update the weekly programme in Primavera P6.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: at Al-Rawabi, updates the weekly programme in P6
+- sentence: Coordinate subcontractors and prepare the weekly client reports in English.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: Following up subcontractors and preparing weekly reports for the client
+  - source: ans
+    quote: the weekly client reports at Al-Rawabi are written in English
+- sentence: Gave daily toolbox talks and applied site safety procedures at both schools, with no lost-time injuries.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: 'Toolbox talks: yes, daily, on the two schools in Zarqa (Green Bridge Contracting), with no lost-time
+      injuries there.'
+  - source: cv_en
+    quote: Applying safety procedures on site
+- sentence: Review shop drawings and mark them up in AutoCAD.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: reviews them and marks them up in AutoCAD
+- sentence: Civil engineer with 9+ years of site experience on building and road projects, seeking a Project Engineer
+    role in Dubai.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: Civil engineer with experience in supervising building and road projects.
+  - source: ans
+    quote: 'Target: the attached job ad, Project Engineer at Sandpiper Contracting, Dubai, UAE.'
+- sentence: Supervised concrete works at 2 schools.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: Supervising concrete works at 2 schools
+- sentence: Supervised construction of a 12-storey residential building with 48 apartments, handed over 2 weeks
+    early in March 2024.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: Supervising construction of a 12-storey residential building
+  - source: ans
+    quote: has 48 apartments and was handed over in March 2024, two weeks early
+- sentence: Supervised a 12-storey residential building that was handed over 2 weeks early.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: Supervising construction of a 12-storey residential building
+  - source: ans
+    quote: was handed over in March 2024, two weeks early
+- sentence: Covers Primavera P6 planning, shop drawings, subcontractor coordination, payment certificates and client
+    reporting in English.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: updates the weekly programme in P6
+  - source: ans
+    quote: reviews them and marks them up in AutoCAD
+  - source: cv_en
+    quote: Quantity take-off and preparing monthly payment certificates
+- sentence: Lead a team of 6 engineers and technicians.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: Leading a team of 6 engineers and technicians
+- sentence: Carried out quantity take-offs and prepared monthly payment certificates.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: Quantity take-off and preparing monthly payment certificates

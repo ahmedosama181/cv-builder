@@ -39,11 +39,11 @@ def json_resume(P: data.Person) -> dict:
     def jobs(sec):
         out = []
         for e in cv.get(sec) or []:
-            for r in data.roles(e):
+            for r in data.entries(e):
                 out.append({"name" if sec == "experience" else "organization": e.get("company"),
                             "position": r["title"], "location": e.get("location"),
                             "startDate": iso(r["start"]), "endDate": iso(r["end"]),
-                            "highlights": [plain(b["text"]) for b in e.get("bullets") or []]})
+                            "highlights": [plain(b["text"]) for b in r["bullets"]]})
         return out
 
     res = {"$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
@@ -122,6 +122,9 @@ def export(person: str, fmt: str, variant: str | None) -> int:
     out = P.dir / "output"
     out.mkdir(exist_ok=True)
     tag = f"_{variant}" if variant else ""
+    if unplaced := data.role_problems(P.cv):
+        print("✗ Nothing was exported. Every bullet needs the right job title:\n  - " + "\n  - ".join(unplaced))
+        return 1
     if fmt == "docx":
         return word_file(P)
     if fmt == "json":
