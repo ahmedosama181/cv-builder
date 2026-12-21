@@ -3,7 +3,7 @@
 
     python -m pip install -r assets/requirements.lock -r benchmarks/requirements.txt
     python benchmarks/run.py                     print the results
-    python benchmarks/run.py --save              also write benchmarks/results/<version>.json and the README tables
+    python benchmarks/run.py --save              also write benchmarks/results/<version>.json and the tables in benchmarks/README.md
 
 What is measured, how, and what this can NOT show: benchmarks/README.md
 """
@@ -347,13 +347,13 @@ def main(argv) -> int:
         f = HERE / "results" / f"{version}.json"
         f.parent.mkdir(exist_ok=True)
         f.write_text(json.dumps(R, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        rd = REPO / "README.md"
+        rd = HERE / "README.md"
         s = rd.read_text(encoding="utf-8")
         block = f"<!-- benchmark:start -->\n{t}\n\n*cv-builder {version}, {R['date']}, {R['system']}.*\n<!-- benchmark:end -->"
         s, n = re.subn(r"<!-- benchmark:start -->.*?<!-- benchmark:end -->", lambda _: block, s, flags=re.S)
-        assert n == 1, "README has no benchmark markers"
+        assert n == 1, "benchmarks/README.md has no benchmark markers"
         rd.write_text(s, encoding="utf-8")
-        print(f"Saved {f.relative_to(REPO)} and the README tables")
+        print(f"Saved {f.relative_to(REPO)} and the tables in benchmarks/README.md")
     print("\nAll targets met." if not problems else f"\n{len(problems)} target(s) missed.")
     return 1 if problems else 0
 

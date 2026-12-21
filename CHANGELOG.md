@@ -36,6 +36,7 @@ first one a change that needs action from you. The current version is in the `VE
   file name; "twelve years of experience" in words was never checked against the job dates; a bullet written as plain text or a wrongly shaped
   `cv.yaml` ended in a Python error instead of one plain line; a profile called `con` or `aux` can't exist on Windows; employers written in Arabic were
   matched to the wrong story. Files with invisible characters (some hide instructions for an AI) are now reported, and the text copy leaves them out.
+- **A short README.** The details moved to `docs/guide.md`, the benchmark tables to `benchmarks/README.md`.
 - Existing profiles keep working. A build may now stop at a sentence that passed before, or at a bullet that doesn't say which of two job titles it belongs to:
   it says which one and what to do.
 

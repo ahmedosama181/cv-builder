@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Make the README images. SVGs are written by hand here; the before/after picture shows an invented
-developer's old CV and the one the skill built from it. Run: .venv/bin/python docs/images/src/make_images.py"""
+"""Make the README images. SVGs are written by hand here; the before/after picture shows the
+old CV of Zein Zeshan (invented, benchmarks/people/zein/) and the one the skill built from it. Run: .venv/bin/python docs/images/src/make_images.py"""
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -95,7 +96,9 @@ def old_cv(text: str) -> str:
 #set text(font: "Libertinus Serif", size: 11.2pt)
 #set par(leading: 0.62em, spacing: 0.62em)
 #set list(indent: 1em, spacing: 0.62em)"""]
-    for i, line in enumerate(text.splitlines()):
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        dated = [bool(re.search(r"(?:19|20)\d\d - (?:Present|\w+ ?\d*)$", x)) for x in (line, "".join(lines[i + 1:i + 2]))]
         if i < 2:
             out.append(f"#align(center, text(size: {18 if i == 0 else 13}pt, weight: \"bold\")[{esc(line)}])")
         elif not line.strip():
@@ -104,7 +107,7 @@ def old_cv(text: str) -> str:
             out.append(f"#underline(text(weight: \"bold\")[{esc(line)}])\n")
         elif line.startswith("- "):
             out.append(f"- {esc(line[2:])}")
-        elif "(20" in line:
+        elif dated[1] and not dated[0] and line.count(",") > 1:
             out.append(f"*{esc(line)}*\n")
         else:
             out.append(esc(line) + "\n")
@@ -112,25 +115,25 @@ def old_cv(text: str) -> str:
 
 
 def before_after() -> None:
-    """An invented developer's old CV next to the one the skill built (data: docs/images/src/developer/)."""
-    who = HERE / "developer"
+    """An invented person's old CV next to the one the skill built."""
+    who = REPO / "benchmarks" / "people" / "zein"
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
         env = dict(os.environ, CV_DATA_ROOT=str(t / "data"), CVB_UPDATE_CHECK="off")
         import shutil
-        shutil.copytree(who / "result", t / "data" / "developer")
-        r = subprocess.run([sys.executable, str(REPO / "scripts" / "cvb.py"), "build", "developer"], env=env, capture_output=True, text=True)
+        shutil.copytree(who / "result", t / "data" / "zein")
+        r = subprocess.run([sys.executable, str(REPO / "scripts" / "cvb.py"), "build", "zein"], env=env, capture_output=True, text=True)
         assert r.returncode == 0, r.stdout
-        pdf = next((t / "data" / "developer" / "output").glob("*.pdf"))
+        pdf = next((t / "data" / "zein" / "output").glob("*.pdf"))
         (t / "old.typ").write_text(old_cv((who / "cv.txt").read_text(encoding="utf-8")), encoding="utf-8")
         typst.compile(str(t / "old.typ"), output=str(t / "old.pdf"), root=td)
         from PIL import Image, ImageDraw, ImageFont
         fonts = REPO / "assets" / "fonts" / "lato"
         bold, plain = ImageFont.truetype(str(fonts / "Lato-Bold.ttf"), 46), ImageFont.truetype(str(fonts / "Lato-Regular.ttf"), 38)
-        w, shown, top, gap = 1020, 1010, 150, 50              # page width, visible height (the empty foot runs off the edge)
+        w, shown, top, gap = 1020, 1185, 150, 50              # page width, visible height (the empty foot runs off the edge)
         im = Image.new("RGB", (2 * w + 3 * gap, top + shown), "#E3EAF3")
         d = ImageDraw.Draw(im)
-        for i, (f, label, sub, colour) in enumerate(((t / "old.pdf", "Before", "his old CV", "#7C8797"),
+        for i, (f, label, sub, colour) in enumerate(((t / "old.pdf", "Before", "the old CV", "#7C8797"),
                                                      (pdf, "After", "built with cv-builder", "#2E9E6B"))):
             x = gap + i * (w + gap)
             page = pdfium.PdfDocument(str(f))[0]
@@ -149,5 +152,4 @@ def before_after() -> None:
 if __name__ == "__main__":
     banner()
     how()
-    if (HERE / "developer" / "result").exists():
-        before_after()
+    before_after()

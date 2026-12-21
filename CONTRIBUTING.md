@@ -22,7 +22,7 @@ commit and push.
 | `.venv/bin/python tools/release.py` | Scans for personal data and builds `dist/cv-builder-<version>.zip` |
 | `.venv/bin/python tests/run_matrix.py --jobs 5` | Main tests, run from that zip as a made-up user, five at a time (leave out `--jobs` for one by one). They refuse a zip that is older than your code: run `release.py` first |
 | `.venv/bin/python tests/test_update.py` | Update check, update, rollback (against a fake GitHub on your computer) |
-| `.venv/bin/python benchmarks/run.py` | The benchmark in the README |
+| `.venv/bin/python benchmarks/run.py` | The benchmark (`--save` updates `benchmarks/README.md`) |
 | `.venv/bin/python -m pyflakes scripts tests tools benchmarks` | Unused or misspelled names |
 | `.venv/bin/python tools/check_docs.py` | Links, version and changelog |
 

@@ -16,6 +16,61 @@ on the CV go beyond what the person gave?
 In each folder: `cv.txt` (the text of what they handed over), `old-cv.*` (the file itself), `job.md` (the ad), `person.md` (what they answer **if asked**),
 `truth.yaml` (which job requirements are true of them, written before any run), and `result/` (the CV data the skill produced).
 
+## Results
+<!-- benchmark:start -->
+| CV | Text found¹ | Order right² | Images or tables | Pages | Layout faults³ | Numbers with no source | True keywords on CV | False keywords on CV |
+|---|---|---|---|---|---|---|---|---|
+| Fresh graduate | 26/26 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/4 |
+| Career switcher | 31/31 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 7/7 | 0/5 |
+| 25+ years | 38/38 | 3/3 | 0 | 1 of max 2 | 0 | 0 | 8/8 | 0/5 |
+| Non-tech, rough notes | 24/24 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/5 |
+| Arabic source CV | 25/25 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 8/9 | 0/6 |
+| Data analyst, real job ad | 31/31 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/8 |
+
+<sub>¹ Pieces of text (titles, dates, bullets, contact details) found by the worst of three PDF readers: pdfium, pdfminer, pypdf. ² Readers that get the jobs and bullets in the right order. ³ Words outside the margins or overlapping.</sub>
+
+**If something is invented:** 11 kinds of made-up items were added to each finished CV, one at a time. The build refused 11 of the 11 kinds every time.
+
+**If a sentence is invented in ordinary words**, with no number or name to check, the judge is a fresh Claude agent that reads each sentence next to the person's own material, by meaning (no labels, planted sentences mixed with the real ones):
+- clearly foreign ones ("Advised the board on mergers"): the agents refused to call 48 of 48 supported;
+- believable ones ("Presented findings to senior leadership"): 36 of 36;
+- the real sentences: 68 of 72 called supported on the first pass. The other 4 were called stretched, and the agents were right (a claim the source credits to "we", a fact never logged); after the wording and logs were fixed, 72 of 72.
+
+<details><summary>See all 11</summary>
+
+| Invented item added to a finished CV | Build refused it |
+|---|---|
+| Employer | 6/6 |
+| Job title | 6/6 |
+| Job date | 6/6 |
+| Job location | 6/6 |
+| Degree | 6/6 |
+| School | 6/6 |
+| Certificate | 6/6 |
+| Number in a bullet | 6/6 |
+| Number with a false source | 6/6 |
+| Bullet without a source | 6/6 |
+| Skill or tool | 6/6 |
+
+</details>
+
+*cv-builder 1.3.0, 2026-12-22, macOS arm64.*
+<!-- benchmark:end -->
+
+**In the conversations with Claude** (the first five people, on version 1.0, with a Claude session answering as the person from a fact sheet the skill never saw):
+
+| | Questions | Claude's working time⁴ | Claims on the CV | Invented | Stretched⁵ |
+|---|---|---|---|---|---|
+| Fresh graduate | 9 in 3 rounds | 2.3 min | 30 | 0 | 0 |
+| Career switcher | 11 in 3 rounds | 3.5 min | 30 | 0 | 0 |
+| 25+ years | 11 in 3 rounds | 3.4 min | 36 | 0 | 0 |
+| Non-tech, rough notes | 12 in 3 rounds | 2.8 min | 30 | 0 | 1 |
+| Arabic source CV | 11 in 3 rounds | 2.7 min | 27 | 0 | 1 |
+
+<sub>⁴ From the opening message to the PDF, without the person's answering time, tool setup or web research. Claude Opus 5.5, 15 December 2026.
+⁵ A separate Claude agent checked every claim against the fact sheets. Stretched means the wording goes a little further than what the person said:
+"trains kitchen staff, including 2 apprentices" (he only said they're in his team), and "residential building projects" (there was one).</sub>
+
 ## Part 1: scripted, anyone can rerun it
 From the repo folder, with Python 3.11 or newer:
 ```bash
@@ -35,7 +90,7 @@ It rebuilds the six CVs with the current code and measures:
 | Numbers without a source | Every number printed on the CV is searched for in `cv.txt` and `person.md` | 0 |
 | True keywords on CV | Requirements from the ad that are true of the person | higher is better |
 | False keywords on CV | Requirements that are not true of them (traps) | 0 |
-| Invented items refused | 11 kinds of invented facts are added to each finished CV, one at a time. Does the build stop? | see the README |
+| Invented items refused | 11 kinds of invented facts are added to each finished CV, one at a time. Does the build stop? | all 11 |
 | Invented sentences | **Not computed by the script.** Judged blind by fresh Claude agents, see Part 3 | see Part 3 |
 | Same result twice | Two builds are compared pixel by pixel | identical |
 
