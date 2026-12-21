@@ -554,6 +554,13 @@ def run(pdf: Path, P: data.Person) -> Result:
                         r"social security|salary)\b", body, re.I)
     if private:
         R.warn(f"private detail on the CV ({private.group(0)!r}): leave it off unless the person asked for it")
+    school = re.compile(r"\b(?:A[- ]?levels?|AS[- ]levels?|O[- ]levels?|I?GCSEs?|high school|secondary school|sixth form|"
+                        r"Thanaw(?:e|i)ya|baccalaur[eé]ate?|IB diploma|matric(?:ulation)?|school leaving)\b", re.I)
+    asked = any(re.search(r"\bschool|A[- ]?level|GCSE|Thanaw|high school", str(dc), re.I) for dc in profile.get("decisions") or [])
+    for ed in cv.get("education") or []:
+        if not asked and school.search(f"{ed.get('degree', '')} {ed.get('school', '')}"):
+            R.warn(f"school-level results on the CV ({ed.get('degree')}): leave them out unless the person asked for them; "
+                   "if they did, record it in profile.yaml `decisions`")
     R.lines.append("• standards: contact, dates, wording, length and private details checked")
 
     # ── 7. confidentiality ──────────────────────────────────────────────────

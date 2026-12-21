@@ -52,7 +52,8 @@ round, `CVB status <p>` says what's still needed. Build the profile in groups of
    remember, help them estimate and confirm (`standards.md`).
 3. Earlier roles, one group each, newest first. Stop when they say "that's all", or after about 15 years.
    Fresh graduates: internships, part-time jobs, volunteering, student projects.
-4. Education: degree · school · years · grade (optional) · notable projects (fresh graduates).
+4. Education: degree · university or college · years · grade (optional) · notable projects (fresh graduates). Don't ask about school results
+   (`writing-rules.md` → School results).
 5. Skills: offer the typical skills for their field as multiple-select. They pick only the ones they'd be happy to be
    tested on.
 6. Certifications and languages.

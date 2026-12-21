@@ -129,6 +129,10 @@ It prints as "Earlier career: …" under Experience. Ask before condensing.
 The default order is Summary, Experience, Volunteering, Projects, Skills, Education, Certifications, Awards,
 Publications, Languages, Additional Information. Empty sections disappear. To change it, see `customization.md`.
 
+## School results
+Leave out school-level qualifications at every level: high school, secondary school, Thanaweya Amma, A levels, GCSEs, IB and similar. Don't ask about them.
+Add them only if the person asks for them explicitly. Then record it in `decisions` ("show A levels, asked on <date>"), so the build stops warning.
+
 ## Certifications
 One line each: **Name** | Issuer | Year (or "In progress"). Add `url` only if the verification page loads and shows the
 credential. Note expired credentials in the report.

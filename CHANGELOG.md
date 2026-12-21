@@ -9,6 +9,7 @@ first one a change that needs action from you. The current version is in the `VE
 - **Every sentence is checked, not just every bullet.** An invented sentence added to a true bullet used to pass. Now the build takes each sentence, and each
   part of it, looks for its words in the source it names, and fails if they aren't there. Honest rewording still works: the skill shows the passage it came from.
 - **Blue or black headings.** Setup now asks which you want, and you can switch at any time: "make the headings black".
+- **School results are left off** (high school, A levels and similar), unless you ask for them.
 - **Word copy.** `export --format docx` makes an editable Word file with the same text, fonts, lines and pages as the PDF.
 - **Old versions are kept** even if you chose one fixed file: the previous one goes to `output/versions/`.
 - **Clearer setup errors:** the package that failed, why, and one line to fix it. The README says why Python 3.11 is needed.

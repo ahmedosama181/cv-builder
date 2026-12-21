@@ -1973,6 +1973,23 @@ def t_py1():
     return "missing build, full disk, timeout and company certificate each get their own fix; a real failed install named pillow==99.0.0"
 
 
+@test("SCHOOL1", 11, "School results are left off unless the person asked: a warning until it's recorded as their choice")
+def t_school1():
+    sb, d, cv = sample("SCHOOL1-school")
+    (d / "sources" / "answers.md").open("a", encoding="utf-8").write("\n- A levels: Maths, Economics, Hollins Cross Sixth Form, 2014 to 2016.\n")
+    (d / "wordlist.txt").open("a", encoding="utf-8").write("\nHollins\n")
+    cv["education"].append({"degree": "A levels (Maths, Economics)", "school": "Hollins Cross Sixth Form", "start": "2014", "end": "2016", "src": "ans"})
+    save_cv(d, cv)
+    o = sb.cvb("build", "jordan-avery")
+    assert o.returncode == 0 and "school-level results on the CV" in o.stdout, out(o)
+    prof = yaml.safe_load((d / "profile.yaml").read_text(encoding="utf-8"))
+    prof["decisions"] = [*(prof.get("decisions") or []), "Show A levels: asked for them on 2026-12-21"]
+    (d / "profile.yaml").write_text(yaml.safe_dump(prof, sort_keys=False), encoding="utf-8")
+    o = sb.cvb("build", "jordan-avery")
+    assert o.returncode == 0 and "school-level" not in o.stdout, out(o)
+    return "A levels on the CV → warning; recorded as the person's request → no warning"
+
+
 # ── runner ──────────────────────────────────────────────────────────────────
 def main(argv):
     only = set(argv[argv.index("--only") + 1].split(",")) if "--only" in argv else None
