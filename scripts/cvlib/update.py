@@ -41,6 +41,9 @@ KEEP_BACKUPS = 3
 HOSTS = ("github.com", "api.github.com", "raw.githubusercontent.com", "objects.githubusercontent.com",
          "release-assets.githubusercontent.com", "codeload.github.com")
 VERSION_RE = re.compile(r"v?(\d{1,4})\.(\d{1,4})\.(\d{1,4})")
+PLUGIN_NOTE = ("PLUGIN: this copy was installed as a Claude plugin, so Claude updates it, not this tool. "
+               "Nothing was checked or changed.\n  To update: type /plugin, open the installed plugins, choose cv-builder "
+               "and update it.")
 OFF = {"0", "off", "false", "no", "never"}
 
 
@@ -277,7 +280,13 @@ def look_up(budget: float = TIMEOUT) -> dict:
 
 # ── the check ────────────────────────────────────────────────────────────────
 def install_type() -> str:
-    return "clone" if (paths.SKILL / ".git").exists() else "zip"
+    """clone, zip, or plugin: a copy that Claude's own plugin system installed, and that only it may replace."""
+    if (paths.SKILL / ".git").exists():
+        return "clone"
+    # The release zip has no manifest. GitHub's "Download ZIP" has one, but a person puts that copy in a skills folder.
+    if (paths.SKILL / ".claude-plugin" / "plugin.json").exists() and paths.SKILL.parent.name != "skills":
+        return "plugin"
+    return "zip"
 
 
 def announce(found: dict) -> str:
@@ -296,7 +305,7 @@ def announce(found: dict) -> str:
 def auto_check() -> str | None:
     """Run at the start of every session. Returns a message only when there is a new version to offer."""
     try:
-        if not checks_on()[0] or not due():
+        if install_type() == "plugin" or not checks_on()[0] or not due():
             return None
         cache = read_cache()
         if not write_cache(cache):                         # can't remember the date → don't ask GitHub every time
@@ -330,6 +339,9 @@ def check_update(args: list[str]) -> int:
     """check-update [--skip X.Y.Z | --off | --on | --every DAYS | --status]"""
     if args:
         return settings(args)
+    if install_type() == "plugin":
+        print(PLUGIN_NOTE)
+        return 0
     res = look_up(10.0)
     if "found" not in res:
         print(f"Couldn't check for updates: {res['error']}. Nothing changed; try again later.\n"
@@ -526,6 +538,9 @@ def update_clone(rel: dict) -> str:
 
 def self_update(args: list[str]) -> int:
     """self-update --yes | --rollback"""
+    if install_type() == "plugin":
+        print(PLUGIN_NOTE)
+        return 1
     if args == ["--rollback"]:
         return rollback()
     if args != ["--yes"]:

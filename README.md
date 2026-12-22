@@ -26,6 +26,11 @@ Install the cv-builder skill from https://github.com/ahmedosama181/cv-builder
 
 Then start a **new** session and type `/cv-builder`. On first use it asks before downloading its tools (about 60 MB, into a private folder).
 
+Prefer plugins? Type this in Claude Code instead (use one way, not both):
+```text
+/plugin install cv-builder --marketplace ahmedosama181/cv-builder
+```
+
 <details>
 <summary><b>Install it yourself, or steps for an AI agent</b></summary>
 

@@ -40,6 +40,15 @@ def mark(x: float, y: float, k: float = 1.0) -> str:
             f'<path d="M56 74l8 8 17-19" stroke="#2E9E6B" stroke-width="7"/></g>')
 
 
+def icon() -> None:
+    """The plugin icon, 512 px."""
+    s = svg(512, 512, "cv-builder", f'<rect width="512" height="512" fill="{TINT}"/>' + mark(76, 70, 4.0))
+    with tempfile.TemporaryDirectory() as td:
+        (Path(td) / "a.svg").write_text(s, encoding="utf-8")
+        (Path(td) / "a.typ").write_text('#set page(width: 512pt, height: 512pt, margin: 0pt)\n#image("a.svg", width: 512pt)', encoding="utf-8")
+        typst.compile(str(Path(td) / "a.typ"), output=str(REPO / ".claude-plugin" / "icon.png"), format="png", ppi=72)
+
+
 def banner() -> None:
     b = (f'<rect x="1" y="1" width="1198" height="278" rx="20" fill="{TINT}" stroke="{LINE}"/>' + mark(84, 78, 1.28) +
          f'<text x="232" y="132" font-size="64" font-weight="700" fill="{INK}" letter-spacing="-1.5">cv-builder</text>'
@@ -150,6 +159,7 @@ def before_after() -> None:
 
 
 if __name__ == "__main__":
+    icon()
     banner()
     how()
     before_after()

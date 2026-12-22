@@ -58,6 +58,7 @@ offers **Update now · Remind me later · Skip this version · Turn off checks**
 
 - **Zip installs:** the download is checked against its SHA-256 checksum, and only the skill folder is replaced.
 - **Git clones:** fast-forward only, up to the release tag. It stops if you edited files.
+- **Plugin installs:** the skill doesn't check or update itself; Claude's plugin system does. Type `/plugin` and choose cv-builder to update it.
 - The old version is backed up. To go back, ask Claude to "roll back cv-builder".
 - Your `~/cv-data` folder and your settings are never touched.
 
@@ -69,7 +70,7 @@ offers **Update now · Remind me later · Skip this version · Turn off checks**
 The check sends no name, profile or identifier. If you're offline or GitHub doesn't answer, nothing happens and your CV work continues.
 
 ## Uninstall
-1. **The skill:** delete `~/.claude/skills/cv-builder`.
+1. **The skill:** delete `~/.claude/skills/cv-builder`, or, if you installed the plugin, remove it with `/plugin`.
 2. **Its tools:** delete `~/Library/Caches/cv-builder` (macOS), `%LOCALAPPDATA%\cv-builder` (Windows) or `~/.cache/cv-builder` (Linux).
 3. **Your CVs and profiles (permanent):** delete `~/cv-data`, only if you no longer want them.
 

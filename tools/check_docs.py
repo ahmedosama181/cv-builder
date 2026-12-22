@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
@@ -33,6 +34,12 @@ def main(argv) -> int:
         bad.append(f"VERSION is not X.Y.Z: {version}")
     if not entries or entries[0] != version:
         bad.append(f"VERSION is {version} but the newest CHANGELOG entry is {entries[:1]}")
+    plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    if plugin.get("version") != version:                   # plugin users only get an update when this string changes
+        bad.append(f".claude-plugin/plugin.json says {plugin.get('version')}, VERSION says {version}")
+    if [p.get("name") for p in market["plugins"]] != [plugin.get("name")]:
+        bad.append("marketplace.json doesn't list exactly the plugin in plugin.json")
     if "--tag" in argv and argv[argv.index("--tag") + 1] != f"v{version}":
         bad.append(f"the tag {argv[argv.index('--tag') + 1]} doesn't match VERSION {version}")
 

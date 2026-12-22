@@ -4,6 +4,9 @@
 the computer is offline or when GitHub doesn't answer. Never mention a check that found nothing, and never hold up the
 CV work for it.
 
+**Plugin installs** (the skill's folder is inside Claude's `plugins` folder): there is no check and no self-update, because Claude's plugin
+system updates it. If the user asks, `check-update` prints a `PLUGIN:` note: tell them to update it with `/plugin`.
+
 ## When the doctor (or `check-update`) prints an `UPDATE:` block
 Send **one short message**, then ask once (AskUserQuestion if available). Example:
 

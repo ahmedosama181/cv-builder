@@ -3,6 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org): the last number is a fix, the middle one a new feature, the
 first one a change that needs action from you. The current version is in the `VERSION` file.
 
+## 1.4.0 (2026-12-22)
+- **Install it as a Claude plugin.** `/plugin install cv-builder --marketplace ahmedosama181/cv-builder` now works. Copies installed this way are updated by
+  Claude's plugin system, so the skill's own update check and self-update stay off in them. Existing installs work and update as before.
+
 ## 1.3.1 (2026-12-22)
 - **Google Drive: no more "uploads within a minute" when the app is closed.** The build now checks that Google Drive for desktop is running (macOS and Windows).
   If it's closed, it says your link still opens the old CV and that opening the app is enough. This only matters if you turned Drive on.

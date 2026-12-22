@@ -626,6 +626,30 @@ def clone_refuses_when_unsafe():
     return "local edits, own commits, detached checkout and unreachable origin: each stops with a reason, nothing changed"
 
 
+# ── installed as a Claude plugin ─────────────────────────────────────────────
+@test
+def plugin_copy_never_updates_itself():
+    sb = user("plugin")
+    data0 = add_data(sb)
+    man = sb.skill / ".claude-plugin" / "plugin.json"
+    man.parent.mkdir()
+    shutil.copyfile(Path(__file__).resolve().parents[1] / ".claude-plugin" / "plugin.json", man)
+    with GitHub(files=files()) as gh:                      # "Download ZIP" copy in a skills folder: still updates itself
+        assert sb.skill.parent.name == "skills" and "UPDATE:" in doctor(sb, gh)
+        moved = sb.root / "plugins" / "cache" / "cv-builder" / "cv-builder" / CUR
+        moved.parent.mkdir(parents=True)
+        shutil.move(str(sb.skill), str(moved))
+        sb.skill = moved
+        skill0, seen = tree_hash(moved), gh.count
+        assert "UPDATE:" not in doctor(sb, gh, day=30)
+        for cmd, code in ((("check-update",), 0), (("self-update", "--yes"), 1), (("self-update", "--rollback"), 1)):
+            r = run(sb, gh, *cmd)
+            assert r.returncode == code and "PLUGIN:" in out(r), (cmd, out(r))
+        assert gh.count == seen, "no request to GitHub"
+    assert tree_hash(moved) == skill0 and tree_hash(sb.data) == data0
+    return "no request to GitHub, no change to the files; check-update and self-update say that Claude updates it"
+
+
 def main(argv):
     only = set(argv[argv.index("--only") + 1].split(",")) if "--only" in argv else None
     WORK.mkdir(parents=True, exist_ok=True)

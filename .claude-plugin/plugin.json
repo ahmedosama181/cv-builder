@@ -1,0 +1,15 @@
+{
+  "name": "cv-builder",
+  "displayName": "CV Builder",
+  "version": "1.4.0",
+  "description": "Builds an honest, ATS-friendly PDF CV from your own material, with a matching Word copy if you want one. Every line has a source.",
+  "author": {"name": "cv-builder", "url": "https://github.com/ahmedosama181/cv-builder"},
+  "homepage": "https://github.com/ahmedosama181/cv-builder",
+  "repository": "https://github.com/ahmedosama181/cv-builder",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/ahmedosama181/cv-builder/blob/main/docs/guide.md",
+  "supportUrl": "https://github.com/ahmedosama181/cv-builder/issues",
+  "privacyPolicyUrl": "https://github.com/ahmedosama181/cv-builder/blob/main/PRIVACY.md",
+  "keywords": ["cv", "resume", "ats", "pdf", "job-search"]
+}

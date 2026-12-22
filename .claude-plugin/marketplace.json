@@ -1,0 +1,6 @@
+{
+  "name": "cv-builder",
+  "description": "cv-builder: an honest, ATS-friendly CV from your own material.",
+  "owner": {"name": "cv-builder"},
+  "plugins": [{"name": "cv-builder", "source": "./", "description": "Builds an honest, ATS-friendly PDF CV from your own material.", "category": "productivity"}]
+}
