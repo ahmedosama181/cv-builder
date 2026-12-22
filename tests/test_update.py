@@ -554,6 +554,8 @@ def clone_user(name, depth=None):
         z.extractall(td)
         shutil.copytree(next(Path(td).iterdir()) / "cv-builder", src)
     (src / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
+    # the real repository's line-ending rule: without it Git for Windows writes CRLF, and a check in the same instant sees false edits
+    shutil.copyfile(Path(__file__).resolve().parents[1] / ".gitattributes", src / ".gitattributes")
     g(src, "init", "-q", "-b", "main")
     g(src, "add", "-A")
     g(src, "commit", "-qm", "current")
@@ -583,7 +585,9 @@ def clone_fast_forward_and_rollback():
             assert u.returncode == 0, out(u)
             assert not any("/dl/" in p for p, _ in gh.log), "a clone must not download the zip"
         assert sb.cvb("version").stdout.strip() == NEXT and not (sb.skill / "README-later.md").exists()
-        assert g(sb.skill, "status", "--porcelain") == "" and g(sb.skill, "symbolic-ref", "--short", "HEAD") == "main"
+        edited = g(sb.skill, "status", "--porcelain")
+        assert edited == "", edited
+        assert g(sb.skill, "symbolic-ref", "--short", "HEAD") == "main"
         assert tree_hash(sb.data) == data
         r = sb.cvb("self-update", "--rollback")
         assert r.returncode == 0 and g(sb.skill, "rev-parse", "HEAD") == before and tree_hash(sb.data) == data, out(r)
