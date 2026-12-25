@@ -60,7 +60,9 @@ def public_parts_removed(line: str, name: str) -> str:
     """The line without the parts that are public on purpose."""
     line = re.sub(rf"(?i)\b(?:77306992\+)?{HANDLE}@users\.noreply\.github\.com|{re.escape(REPO_SLUG)}(?![\w-])", "", line)
     if name == "commit-messages.txt":
-        line = re.sub(rf"^(Author|Committer): {HANDLE} <", "", line)
+        # GitHub signs merges with the profile name, which README and LICENSE show too. Only that whole name, and only beside the private address removed above.
+        names = "|".join(re.escape(c) for c in CONTACT if " " in c)
+        line = re.sub(rf"^(Author|Committer): (?:{HANDLE}|{names}) <>$|^(Author|Committer): {HANDLE} <", "", line)
     if name in CONTACT_FILES:
         for c in CONTACT:
             line = re.sub(re.escape(c) + r"(?![\w-])", "", line)
