@@ -36,9 +36,9 @@ Get the full name as it should be printed, then `CVB new <slug> --name "<Full Na
 > 2. Do you have an ad for a job like that? Paste one or two if you can: it makes the CV much sharper.
 > 3. Anything that must **not** be on the CV, such as a client's name?
 
-Leave out what they already told you. Whatever comes back, carry on; don't ask twice for something they don't have.
+Leave out what they already told you. If their first message gave you all of it (the material, the job, the place), skip this one and ask "anything that must not be on the CV?" in message 2. Whatever comes back, carry on; don't ask twice for something they don't have.
 - **No target yet, or a career change:** suggest 2–3 jobs that fit their history and let them pick, or ask what they'd like to do.
-- **Nothing at all:** the interview in `questions.md` replaces message 2.
+- **Nothing at all:** ask for contact, jobs and dates here (`questions.md` → Interview), then read them back in message 2 as for everyone else.
 - **Several target jobs:** build the main one; the others become versions later (`customization.md`).
 
 ## Between 1 and 2: read, then research
@@ -46,8 +46,10 @@ Leave out what they already told you. Whatever comes back, carry on; don't ask t
 `profile.yaml`, the facts of `cv.yaml` (jobs, dates, studies, certificates, contact) with a `src` on each, and the duties they list as plain bullets.
 Names of people, places and employers go in `wordlist.txt`. Note every conflict between sources.
 
-**Research** (`--stage research`, `research.md`): what employers ask for in this role and place, before you ask anything else. If it isn't possible, note why
-and go on.
+**Research** (`--stage research`, `research.md`): what employers ask for in this role and place, before you ask anything else. If it isn't possible or they don't want it, note why
+and use their ad. In both cases save the ad as `sources/jd-<company>.md` with the front matter of `gaps.md` step 1: `match` and `gaps` read that file.
+
+If they said "I get no replies", judge the CV they sent against that ad as well (`gaps.md`), and open message 2 with the two or three things that held it back.
 
 Decide these yourself unless they're unclear, and say so in message 5:
 - spelling: UK, Europe, Gulf, Asia → `en-GB`; US, Canada → `en-US` with `CVB style <p> --set paper=us-letter`;
@@ -76,7 +78,7 @@ One message for the latest three jobs together, `context.md` has the wording. Ol
 Then write the whole CV (`writing-rules.md`), judge it (`CVB review <p>`), and run the gap review on the draft (`gaps.md`).
 
 ## Message 4: what would help most (`--stage questions`)
-At most 5 questions, the top ones of `CVB gaps` (log them with `CVB answer`), and the look as the last one: **Standard layout, blue headings (Recommended)** ·
+At most 5 questions, the look included: the top ones of `CVB gaps`, one thing per question (log them with `CVB answer`), then: **Standard layout, blue headings (Recommended)** ·
 **Standard layout, black headings** (`CVB style <p> --set accent=black`) · **Let me customise it** (`customization.md`). A photo only where employers expect one.
 Skip this message when nothing important is open: use the standard look and say so.
 While `CVB status <p>` says **Enough to build: NO**, its questions come first.

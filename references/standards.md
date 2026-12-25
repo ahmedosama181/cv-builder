@@ -96,7 +96,7 @@ Fix what you find. Tell the person the two or three things that matter most, not
    - sentence: "Built a customer segmentation in SQL and Python that a CRM team of 6 now uses for every send."
      role: Data Analyst        # only when the employer has several job titles: the one the CV prints it under
      verdict: supported
-     who: matches              # matches | not-stated: did THEY do it, in that role, or was it the team?
+     who: matches              # matches | not-stated | none-claimed: did THEY do it, in that role, or was it the team?
      scope: matches            # matches | not-stated | none-claimed: how much / many / often / long
      result: matches           # matches | not-stated | none-claimed: what changed because of it
      beyond: ""                # what it says that the evidence doesn't. Empty only when supported
@@ -107,5 +107,5 @@ Fix what you find. Tell the person the two or three things that matter most, not
    - `source: cv.yaml` (the job and degree lines `CVB review` prints) only backs what the **summary** says about jobs and studies.
 5. `supported` means every part is in the evidence. If any part isn't, it's `stretched` and stays out. Never mark `supported` to get a build through.
 6. The build refuses: a line with no judgment; `stretched` or `unsupported`; any quote that isn't word for word in a cited source, even beside a good one; no quote about this line; a job pieced together from
-   different places; a figure no quote states; `supported` with something in `beyond` or a "not-stated"; one quote for more than three sentences; one sentence under two jobs or titles.
+   different places; a figure no quote states; `supported` with something in `beyond` or a "not-stated"; one quote as the only proof of more than three sentences; one sentence under two jobs or titles.
 7. Editing a line, or moving it to another job title, needs a new judgment. Unchanged text keeps its own, in every version of the CV.

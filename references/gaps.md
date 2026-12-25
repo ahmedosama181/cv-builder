@@ -57,7 +57,7 @@ does the CV show the level (people, budgets, decisions) a senior job asks for? i
 ## 3. Use it
 Run `CVB gaps` again. It prints the score, the fixes in order of weight and at most 5 questions, and saves `output/gaps.md`.
 1. **Do the fixes their own material allows**: `hidden` and `listed` items, wording, order. Leave a line that already works alone. If they had approved the text, show them what you changed.
-2. **Ask the questions** together with your others (`questions.md`). Log each: `CVB answer <p> <id> yes "their words"` · `no` · `skip`. A no is never suggested or printed again, a skip isn't
+2. **Ask the questions** together with your others (`questions.md`). Log each: `CVB answer <p> <id> yes "their words"` · `no` · `skip`. When one ask has several parts and they lack only one, name it: `no "Oracle"`. A no is never suggested or printed again, a skip isn't
    asked again, and a later yes wins over an older no. Something they're studying for goes on as "(in progress, expected <month year>)" only if they say so.
 3. Change the CV, update those entries, run it again. Stop when the HIGH ones are fixed or answered, or when they've had enough.
 

@@ -7,7 +7,7 @@ front matter with `keywords:` written in the posting's exact wording. Each keywo
   supported, not in CV  the person's sources mention it: a candidate to add after reading the passage
   supported, different wording   a source mentions it in another form: read the passage before using it
   in CV, other form     the CV has "RLS" and the ad says "row-level security" (or the reverse): write both once
-  gap                   nothing supports it: report it, never add it
+  gap                   none of its words are in their material: judge the meaning in the gap review, never add it on a guess
   excluded by person    declined on purpose (`excluded_keywords`): never suggest it
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ def front_matter(p: Path) -> dict:
 
 
 def has(hay: str, kw: str) -> bool:
-    return re.search(r"(?<![A-Za-z])" + re.escape(kw.casefold()) + r"(?![A-Za-z])",
+    return re.search(r"(?<![A-Za-z])" + re.escape(kw.casefold()) + (r"s?" if len(kw) > 3 and kw[-1:].isalpha() and not kw.endswith("s") else "") + r"(?![A-Za-z])",
                      re.sub(r"\s+", " ", hay.casefold())) is not None
 
 
@@ -227,6 +227,6 @@ def match(person: str, kw_file: str, variant: str | None) -> int:
     if counted:
         now = 100 * len(rows["in CV"]) / counted
         best = 100 * (counted - len(rows["gap"])) / counted
-        print(f"Coverage: {now:.0f}% now; {best:.0f}% possible with supported keywords "
-              f"({counted} keywords counted, gaps are never filled)")
+        print(f"Exact words: {now:.0f}% of {counted} are on the CV; {best:.0f}% possible with what they have. This counts words only: whether the CV shows what the ad asks for is "
+              "the gap review's question (cvb.py gaps), and that is the figure to tell the person")
     return 0

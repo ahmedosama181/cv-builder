@@ -15,7 +15,7 @@ Everything the CV prints needs an entry in `review.yaml`, written by the agent a
         role: Data Analyst              # only at an employer with several job titles: the one it is printed under
         verdict: supported
         by: same-agent                  # only on entries added to a finished review: who judged this one
-        who: matches                    # does the evidence say THIS person did it, in this role?   matches | not-stated
+        who: matches                    # does the evidence say THIS person did it, in this role?   matches | not-stated | none-claimed
         scope: matches                  # how much, how many, how often, how long                   matches | not-stated | none-claimed
         result: matches                 # what changed because of it                                matches | not-stated | none-claimed
         beyond: ""
@@ -27,7 +27,7 @@ The meaning is the agent's call. What the program guards, so the call can't be c
   - every quote is word for word in a source that line cites (never a job ad), and shares a word with it; one bad quote stops the entry;
   - title, employer and dates come from quotes about the same job, and every figure is in a quote, whole and with its unit;
   - the rubric is complete, and contradicts nothing: "supported" with a `beyond:` or a "not-stated" is refused;
-  - one quote can't vouch for more than three sentences, and one sentence can't stand under two jobs.
+  - one quote can't be the only proof of more than three sentences, and one sentence can't stand under two jobs.
 The older word-matching (support.py) no longer decides anything: where it disagrees with a "supported", the build warns so a person looks.
 """
 from __future__ import annotations
@@ -43,7 +43,7 @@ from .pdftext import norm
 
 FILE = "review.yaml"
 VERDICTS = ("supported", "stretched", "unsupported")
-RUBRIC = {"who": ("matches", "not-stated"), "scope": ("matches", "not-stated", "none-claimed"), "result": ("matches", "not-stated", "none-claimed")}
+RUBRIC = {"who": ("matches", "not-stated", "none-claimed"), "scope": ("matches", "not-stated", "none-claimed"), "result": ("matches", "not-stated", "none-claimed")}
 BY = ("fresh-agent", "same-agent")
 CV_FACTS = "cv.yaml"                      # job titles, employers, schools and dates, already checked against the sources by the build
 MAX_USES = 3
@@ -263,7 +263,7 @@ def verify(P: data.Person) -> dict:
         if e["verdict"] not in VERDICTS:
             res["problems"].append(f"review incomplete {label}: verdict must be one of {list(VERDICTS)}")
         elif e.get("by") is not None and e["by"] not in BY:
-            res["problems"].append(f"review incomplete {label}: `by` must be one of {list(BY)}")
+            res["problems"].append(f"review incomplete {label}: fill in `by`, who judged this line: {' or '.join(BY)}")
         elif e["verdict"] != "supported":
             res["refused"].append(f"not supported by its source (review says {e['verdict']}) {label}"
                                   + (f". Beyond the evidence: {beyond}" if beyond else "")
@@ -306,15 +306,15 @@ def verify(P: data.Person) -> dict:
         if miss := _number_proof(P, s, good, r["cited"], pool, r["where"] == "Summary"):
             res["problems"].append(f"number(s) not in the evidence {label}: {', '.join(miss)}. Quote the words where the person says it, or take the number out")
             continue
-        for q in good:
-            used[q] = used.get(q, 0) + 1
+        if len(set(good)) == 1:                                  # short notes may back several lines, but not alone
+            used[good[0]] = used.get(good[0], 0) + 1
         res["ok"] += 1
         res["same"] += (e.get("by") or res["by"]) == "same-agent"
         if (u := units.get(squash(s))) and u.level == "refused":
             res["disagree"].append(f"{label}: review says supported, but these words are in none of its sources: {', '.join(u.new[:6])}. Read it again")
     for q, n in used.items():
         if n > MAX_USES:
-            res["problems"].append(f"one quote vouches for {n} sentences ({q[:70]!r}...): a quote should back the sentence it is next to")
+            res["problems"].append(f"one quote is the only proof of {n} sentences ({q[:70]!r}...): add the words that show what each one adds")
 
     for r in frows:
         e = done.get(squash(r["fact"]))

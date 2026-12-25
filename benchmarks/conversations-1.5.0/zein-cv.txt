@@ -1,0 +1,38 @@
+Zein Zeshan
+Data Analyst
+Nottingham, UK | 07700 900614 | zein.zeshan@example.com | linkedin.com/in/zein-zeshan-example
+
+SUMMARY
+Data analyst with 6 years in logistics and retail, working in SQL, Power BI and Excel. Supports depot managers, transport planners and operations directors with dashboards, automated reports and data quality checks.
+
+EXPERIENCE
+Data Analyst | Feb 2023 – Present
+Larkmoor Logistics Ltd | Nottingham
+- Rewrote the SQL for the nightly job that loads deliveries from 5 depots into the data warehouse, cutting it from 3 hours to 40 minutes: route planning now starts on current data, not yesterday's.
+- Automated the weekly report on late and failed deliveries for operations directors with Python (pandas) and Power BI: a day's manual work in Excel is now about 1 hour of checking.
+- Built 8 automatic data quality checks that flag missing or duplicate deliveries before reports go out.
+- Look after 12 Power BI dashboards used by about 60 people, working in DAX and Power Query every week.
+- Set up row-level security so that each depot manager sees only their own depot.
+- Work with customer records, with GDPR data protection training every year.
+- Write SQL queries and stored procedures daily, and gather requirements from stakeholders across the business.
+
+Junior Data Analyst | Sep 2020 – Jan 2023
+Fennimore Home Stores | Derby
+- Produced weekly sales reports by store for 24 store managers, using Excel pivot tables, VLOOKUPs and macros.
+- Rebuilt 6 Excel reports in Power BI and showed store managers how to use them.
+- Removed approximately 18,000 duplicate records from customer mailing data, saving on postage.
+
+Retail Assistant (part time) | Jun 2018 – Aug 2020
+Fennimore Home Stores | Derby
+
+SKILLS
+Data: SQL, T-SQL, Excel (pivot tables, VLOOKUPs, macros)
+Reporting: Power BI (DAX, Power Query, row-level security)
+
+EDUCATION
+BSc (Hons) Mathematics and Statistics | 2017 – 2020
+University of Averham
+2:1
+
+PROFESSIONAL CERTIFICATIONS
+- Microsoft Certified: Power BI Data Analyst Associate (PL-300) | 2024

@@ -14,3 +14,4 @@ eeeb856d65d4418d76e44f9f634274e00927bc285f40c9c5f98949b19a7b548a  docs/images/be
 cbec377b9bd784d3307af7363548ef7148330a9eaa1d5370e19e7c1413783c93  tests/fixtures/sam-rivera-cv.docx
 992cb3d67c40c680827d6cf277d2e9fc01a42b62b8ec1bbd03cf22401d11ec68  tests/fixtures/taylor-brooks-scanned.pdf
 48e7c5e7b7300ed7da776c8e2e8188aaf986ef815832dbdd66fff5ea1672cb70  .claude-plugin/icon.png
+e4ca6b7b87253daaffbaba031f6f0d2cdc765402b7df8a58b07f15b6b3967eb3  docs/images/before-after.png

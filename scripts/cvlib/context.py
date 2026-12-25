@@ -44,6 +44,9 @@ def parse(text: str) -> list[dict]:
         elif m := re.match(r"^###\s+(.+)$", ln):
             cur = {"role": role, "name": m.group(1).strip()}
             out.append(cur)
+        elif role and cur is None and re.match(r"^\s*[-*]?\s*\[(?:skipped|skip|no)\]\s*$", ln, re.I):       # the whole role skipped, in one word
+            cur = {"role": role, "name": "", **{k: None for k, _ in PARTS}}
+            out.append(cur)
         elif role and (m := LINE.match(ln)):
             if cur is None:
                 cur = {"role": role, "name": ""}

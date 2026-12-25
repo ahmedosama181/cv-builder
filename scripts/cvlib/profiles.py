@@ -244,8 +244,7 @@ def summary(person: str, variant: str | None) -> int:
     for sec, label in (("awards", "Award"), ("publications", "Publication"), ("additional", "Additional")):
         for a in cv.get(sec) or []:
             print(f"- {label}: {str(a.get('text', '')).replace('*', '')}")
-    print(f"\n- **Numbers used:** {', '.join(str(k) for k in (cv.get('numbers') or {})) or 'none'}")
-    print(f"- **Kept off the CV:** {len(pr.get('confidential') or []) + len(pr.get('never_on_cv') or [])} term(s)")
+    print(f"\n- **Kept off the CV:** {len(pr.get('confidential') or []) + len(pr.get('never_on_cv') or [])} term(s)")
     miss = missing_facts(P)
     print(f"- **Still missing:** {'; '.join(miss) if miss else 'nothing required'}")
     return 0

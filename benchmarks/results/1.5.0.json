@@ -6,7 +6,7 @@
  "people": {
   "grad": {
    "built": true,
-   "seconds": 1.0,
+   "seconds": 1.8,
    "extraction": {
     "pdfium": {
      "found": 26,
@@ -87,7 +87,7 @@
   },
   "switcher": {
    "built": true,
-   "seconds": 1.1,
+   "seconds": 2.0,
    "extraction": {
     "pdfium": {
      "found": 35,
@@ -166,7 +166,7 @@
   },
   "veteran": {
    "built": true,
-   "seconds": 1.2,
+   "seconds": 2.1,
    "extraction": {
     "pdfium": {
      "found": 39,
@@ -246,7 +246,7 @@
   },
   "chef": {
    "built": true,
-   "seconds": 1.1,
+   "seconds": 2.0,
    "extraction": {
     "pdfium": {
      "found": 25,
@@ -326,7 +326,7 @@
   },
   "arabic": {
    "built": true,
-   "seconds": 0.9,
+   "seconds": 1.0,
    "extraction": {
     "pdfium": {
      "found": 27,

@@ -1270,11 +1270,12 @@ def t_gap4():
     assert len(by) == 3, out(r)
     sb.cvb("answer", "jordan-avery", by["Snowflake"], "no", check=True)
     sb.cvb("answer", "jordan-avery", by["dbt"], "skip", check=True)
+    assert next(e for e in yaml.safe_load((d / "fit.yaml").read_text(encoding="utf-8"))["fits"][-1]["requirements"] if e["name"] == "Snowflake")["status"] == "declined", "the judgment follows the answer"
     r = sb.cvb("answer", "jordan-avery", by["Airflow"], "yes")
     assert r.returncode == 2 and "needs what they said" in out(r), out(r)
     sb.cvb("answer", "jordan-avery", by["Airflow"], "yes", "Built three daily pipelines in Airflow at Brightwater.", check=True)
     r = sb.cvb("gaps", "jordan-avery", m)
-    assert r.returncode == 3 and "they said no to this" in r.stdout, "the no must be judged as a no: " + out(r)
+    assert r.returncode == 3 and "1 to do" in r.stdout and "• Airflow" in r.stdout, "only what they said yes to is judged again: " + out(r)
     r = judge(sb, d, m, {"Snowflake": {"status": "declined"}, "dbt": ask["dbt"], "Airflow": {"status": "hidden", "source": "ans", "quote": "Built three daily pipelines in Airflow at Brightwater."}})
     q = r.stdout.split("## Questions")[1]
     assert r.returncode == 0 and "None open" in q and "skipped on" in r.stdout and "In your papers, not on the CV** (1): Airflow" in r.stdout, out(r)
@@ -1289,6 +1290,13 @@ def t_gap4():
     r = judge(sb, d, m2, {"snowflake": {"status": "unknown", "question": "Where did you use Snowflake?"}})
     assert "they said no" not in r.stdout, "a later yes wins: " + out(r)
     assert "[no] Snowflake" in (d / "sources" / "answers.md").read_text(encoding="utf-8")
+    m3 = mk(d, "jd-g4c.md", 'requirements:\n  - {name: "Databases, including Oracle", kind: tool, ads: 9}\n')
+    r = judge(sb, d, m3, {"Databases, including Oracle": {"status": "unknown", "question": "Which databases have you used? Oracle too?"}})
+    sb.cvb("answer", "jordan-avery", re.search(r"`(q\w{5})`", r.stdout).group(1), "no", "Oracle", check=True)
+    prof = yaml.safe_load((d / "profile.yaml").read_text(encoding="utf-8"))
+    assert "Oracle" in prof["excluded_keywords"] and "Databases, including Oracle" not in prof["excluded_keywords"], prof
+    r = judge(sb, d, m3, {"Databases, including Oracle": {"status": "partly", "quote": "Built a customer segmentation in SQL and Python", "missing": "no Oracle"}})
+    assert r.returncode == 0, "a no to one part leaves the rest to be judged: " + out(r)
     return "no, skip and yes logged by id; none asked again, not even for another ad; a later yes replaces the no"
 
 
@@ -2304,7 +2312,7 @@ def t_years2():
     r = sb.cvb("build", "jordan-avery")
     assert r.returncode == 1 and "gaps don't count" in r.stdout, out(r)
     g = gaps(sb, mk(d, "jd-years.md", "requirements:\n  - {name: 9+ years of experience, kind: years, years: 9, ads: 5}\n"))
-    assert "Years in the jobs on the CV: 5 (gaps don't count)" in g, g
+    assert "Years in the jobs on the CV: 5 (" in g, g
     return "1 + 2 years with an 8-year gap is 3; two jobs at once count once; 2010 to 2015 is 5; a 9+ years figure is refused and earns no credit"
 
 

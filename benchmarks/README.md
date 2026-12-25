@@ -65,6 +65,18 @@ In each folder: `cv.txt` (the text of what they handed over), `old-cv.*` (the fi
 *cv-builder 1.5.0, 2026-12-25, macOS arm64.*
 <!-- benchmark:end -->
 
+**In conversations with Claude, version 1.5.0** (25 December 2026; a fresh Claude Sonnet agent ran the installed skill, and the Claude session that develops it answered as the person, only from a fact
+sheet written beforehand that the agent never saw; no web research; a job ad supplied):
+
+| | Messages before the PDF | Pages | Invented⁶ | Stretched⁶ | Would have been wrong, and was asked or left out |
+|---|---|---|---|---|---|
+| Non-tech, rough notes (chef) | 4 | 1 | 0 | 0 | full profit and loss, more than one site, Michelin |
+| Data analyst, real job ad | 4 | 1 | 0 | 0 | Tableau, Git, machine learning, Oracle, APIs |
+| No CV at all, applying abroad (housekeeping) | 5 | 1 | 0 | 0 | a supervisor title Nour never had, a team award, "orders linen" |
+
+<sub>⁶ Every line compared with the fact sheet by the session that played the person, not by an independent checker. Three conversations show how it behaves, not a rate. The finished texts and the new
+fact sheet are in [conversations-1.5.0](conversations-1.5.0). What the agents stumbled over was fixed afterwards, so these exact runs are of the version just before release.</sub>
+
 **In the conversations with Claude** (the first five people, on version 1.0, with a Claude session answering as the person from a fact sheet the skill never saw):
 
 | | Questions | Claude's working time⁴ | Claims on the CV | Invented | Stretched⁵ |
@@ -146,6 +158,9 @@ Agents vary, so a rerun will not match exactly.
 `benchmarks/ats/openresume.mjs` runs the parsing code of the open-source [OpenResume](https://github.com/xitanggg/open-resume) (commit 4f8255a) on a PDF; only
 its PDF reading is swapped for a Node version. `benchmarks/ats/score.py` builds the six CVs, parses them and compares every job with the CV
 ([ats-openresume-1.3.0.json](results/ats-openresume-1.3.0.json)). How to run it is at the top of that file.
+
+**Checked again for 1.5.0** (25 December 2026): the same result for employers, titles, dates and bullets, with dates and cities now beside their title and employer. School results no longer print
+unless asked for, so 7 of 7 schools are read.
 
 **It changed the layout.** A promotion used to print as two titles over one employer line and one list of bullets. OpenResume took a title for the employer and lost the
 real one, and it read the employer and city as one field ("Larkmoor Logistics Ltd | Nottingham"). Now each title is its own entry, and the gap between jobs is

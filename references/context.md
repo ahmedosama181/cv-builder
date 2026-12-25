@@ -27,7 +27,7 @@ So before writing any bullet, find out for each role:
 
    For a cleaner, a carer or a driver, "the system, product or report" makes no sense: ask about the day, the people and the trust.
 4. Ask about **every title** at an employer, not only the newest one. For a few months of work, or more than 10 years ago, one line is enough.
-5. If they say "just build it", stop asking: mark the rest `[skipped]`.
+5. If they say "just build it", stop asking: mark the rest `[skipped]`. A role skipped whole is one line under its `##`: `- [skipped]`.
 
 ## Save the answers
 In `~/cv-data/<person>/context.md`, in their words. It's a source like any other: list it in `cv.yaml` as `ctx: context.md` and cite `ctx` in `src`.

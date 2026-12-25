@@ -287,6 +287,10 @@ def registry(c: Check) -> None:
                 c.R.fail(f"numbers[{num}] quote does not contain the number")
 
 
+COUNTRIES = set("uk united kingdom england scotland wales ireland usa us states uae emirates ksa saudi arabia egypt jordan qatar kuwait bahrain oman lebanon morocco tunisia india pakistan "
+                "germany france spain italy portugal netherlands belgium austria switzerland sweden norway denmark finland poland greece turkey canada australia zealand singapore".split())
+
+
 def _names(c: Check) -> None:
     """A first look: every word of a name must be somewhere in the person's material. That it belongs to this job is proven in the review (review.py)."""
     unpaid = re.compile(r"(?:Family )?(?:Carer|Caregiver) \(unpaid\)|Private household")            # unpaid family care has no employer
@@ -295,6 +299,8 @@ def _names(c: Check) -> None:
         if unpaid.fullmatch(val):
             continue
         missing = facts.missing_words(val, c.all_src)
+        if kind in ("location", "place") and set(missing) <= COUNTRIES:              # they said Bristol; everyone knows where that is
+            continue
         if not missing:
             continue
         msg = (f"{label.get(kind, kind)} '{val}' is not supported by any source (not found: {missing}); "
@@ -469,11 +475,14 @@ def _standards(c: Check) -> None:
         R.warn("the summary uses 'I' or 'my': reword it, unless the person wrote it themselves and wants to keep it")
     if short := [t for _, t in claims if len(t.split()) < 5]:
         R.warn(f"{len(short)} bullet(s) of only a few words ({', '.join(repr(t) for t in short[:3])}): join related ones, or ask for a detail")
+    from . import context
+    story = c.P.dir / context.FILE
+    skipped = {facts.fold(e["role"]) for e in (context.parse(story.read_text(encoding="utf-8")) if story.is_file() else []) if None in e.values()}
     for sec in ("experience", "volunteering"):
         for e in cv.get(sec) or []:
-            if sec == "experience" and not e.get("bullets"):
-                R.warn(f"nothing said about the job at {e.get('company')}: ask for one thing they did there")
             for x in data.entries(e):
+                if sec == "experience" and not x["bullets"] and facts.fold(e.get("company")) not in skipped:
+                    R.warn(f"nothing said about the job {x['title']} at {e.get('company')}: ask once for one thing they did there (skipped: write `- [skipped]` under it in context.md)")
                 if len(x["bullets"]) > 8:
                     R.warn(f"{len(x['bullets'])} bullets for {x['title']} at {e.get('company')}: keep the best 4 to 6")
     texts = [t.casefold() for _, t in claims]

@@ -18,7 +18,7 @@ chat message (`editing.md`).
 <Every choice made without asking, and the safer alternative.>
 
 ## CV gaps (from `CVB gaps`)
-- Shows about <before>% → <after>% of what <n> job ads ask for (your reading of <research file or ad>, not a score employers use).
+- Shows about <after>% of what <n> job ads ask for (your reading of <research file or ad>, not a score employers use).
 - How this field shortlists, if research found it ("NHS: scored on the application form; the CV supports it")
 - Fixed this time: <what moved it>
 - Still open, as questions: <most important first>
@@ -37,7 +37,6 @@ words than the CV, as the pair: the CV sentence and the passage it stands on, so
 
 ## Keywords (<source: job ad / research file>)
 - In CV: … · Supported, could be added: … (added / not added because …) · Gaps: … · Excluded by them: …
-- Coverage: <n>% now, <m>% possible with supported keywords
 
 ## Length
 <Pages vs the rule: 1 preferred, 2 maximum. If 3 pages (their choice after a warning): say it's above the recommended

@@ -181,7 +181,7 @@ def declined(P: data.Person) -> dict[str, str]:
     out = {facts.fold(k): "excluded_keywords" for k in P.profile.get("excluded_keywords") or []}
     for e in asked(P).values():
         name = facts.fold(e.get("about", ""))
-        if e.get("answer") == "no":
+        if e.get("answer") == "no" and not e.get("part"):
             out[name] = f"their answer of {e.get('date')}"
         elif e.get("answer") == "yes":
             out.pop(name, None)
@@ -189,10 +189,11 @@ def declined(P: data.Person) -> dict[str, str]:
 
 
 def answer(person: str, ids: list[str], what: str, note: str) -> int:
-    """Log an answer against the question. "no": never suggested again. "skip": stays open, not asked again. "yes": the note goes to answers.md."""
+    """Log an answer against the question. "no": never suggested again; with a note, only the part named in it ("no Oracle", when they do have SQL).
+    "skip": stays open, not asked again. "yes": the note goes to answers.md. The judgment in fit.yaml follows, so nothing is left contradicting the answer."""
     P = data.load(person)
     log, open_q = data.load_yaml(P.dir / ASKED, []) or [], data.load_yaml(P.dir / "output" / "questions.yaml", {}) or {}
-    today, rc = dt.date.today().isoformat(), 0
+    today, rc, doc = dt.date.today().isoformat(), 0, data.load_yaml(P.dir / FILE, {}) or {}
     if what == "yes" and not note.strip():
         print("✗ A yes needs what they said: cvb.py answer <person> <id> yes \"their words\"")
         return 2
@@ -202,19 +203,33 @@ def answer(person: str, ids: list[str], what: str, note: str) -> int:
             print(f"✗ No open question {i}. Open: {', '.join(open_q) or 'none'}")
             rc = 2
             continue
-        log.append({"id": i, "about": q["about"], "question": q["question"], "answer": what, "date": today, **({"note": note} if note else {})})
+        part = what == "no" and bool(note.strip())
+        log.append({"id": i, "about": q["about"], "question": q["question"], "answer": what, "date": today, **({"note": note} if note else {}), **({"part": True} if part else {})})
         ex = [k for k in P.profile.get("excluded_keywords") or [] if facts.fold(k) != facts.fold(q["about"])]
-        if what == "no" and q.get("requirement"):
+        if part:
+            ex.append(note.strip())
+        elif what == "no" and q.get("requirement"):
             ex.append(q["about"])
         if ex != (P.profile.get("excluded_keywords") or []):
             P.profile["excluded_keywords"] = ex
             data.dump_yaml(P.profile, P.dir / "profile.yaml")
         f = P.dir / "sources" / "answers.md"
         f.parent.mkdir(exist_ok=True)
-        line = {"yes": f"- {q['about']}: {note}", "no": f"- [no] {q['about']}" + (f" ({note})" if note else ""), "skip": f"- [skipped] {q['question']}"}[what]
+        line = {"yes": f"- {q['about']}: {note}", "no": f"- [no] {note.strip() if part else q['about']}", "skip": f"- [skipped] {q['question']}"}[what]
         with f.open("a", encoding="utf-8") as out:
             out.write(f"\n## {today}: gap review\n{line}\n")
-        print(f"✓ {i} {what}: {q['about']}" + (". It's in answers.md: use it on the CV, then run gaps again" if what == "yes" else ""))
+        for f in (doc.get("fits") or []) if q.get("requirement") else []:
+            for e in f.get("requirements") or []:
+                if facts.fold(e.get("name", "")) == facts.fold(q["about"]):
+                    if what == "no" and not part:
+                        e.clear()
+                        e.update(name=q["about"], status="declined")
+                    elif what != "skip":
+                        e["status"] = ""                       # judge it again with what they said
+        print(f"✓ {i} {what}: {note.strip() if part else q['about']}" + (". It's in answers.md: use it on the CV, then judge this requirement again" if what == "yes" else
+                                                                  ". Only that part is off the CV: judge the rest of the requirement again" if part else ""))
+    if doc:
+        (P.dir / FILE).write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True, width=110), encoding="utf-8")
     (P.dir / ASKED).write_text(yaml.safe_dump(log, sort_keys=False, allow_unicode=True, width=110), encoding="utf-8")
     return rc
 
@@ -300,7 +315,7 @@ def _worksheet(P: data.Person, rows: dict, todo: list[str]) -> None:
 def facts_for_review(P: data.Person, fm: dict) -> list[str]:
     """What can be counted, for the agent to weigh."""
     cv = P.cv
-    out = [f"Years in the jobs on the CV: {data.years_worked(cv)} (gaps don't count)"]
+    out = [f"Years in the jobs on the CV: {data.years_worked(cv)} (all of them, part-time ones too; gaps don't count)"]
     per = {str(r.get("title")): data.years_worked(cv, [str(r.get("title"))]) for e in cv.get("experience") or [] for r in data.roles(e)}
     out.append("Years by job title: " + ", ".join(f"{k} {v}" for k, v in per.items())) if per else None
     bullets = [p.text for p in content.pieces(cv, P.style) if p.kind == "bullet"]
