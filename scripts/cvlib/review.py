@@ -25,7 +25,7 @@ Everything the CV prints needs an entry in `review.yaml`, written by the agent a
 The meaning is the agent's call. What the program guards, so the call can't be careless or made up:
   - every line has an entry, and an edited line needs a new one (entries belong to the exact text, and to its job title);
   - every quote is word for word in a source that line cites (never a job ad), and shares a word with it; one bad quote stops the entry;
-  - title, employer and dates come from quotes about the same job, and every figure is in a quote, whole and with its unit;
+  - title, employer and dates come from quotes about the same job (a short name such as "Norvane" is enough: how it is written is the person's choice), and every figure is in a quote, whole and with its unit;
   - the rubric is complete, and contradicts nothing: "supported" with a `beyond:` or a "not-stated" is refused;
   - one quote can't be the only proof of more than three sentences, and one sentence can't stand under two jobs.
 The older word-matching (support.py) no longer decides anything: where it disagrees with a "supported", the build warns so a person looks.
@@ -172,7 +172,7 @@ def fact_problems(P: data.Person, r: dict, quotes: list[str]) -> list[str]:
         others = [o for o in others if o and not (set(facts.name_words(o)) & set(facts.name_words(str(place))))]
         household = str(place) == "Private household" or "(unpaid)" in str(name)
         plain = lambda miss: set(miss) <= facts.PLAIN_ROLES                                              # noqa: E731
-        together = [q for q in quotes if plain(facts.missing_words(str(name), q)) and not facts.missing_words(str(place), q)
+        together = [q for q in quotes if plain(facts.missing_words(str(name), q)) and facts.same_place(str(place), q)
                     and len(q) <= MAX_QUOTE and not any(not facts.missing_words(o, q) for o in others)]
         what = "title and employer" if r["kind"] == "job" else "degree and school"
         if not together and not household:

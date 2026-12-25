@@ -74,6 +74,8 @@ def date_in(value: str, text: str) -> bool:
     m = re.fullmatch(r"([A-Z][a-z]{2}) (" + YEAR + ")", value)
     if m and m[1] in ORDER:
         return (int(m[2]), ORDER[m[1]]) in months_in(text)
+    if not re.search(r"\d", value):                                      # "In progress"
+        return fold(value) in fold(text)
     return bool(ys := years_in(value)) and ys <= years_in(text)          # "Expected 2027", "2019 (distance learning)"
 
 
@@ -257,6 +259,24 @@ def missing_words(name: str, text: str) -> list[str]:
         if short in name_words(text) and all(any(key(x) == key(w) for w in name_words(name)) for x in full.split()):
             out = [w for w in out if key(w) not in {key(x) for x in full.split()}]
     return out
+
+
+# First words that many organisations share: on their own they don't say which one it is.
+SHARED = set("university college school academy institute bank hotel hospital clinic royal national international global general first new old north south east west great city st saint al el "
+             "group company studio restaurant cafe the united american british egyptian arab european central public private green blue red golden star best home".split())
+
+
+def same_place(name: str, text: str) -> bool:
+    """Does the text name this employer or school, in full or the short way people say it: "Norvane" for Norvane Digital Delivery Centre, "NHS" for National Health Service?"""
+    miss, words = set(missing_words(name, text)), name_words(name)
+    if not miss:
+        return True
+    lead = next((n for n, w in enumerate(words) if w not in SHARED), len(words)) + 1                 # up to and with the first word that is really its own
+    if len(words) >= lead and not miss & set(words[:lead]):
+        return True
+    capitals = "".join(w[0] for w in re.findall(r"[^\W\d_]+", name) if w[0].isupper())
+    short = {w for w in re.findall(r"\b[A-Z][A-Z&]+\b", name)} | ({capitals} if len(capitals) >= 3 else set())
+    return any(re.search(r"(?<!\w)" + re.escape(w) + r"(?!\w)", str(text)) for w in short)
 
 
 def protected_in(term: str, text: str) -> bool:
