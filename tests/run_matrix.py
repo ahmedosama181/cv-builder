@@ -2019,11 +2019,12 @@ def t_setup1():
     sb = Sandbox("SETUP1-lock", fresh_cache=True)
     sb.cache.mkdir(parents=True)
     (sb.cache / "setup.lock").write_text(str(os.getpid()))                      # this test's own process: alive
+    from cvlib import env
     r = sb.cvb("setup", "--yes")
-    assert r.returncode == 8 and "already running" in out(r) and (sb.cache / "setup.lock").exists(), out(r)
+    assert env.alive(os.getpid()) and r.returncode == 8 and "already running" in out(r) and (sb.cache / "setup.lock").exists(), out(r)
     from cvlib import env
     (sb.cache / "setup.lock").write_text("999999")
-    assert sys.platform == "win32" or env.running_setup(sb.cache / "setup.lock") is None, "a dead process must not block setup"
+    assert env.running_setup(sb.cache / "setup.lock") is None, "a dead process must not block setup"
     os.utime(sb.cache / "setup.lock", (0, 0))
     assert env.running_setup(sb.cache / "setup.lock") is None, "nor one from long ago"
     (sb.home / "cv-data").mkdir()

@@ -212,14 +212,28 @@ def running_setup(lock: Path) -> int | None:
         return None
     if age > 40:                                       # longer than pip may take: it was killed
         return None
-    if sys.platform != "win32":
-        try:
-            os.kill(pid, 0)                            # sends nothing: it only asks whether that process is alive
-        except ProcessLookupError:
-            return None
-        except PermissionError:
-            pass
-    return int(age)
+    return int(age) if alive(pid) else None
+
+
+def alive(pid: int) -> bool:
+    if sys.platform == "win32":                        # os.kill would end the process there, not ask about it
+        import ctypes
+        k = ctypes.windll.kernel32
+        k.OpenProcess.restype = ctypes.c_void_p
+        h = k.OpenProcess(0x1000, False, pid)          # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ok = k.GetExitCodeProcess(ctypes.c_void_p(h), ctypes.byref(code))
+        k.CloseHandle(ctypes.c_void_p(h))
+        return bool(ok) and code.value == 259          # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)                                # sends nothing: it only asks whether that process is alive
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass
+    return True
 
 
 def install() -> int:
