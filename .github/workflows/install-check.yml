@@ -44,7 +44,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           npm install -g @anthropic-ai/claude-code
-          claude $(grep -m1 '^/plugin install ' README.md | tr -d '/')
+          claude $(grep -m1 '^/plugin install ' README.md | sed 's|^/||')
           claude plugin list | tee plugins.txt
           grep -q "cv-builder@cv-builder" plugins.txt
           grep -q "Version: $(cat VERSION)" plugins.txt
