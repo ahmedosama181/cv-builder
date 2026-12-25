@@ -86,7 +86,7 @@ jobs:
         run: python tests/test_update.py
       - if: steps.what.outputs.full == 'true'
         name: Main tests
-        run: python tests/run_matrix.py
+        run: python tests/run_matrix.py --jobs 3
       - if: steps.what.outputs.full == 'true'
         name: Benchmark
         run: python benchmarks/run.py

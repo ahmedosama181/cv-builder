@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import json
+import multiprocessing
 import os
 import platform
 import re
@@ -20,7 +21,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import pdfplumber
@@ -359,8 +360,9 @@ def main(argv) -> int:
     with tempfile.TemporaryDirectory(prefix="cvb-bench-") as td:
         skill = Skill(Path(td))
         os.environ["CV_DATA_ROOT"] = str(skill.data)
-        with ThreadPoolExecutor(4) as pool:
-            people = dict(zip(PEOPLE, pool.map(lambda who: one(skill, who), PEOPLE)))
+        # Processes, not threads: PDFium must not be used by two threads at once, and crashes now and then when it is.
+        with ProcessPoolExecutor(4, mp_context=multiprocessing.get_context("spawn")) as pool:
+            people = dict(zip(PEOPLE, pool.map(one, [skill] * len(PEOPLE), PEOPLE)))
     bad = {w: r for w, r in people.items() if not r["built"]}
     for w, r in bad.items():
         print(f"✗ {w}: did not build\n{r['error']}")
