@@ -2497,6 +2497,37 @@ def STYLE():
     return data.style_defaults()
 
 
+@test("SHORT1", 1, "How a company name is written is the person's choice: short or full never stops a build, another company does; a certificate in progress is proven by those words")
+def t_short1():
+    from cvlib import facts
+    assert facts.date_in("In progress", "CFI course: in progress.") and not facts.date_in("In progress", "CFI course, 2024")
+    same = [("Norvane Digital Delivery Centre (NDDC)", "Consultant at Norvane since 2024"), ("Norvane Digital Delivery Centre (NDDC)", "Consultant, NDDC"), ("Norvane", "Norvane Digital, Leeds"),
+            ("National Health Service", "Nurse, NHS, Leeds"), ("Al Rawabi Construction Company", "Engineer at Al Rawabi"), ("University of Leeds", "University of Leeds, 2019")]
+    other = [("University of Leeds", "University of York, 2019"), ("Bank of Egypt", "Bank of Cyprus"), ("Al Rawabi Construction", "Al Noor Construction"), ("Vandermeer Holdings", "Norvane Digital"), ("National Grid", "National Express")]
+    assert not (bad := [x for x in same if not facts.same_place(*x)]), bad
+    assert not (bad := [x for x in other if facts.same_place(*x)]), bad
+    sb = Sandbox("SHORT1-names")
+    sb.ensure_tools()
+    d, cv = netdev(sb)
+    cv["certifications"] = [{"name": "Azure Fundamentals", "date": "In progress", "src": "cv"}]
+    f = d / "sources" / "cv.txt"
+    papers = NETDEV.replace("TBC Bank, Leeds", "Kestrel, Leeds") + "Azure Fundamentals: in progress\n"
+    f.write_text(papers, encoding="utf-8")
+    for name, says in (("Kestrel", False), ("Kestrel Technology Centre (Leeds Hub)", True)):
+        cv["experience"][0]["company"] = name
+        save_cv(d, cv)
+        r = sb.cvb("build", "netdev")
+        assert r.returncode == 0 and ("it's the person's choice" in r.stdout) == says, (name, out(r))
+    f.write_text(papers + "The employer is Kestrel Technology Centre (Leeds Hub)\n", encoding="utf-8")
+    r = sb.cvb("build", "netdev")
+    assert r.returncode == 0 and "person's choice" not in r.stdout, "once they said it, it isn't mentioned again: " + out(r)
+    cv["experience"][0]["company"] = "Vandermeer Holdings"
+    save_cv(d, cv)
+    r = sb.cvb("build", "netdev")
+    assert r.returncode == 1 and "employer 'Vandermeer Holdings' is not supported by any source" in r.stdout, "another company is a false fact, not a way of writing: " + out(r)
+    return "short and full names both build; a longer name than the papers' is mentioned once as a question; another company is refused"
+
+
 @test("SKILL1", 1, "A skill they turned down never prints; a skill they described in other words prints with the quote")
 def t_skill1():
     sb = Sandbox("SKILL1-declined")

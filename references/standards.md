@@ -89,7 +89,7 @@ Fix what you find. Tell the person the two or three things that matter most, not
        - {source: cv, quote: "Data Analyst, Larkmoor Logistics Ltd, Nottingham Feb 2023 - Present"}
    ```
    - A **job or degree** needs one quote (up to 420 characters, it may run over several lines) with title and employer, or degree and school, together, and naming no other one. Its dates may come from a
-     second quote about the same job. If no such lines exist, ask the person and log the answer in one line. Don't piece it together.
+     second quote about the same job. A short name beside the title ("Norvane") is enough: whether the CV prints the short or the full name is the person's choice, so ask once and never force it. If no such lines exist, ask the person and log the answer in one line. Don't piece it together.
    - **Headline and skills:** quote what shows each part. A skill they described in other words ("trained three new starters" → Mentoring) takes a quote with `for: Mentoring`.
 4. **Sentences:**
    ```yaml

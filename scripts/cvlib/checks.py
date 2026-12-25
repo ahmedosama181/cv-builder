@@ -303,6 +303,9 @@ def _names(c: Check) -> None:
             continue
         if not missing:
             continue
+        if kind in ("employer", "school") and facts.same_place(val, c.all_src):
+            c.R.warn(f"the CV prints '{val}', and their papers write this {kind} in a shorter way. Both are fine, it's the person's choice: ask once how they want it, and log the answer in answers.md")
+            continue
         msg = (f"{label.get(kind, kind)} '{val}' is not supported by any source (not found: {missing}); "
                "log it in answers.md if the person said it, or fix it")
         known = len(missing) < len(facts.name_words(val))
