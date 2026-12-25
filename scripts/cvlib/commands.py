@@ -23,7 +23,7 @@ def dispatch(cmd: str, args: list[str]) -> int:
             a = ap.parse_args(args)
             from . import profiles
             return profiles.new(a.person, a.name, a.self, a.replace_default)
-        if cmd in ("status", "summary", "audit", "diff", "build", "export", "style", "match", "onboard", "context", "review"):
+        if cmd in ("status", "summary", "audit", "diff", "build", "export", "style", "match", "onboard", "context", "review", "leftout"):
             ap.add_argument("person")
             if cmd == "match":
                 ap.add_argument("keywords_file")
@@ -64,6 +64,9 @@ def dispatch(cmd: str, args: list[str]) -> int:
             if cmd == "review":
                 from . import review
                 return review.command(a.person, a.variant, a.tidy)
+            if cmd == "leftout":
+                from . import evidence
+                return evidence.show_left_out(a.person, a.variant)
             if cmd == "audit":
                 from . import evidence
                 return evidence.audit(a.person, a.variant)

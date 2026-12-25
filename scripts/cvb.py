@@ -20,6 +20,7 @@ environment that `setup` creates, so the user's own Python packages are never to
   extract <person> <file>...     copy materials into sources/ and extract their text
   context <person>               the story behind each role: what's answered, what to ask (saved in context.md)
   review <person> [--variant v] [--tidy]   list the sentences that need a meaning review and add empty entries to review.yaml
+  leftout <person> [--variant v] what their own papers say and the CV doesn't: show it before they approve
   audit <person> [--variant v]   every sentence, its meaning review, and the closest passage in the person's own material
   build <person> [--variant v] [--dry-run]   compile, check, save a new version (dry run: measure only)
   match <person> <keywords-file> [--variant v]   keyword coverage: in CV / supported / gap

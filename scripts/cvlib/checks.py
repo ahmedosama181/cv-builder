@@ -466,6 +466,8 @@ def _meaning(c: Check) -> None:
     if flagged:
         R.warn(f"{len(flagged)} sentence(s) say things in words the person never used. Check each one (cvb.py audit) and fix, ask or cut: "
                + " | ".join(f"\"{r['text'][:70]}\" ({', '.join(r['new'][:4])})" for r in flagged[:5]))
+    if n := len(evidence.left_out(c.P)):
+        R.lines.append(f"• left out: {n} line(s) of their own papers are not on the CV (cvb.py leftout {c.P.slug}{' --variant ' + c.P.variant if c.P.variant else ''})")
     if context.places(c.cv):
         R.lines.append(f"• context: {context.line(c.P)}")
 

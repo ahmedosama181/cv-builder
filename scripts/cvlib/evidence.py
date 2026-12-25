@@ -171,3 +171,38 @@ def audit(person: str, variant: str | None) -> int:
     if not (refused or look):
         print(f"All {len(units)} sentences use words from the sources they cite. Meaning is judged in review.yaml, not by this list.")
     return 0
+
+
+def left_out(P: data.Person) -> list[tuple[str, str, list[str]]]:
+    """[(file, line, its words that the CV doesn't have)]: what the person's own papers say and the CV doesn't. Answers and stories are not papers."""
+    from . import content, support
+    printed = support.keys(" ".join(p.text for p in content.pieces(P.cv, P.style)))
+    out, seen = [], set()
+    for f in own_sources(P):
+        if f.name in ("answers.md", "context.md", "facts.md"):
+            continue
+        for line in evidence_text(f).splitlines():
+            t = norm(line.strip(" -*•·|\t#"))
+            if t.startswith("Addresses behind the words"):
+                break
+            words = [w for w in content_words(t) if support.key(w) not in printed]
+            k = " ".join(t.casefold().split())
+            if len(t.split()) < 2 or t.startswith("<!--") or re.search(r"@|\+?\d[\d ]{8,}", t) or k in seen or not words:
+                continue
+            seen.add(k)
+            if len(words) >= 0.4 * max(len(content_words(t)), 1):
+                out.append((f.name, t, words))
+    return out
+
+
+def show_left_out(person: str, variant: str | None) -> int:
+    P = data.load(person, variant)
+    rows = left_out(P)
+    if not rows:
+        print("Everything in their own papers is on the CV, in some form.")
+        return 0
+    print(f"{len(rows)} line(s) of {person}'s own papers are not on this CV. Show the person the ones that matter, with why each was left out, before they approve it.\n"
+          "Good reasons: they asked for it, it's old, it repeats something, it doesn't help for this job. \"It was forgotten\" is not one.\n")
+    for name, t, words in rows:
+        print(f"• {t[:200]}\n    ({name}; not on the CV: {', '.join(words[:8])})")
+    return 0
