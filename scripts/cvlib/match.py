@@ -25,7 +25,14 @@ def front_matter(p: Path) -> dict:
     t = re.sub(r"^<!--.*?-->\s*", "", t, flags=re.S)
     if not t.startswith("---"):
         return {}
-    return yaml.safe_load(t.split("---", 2)[1]) or {}
+    try:
+        fm = yaml.safe_load(t.split("---", 2)[1])
+    except yaml.YAMLError as e:
+        if re.search(r"^(?:keywords|requirements)\s*:", t, re.M):              # a market file with a slip in it, not notes that happen to start with a line
+            mark = getattr(e, "problem_mark", None)
+            raise data.DataError(f"the front matter of {p.name} is not valid YAML" + (f" (line {mark.line + 2})" if mark else "") + f": {getattr(e, 'problem', e)}. Usually a missing bracket or quote") from None
+        return {}
+    return fm if isinstance(fm, dict) else {}
 
 
 def has(hay: str, kw: str) -> bool:

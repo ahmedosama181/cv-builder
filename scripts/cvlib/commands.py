@@ -121,5 +121,11 @@ def dispatch(cmd: str, args: list[str]) -> int:
     except data.DataError as e:
         print(f"✗ {e}")
         return 1
+    except PermissionError as e:
+        print(f"✗ {e.filename} can't be written: is it open in another program? Close it and try again. Nothing else was changed.")
+        return 1
+    except OSError as e:
+        print(f"✗ {e.filename or 'A file'}: {e.strerror or e}. Fix that and try again")
+        return 1
     print(f"✗ Unknown command '{cmd}'. Run: cvb.py help")
     return 2

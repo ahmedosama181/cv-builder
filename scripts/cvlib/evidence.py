@@ -48,6 +48,15 @@ def needed(P: data.Person) -> list[tuple[str, str]]:
     if not _text(m.get("location")):
         out.append(("city and country", "Which city and country do you live in? (No street address.)"))
 
+    for s in ("experience", "volunteering"):
+        for e in cv.get(s) or []:
+            if not _text(e.get("company")):
+                out.append((f"employer: {_text(data.roles(e)[0].get('title')) or 'a job'}", f"Who did you work for as {_text(data.roles(e)[0].get('title')) or 'the job without an employer'}? For your own or informal work, 'Self-employed' is fine."))
+    for e in cv.get("education") or []:
+        if bool(_text(e.get("degree"))) != bool(_text(e.get("school"))):
+            out.append((f"{'school' if _text(e.get('degree')) else 'name'} of a course: {_text(e.get('degree') or e.get('school'))}", f"{'Where did you study' if _text(e.get('degree')) else 'What did you study at'} {_text(e.get('degree') or e.get('school'))}?"))
+    if m and not _text(m.get("headline")):
+        out.append(("headline", "(Not a question for the person: write the headline, the job title and field under the name)"))
     jobs = [e for s in ("experience", "volunteering") for e in cv.get(s) or [] if _text(e.get("company"))]
     projects = [p for p in cv.get("projects") or [] if _text(p.get("name"))]
     education = [e for e in cv.get("education") or [] if _text(e.get("degree")) and _text(e.get("school"))]

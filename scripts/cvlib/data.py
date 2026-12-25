@@ -75,6 +75,7 @@ def deep_merge(base: dict, over: dict) -> dict:
 
 
 LISTS_OF_ITEMS = ("experience", "volunteering", "projects", "education", "certifications", "skills", "awards", "publications", "additional")
+MUST = {"projects": ("name",), "skills": ("group", "items"), "certifications": ("name",), "awards": ("text",), "publications": ("text",), "additional": ("text",)}
 HOW = {"bullets": "- {src: ans, text: \"Verb-first sentence.\"}", "roles": "- {title: Job Title, start: Mar 2022, end: Present}"}
 
 
@@ -102,6 +103,9 @@ def shape_problems(cv) -> list[str]:
             if not isinstance(e, dict):
                 out.append(f"{sec}[{i}] is plain text ({show(e)}). Each item needs its fields, such as `- {{src: ans, text: \"…\"}}`")
                 continue
+            for need in MUST.get(sec, ()):
+                if not str(e.get(need) or "").strip():
+                    out.append(f"{sec}[{i}] has no `{need}:`" + (f" ({show(e.get(MUST[sec][0]))})" if need != MUST[sec][0] and e.get(MUST[sec][0]) else ""))
             for sub in ("bullets", "roles"):
                 subs = e.get(sub)
                 if subs in (None, ""):

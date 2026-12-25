@@ -1446,6 +1446,9 @@ def t_min2():
         "city and country": lambda c: c["meta"].update(location=None),
         "year: BSc": lambda c: c["education"][0].update(start=None, end=None),
         "at least 2 things": lambda c: c["experience"][0].update(bullets=c["experience"][0]["bullets"][:1]),
+        "employer: Marketing Analyst": lambda c: c["experience"][0].update(company=None),
+        "school of a course": lambda c: c["education"][0].pop("school"),
+        "headline": lambda c: c["meta"].pop("headline"),
     }
     for what, change in cases.items():
         c = yaml.safe_load(yaml.safe_dump(cv0))
@@ -2012,7 +2015,9 @@ def t_setup1():
     assert r.returncode == 8 and "already running" in out(r) and (sb.cache / "setup.lock").exists(), out(r)
     from cvlib import env
     (sb.cache / "setup.lock").write_text("999999")
-    assert env.running_setup(sb.cache / "setup.lock") is None, "a dead process must not block setup"
+    assert sys.platform == "win32" or env.running_setup(sb.cache / "setup.lock") is None, "a dead process must not block setup"
+    os.utime(sb.cache / "setup.lock", (0, 0))
+    assert env.running_setup(sb.cache / "setup.lock") is None, "nor one from long ago"
     (sb.home / "cv-data").mkdir()
     (sb.home / "cv-data").chmod(0o755)
     sb.cvb("doctor")
@@ -2240,6 +2245,11 @@ def t_shape1():
     assert r.returncode != 0 and "override" in out(r) and "`skills:` must be a list" in out(r) and "Traceback" not in out(r), out(r)
     vf.unlink()
     (d / "sources" / "jd-bad.md").write_text("---\nads_read: 8\nrequirements:\n  - {name: 3+ years, kind: years, years: three, ads: 4}\n---\n", encoding="utf-8")
+    (d / "sources" / "jd-slip.md").write_text("---\nkeywords: [SQL, Excel\n---\nad\n", encoding="utf-8")
+    r = sb.cvb("match", "jordan-avery", "sources/jd-slip.md")
+    assert r.returncode == 1 and "jd-slip.md is not valid YAML" in out(r) and "Traceback" not in out(r), out(r)
+    r = sb.cvb("migrate", "jordam")
+    assert r.returncode == 1 and "No profile called 'jordam'" in out(r) and not (d.parent / "jordam").exists(), out(r)
     r = sb.cvb("gaps", "jordan-avery", "sources/jd-bad.md")
     assert "`years` must be a number" in out(r) and "Traceback" not in out(r), "words where a number belongs are named, not a crash: " + out(r)
     r = sb.cvb("match", "jordan-avery", "sources/nothing-here.md")

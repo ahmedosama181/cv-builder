@@ -337,6 +337,10 @@ def migrate(target: str) -> int:
     rc = 0
     for p in ppl:
         d = paths.person_dir(p)
+        if not (d / "profile.yaml").is_file():
+            print(f"✗ No profile called '{p}'. Existing: {', '.join(data.list_people()) or 'none'}")
+            rc = 1
+            continue
         prof = data.load_yaml(d / "profile.yaml", {}) or {}
         schema = int(prof.get("schema", 1))
         if schema >= paths.SCHEMA:

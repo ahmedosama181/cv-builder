@@ -507,6 +507,19 @@ def _photo(doc, photo: Path, box: tuple) -> None:
     inline.getparent().replace(inline, anchor)
 
 
+def _latin_only(ttf: Path) -> bytes:
+    """The font with the letters of European languages, so the file can still be edited but stays small: some application forms limit uploads to a few hundred KB."""
+    from fontTools import subset
+    opts = subset.Options(layout_features=["*"], name_IDs=["*"], notdef_outline=True, hinting=False, recalc_timestamp=False)
+    f = subset.load_font(str(ttf), opts)
+    s = subset.Subsetter(opts)
+    s.populate(unicodes=[*range(0x20, 0x250), *range(0x2010, 0x2028), 0x2030, 0x20AC, 0x2122, 0x2190, 0x2192, 0x2212, 0x2248, 0x2264, 0x2265, 0x00AD, 0xFB01, 0xFB02])
+    s.subset(f)
+    out = io.BytesIO()
+    f.save(out)
+    return out.getvalue()
+
+
 def _embed_fonts(doc, font: str, used: set[tuple[bool, bool]]) -> None:
     """Put the fonts in the file (as Word's own "Embed fonts" does), so it looks the same where they aren't installed."""
     pkg = doc.part.package
@@ -516,7 +529,7 @@ def _embed_fonts(doc, font: str, used: set[tuple[bool, bool]]) -> None:
     tags = ""
     for n, style in enumerate(sorted(used), 1):
         file, tag = names[style]
-        body = bytearray((paths.ASSETS / "fonts" / f"{FONT_FILES[font]}-{file}.ttf").read_bytes())
+        body = bytearray(_latin_only(paths.ASSETS / "fonts" / f"{FONT_FILES[font]}-{file}.ttf"))
         guid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"cv-builder/{font}-{file}")).upper()
         mask = bytes.fromhex(guid.replace("-", ""))[::-1]
         for i in range(32):

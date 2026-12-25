@@ -341,8 +341,8 @@ def gaps(person: str, market_file: str | None, variant: str | None) -> int:
         return 2
     try:
         fm = front_matter(f)
-    except yaml.YAMLError as e:
-        print(f"✗ The front matter of {f.name} is not valid YAML: {str(e).splitlines()[0]}. Fix it first; nothing was judged.")
+    except data.DataError as e:
+        print(f"✗ {e}. Fix it first; nothing was judged.")
         return 2
     head = f.read_text(encoding="utf-8", errors="ignore")[:4000]
     if not isinstance(fm, dict) or not (fm.get("requirements") or fm.get("keywords")):
