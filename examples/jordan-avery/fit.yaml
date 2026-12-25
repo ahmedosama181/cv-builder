@@ -1,0 +1,26 @@
+fits:
+- market: jd-sample-market-senior-marketing-analyst.md
+  requirements:
+  - {name: SQL, status: shown, quote: Built a customer segmentation in SQL and Python}
+  - {name: Python, status: shown, quote: Built a customer segmentation in SQL and Python}
+  - name: Google Analytics 4
+    status: listed
+    quote: Google Analytics 4, Looker Studio
+    question: What do you use Google Analytics 4 for in the weekly campaign report?
+  - {name: Tableau, status: declined}
+  - {name: Looker Studio, status: listed, quote: 'Google Analytics 4, Looker Studio', question: 'Have you built a report or dashboard in Looker Studio that someone uses?'}
+  - {name: A/B testing, status: shown, quote: Ran A/B tests on subject lines}
+  - {name: marketing attribution, status: unknown, question: 'Have you worked out which campaigns or channels led to sales? What did you do, and who used it?'}
+  - name: stakeholder management
+    status: partly
+    quote: Own weekly campaign reporting for the email and paid social teams
+    missing: it says who gets the report, not how you agree with them what goes in it
+    question: How do you decide with the email and paid social teams what the weekly report should show?
+  - {name: 4+ years of experience, status: shown, quote: 'Marketing Analyst | Brightwater Retail Group', jobs: [Marketing Analyst, Junior Data Analyst]}
+  - {name: "Bachelor's degree", status: shown, quote: BSc Economics}
+  - {name: Google Analytics certification, status: unknown, question: 'Do you hold a Google Analytics certificate?'}
+  notes:
+  - area: Impact
+    problem: only one of five bullets says what changed
+    fix: say what the marketing teams did with the weekly report
+    question: What did the teams change because of your weekly report?

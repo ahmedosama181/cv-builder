@@ -27,12 +27,12 @@ make the third one safe.
 
 **The estimate is always theirs.** Never pick a date yourself, never move one to hide a gap, and never print one they haven't confirmed.
 
-**Keep asking until the must-haves are there.** At most 4 questions a round, and say why the question matters. If they skip one, leave it for the next round,
+**Keep asking until the must-haves are there.** Say why the question matters. If they skip one, leave it for the next round,
 ask it a different way, and offer an easier version:
 
 | They say | Try |
 |---|---|
-| "I don't know what to write" | Offer 5–6 typical tasks for that job to tick. Only what they tick counts |
+| "I don't know what to write" | List 5–6 typical tasks for that job in chat: "which of these did you do?" Only what they name counts |
 | "I have no experience" | Studies, projects, volunteering, helping in a family business, caring for someone, clubs, sports, things they made or fixed |
 | "I don't want to give my phone" | Email alone is enough |
 | "Just build it" | If the must-haves are there, build. If not: "Two more answers and I can: …" |
@@ -64,40 +64,48 @@ Inside those limits, don't work like a form. Be the sharp, honest adviser they'd
 
 Mark your own ideas as ideas ("I suggest…"), and facts as theirs. Suggestions are free. Facts need a source.
 
-## 4. Fresh-eyes audit (before you show the text)
-1. **Facts:** the meaning review below. Then run `CVB audit <person>` and read what it shows: your review beside every sentence, and a word-match hint
-   (✗ = its words aren't in its sources) that is only there to make you look twice.
-2. **The wording:** does each bullet sound like the field, or like a diary? Lift plain phrases without adding facts
-   (`writing-rules.md` → Plain words in, professional words out) and join bullets that are only a few words long.
-3. **The outsider:** would someone from another industry know what each piece of work was, who relied on it and why it mattered
-   (`context.md`)?
-4. **The six-second look:** reading only the headline, titles, employers and bold words, is it clear what they do and why they fit?
-5. **The hiring manager:** for each top requirement of the role, where is the proof? What would they doubt or ask about?
-6. **The person:** could they explain every line in an interview without notes?
+## 4. Fresh eyes (before you show the text)
+1. **Facts:** the meaning review below. `CVB audit <person>` shows each sentence beside its closest passage, with a word-match hint that is only there to make you look twice.
+2. **What's missing:** `CVB leftout <person>`. "Forgotten" is not a reason to leave something out.
+3. **The wording:** the field's words, or a diary's? Lift plain phrases without adding facts (`writing-rules.md` → Plain words in).
+4. **The outsider:** would someone from another industry know what each piece of work was, and why it mattered?
+5. **Six seconds:** reading only the headline, titles, employers and bold words, is it clear what they do and why they fit?
+6. **The hiring manager:** for each top requirement, where is the proof? What would they doubt?
+7. **The person:** could they explain every line in an interview without notes?
 
-Fix what you find. Tell the person about the two or three things that matter most, not everything.
+Fix what you find. Tell the person the two or three things that matter most, not everything.
 
-## 5. Meaning review (every sentence, every build)
-The build needs `review.yaml` to hold a complete judgment of every sentence on the CV. It is your judgment, by meaning; the build only checks it is complete and anchored.
-1. `CVB review <person>` lists the sentences with no review yet (new, or edited since), the closest passages of their material, and adds empty entries.
-2. **Best: a fresh pair of eyes.** If you can start a subagent, give it only the list of sentences and the person's source files (not your reasoning, not the profile
-   goals) and ask it to fill in the entries with this rubric. Set `reviewed_by: fresh-agent`. Otherwise do it yourself as a separate pass, slowly, and set `same-agent`:
-   the report will say so.
-3. For each sentence:
+## 5. Meaning review (every line, every build)
+`review.yaml` holds your judgment of everything the CV prints. The judgment is yours, by meaning; the build only checks that it is complete, quoted and about the right job.
+1. `CVB review <person> [--variant v]` lists what has no judgment yet (new, or edited since), the closest passages, and adds empty entries.
+2. **Best: a fresh pair of eyes.** If you can start a subagent, give it only those lines and the person's source files, not your reasoning, and ask it to fill in the entries with this
+   rubric: `reviewed_by: fresh-agent`. Otherwise do it yourself as a separate, slow pass: `same-agent`, and the report says so. Entries added to a finished review have their own `by:`.
+3. **Facts** (jobs, degrees, certificates, headline, skills, languages, projects, earlier career):
    ```yaml
-   - sentence: "Built a customer segmentation in SQL and Python that a CRM team of 6 now uses for every send."   # exactly as on the CV
+   - fact: "Data Analyst | Larkmoor Logistics Ltd | Feb 2023 – Present"      # exactly as printed by `CVB review`
+     verdict: supported          # supported | stretched | unsupported
+     beyond: ""
+     evidence:
+       - {source: cv, quote: "Data Analyst, Larkmoor Logistics Ltd, Nottingham Feb 2023 - Present"}
+   ```
+   - A **job or degree** needs one quote (up to 420 characters, it may run over several lines) with title and employer, or degree and school, together, and naming no other one. Its dates may come from a
+     second quote about the same job. If no such lines exist, ask the person and log the answer in one line. Don't piece it together.
+   - **Headline and skills:** quote what shows each part. A skill they described in other words ("trained three new starters" → Mentoring) takes a quote with `for: Mentoring`.
+4. **Sentences:**
+   ```yaml
+   - sentence: "Built a customer segmentation in SQL and Python that a CRM team of 6 now uses for every send."
      role: Data Analyst        # only when the employer has several job titles: the one the CV prints it under
-     verdict: supported        # supported | stretched (goes beyond what they said) | unsupported (they never said it)
-     who: matches              # matches | not-stated: does the evidence say THEY did it, and in that role?
+     verdict: supported
+     who: matches              # matches | not-stated | none-claimed: did THEY do it, in that role, or was it the team?
      scope: matches            # matches | not-stated | none-claimed: how much / many / often / long
      result: matches           # matches | not-stated | none-claimed: what changed because of it
-     beyond: ""                # what the sentence says that the evidence doesn't. Empty only when supported
+     beyond: ""                # what it says that the evidence doesn't. Empty only when supported
      evidence:
        - {source: ans, quote: "The segmentation is used by a CRM team of 6 people."}   # word for word, from a source this sentence cites
    ```
-   `source: cv.yaml` may be used for job titles, employers, schools and dates (the quote is a line printed by `CVB review`), for example for "four years in retail".
-4. `supported` means every part of the sentence is in the evidence. If any part isn't, it's `stretched` and it stays out of the CV. Never mark `supported` to get a build through.
-5. The build refuses: a sentence with no review; `stretched` or `unsupported`; a quote that isn't in a cited source (or is from a job ad); a quote that shares no word with the
-   sentence; a `supported` with something in `beyond` or a "not-stated"; a quote that vouches for more than three sentences; the same sentence under
-   two jobs or two titles (one review covers one place: say what was different, or keep it once).
-6. Editing a sentence, or moving it to another job title, needs a new review of it. Text that is unchanged keeps its review, in every version of the CV.
+   - **Every figure must stand in a quote**, whole and with its unit: "12%" isn't proven by "12 campaigns". Words count ("three new starters" proves 3), and years of experience may come from the job dates.
+   - `source: cv.yaml` (the job and degree lines `CVB review` prints) only backs what the **summary** says about jobs and studies.
+5. `supported` means every part is in the evidence. If any part isn't, it's `stretched` and stays out. Never mark `supported` to get a build through.
+6. The build refuses: a line with no judgment; `stretched` or `unsupported`; any quote that isn't word for word in a cited source, even beside a good one; no quote about this line; a job pieced together from
+   different places; a figure no quote states; `supported` with something in `beyond` or a "not-stated"; one quote as the only proof of more than three sentences; one sentence under two jobs or titles.
+7. Editing a line, or moving it to another job title, needs a new judgment. Unchanged text keeps its own, in every version of the CV.

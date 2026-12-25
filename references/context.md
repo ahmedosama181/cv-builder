@@ -1,29 +1,33 @@
 # The story behind the work
 
 A recruiter reads "Cut nightly settlement job from 3 hours to 40 minutes" and thinks: good number, but what is that job, who needed it, and so what?
-So before writing any bullet, find out three things for each role and each key piece of work:
+So before writing any bullet, find out for each role:
 
-1. **What was it?** The system, product, report or service, in plain words.
-2. **Who relied on it?** A team, client, customers or users.
-3. **What changed for them or the business** because of this person's work?
+1. **What was the work?** The main piece of it, in plain words; for many jobs, what a normal day looked like and what they were trusted with.
+2. **Who relied on it?** A team, clients, customers, patients, guests.
+3. **What changed for them** because of this person's work?
+4. **What was their own part,** and who else worked on it? Without this, a team's result gets printed as one person's.
 
-## Ask once, one batch per role
-1. Run `CVB context <person>`. It shows what is already answered, which roles are new, and what was skipped. Ask only about the new ones.
-2. Read their material first. If the old CV or LinkedIn already answers a part, write it in and ask only for the rest.
-3. Send **one message per role** with its questions together, newest role first. Never one question at a time. Open text works best here, because
-   options would put words in their mouth. Say that rough notes are fine and that "skip" is fine:
+## Ask once, the latest jobs in one message
+1. Run `CVB context <person>`. It shows what is answered, which roles are new, and what was skipped. Ask only about the new ones.
+2. Read their material first. If it already answers a part, write that in and ask only for the rest.
+3. **One message for the latest three jobs together**, newest first, with a last line for all the older ones. Open text, because options would put words in
+   their mouth. Fit the words to the job:
 
-   > **Larkmoor Logistics (2023 to now).** You wrote "Cut nightly delivery job from 3 hours to 40 minutes".
-   > 1. What does that job do, in plain words?
-   > 2. Who uses the result?
-   > 3. What could they do once it ran faster?
+   > Short notes are fine, and "skip" is fine. Please leave out client names.
    >
-   > Rough notes are fine. Leave out client names. "Skip" is fine too.
+   > **Larkmoor Logistics (2023 to now).** You wrote "Cut nightly delivery job from 3 hours to 40 minutes". What does that job do, who uses the result, and
+   > what could they do once it ran faster? Was that you alone?
+   >
+   > **Fennimore, Junior Analyst (2020 to 2023).** What was your main work there, who used it, and what got better because of it?
+   >
+   > **Fennimore, shop assistant.** What did a normal day look like, and what were you trusted with?
+   >
+   > **Anything before that** you're proud of?
 
-4. Two or three pieces of work for the latest role, one for earlier ones. For roles of a few months or more than 10 years ago, one line is enough.
-   **Long careers:** full questions for the latest 3 roles only. For all the older ones send a single combined message ("Anything you remember about who used
-   your work and what it changed, in the older roles?"). `CVB context` prints that split. Mark the ones they don't mention `[skipped]`.
-5. If they say "just build it", stop asking: mark the rest `[skipped]`.
+   For a cleaner, a carer or a driver, "the system, product or report" makes no sense: ask about the day, the people and the trust.
+4. Ask about **every title** at an employer, not only the newest one. For a few months of work, or more than 10 years ago, one line is enough.
+5. If they say "just build it", stop asking: mark the rest `[skipped]`. A role skipped whole is one line under its `##`: `- [skipped]`.
 
 ## Save the answers
 In `~/cv-data/<person>/context.md`, in their words. It's a source like any other: list it in `cv.yaml` as `ctx: context.md` and cite `ctx` in `src`.
@@ -33,6 +37,7 @@ In `~/cv-data/<person>/context.md`, in their words. It's a source like any other
 - What it was: a nightly job that loads the day's deliveries into the data warehouse
 - Who relied on it: transport planners, who plan the routes from 6 am
 - What changed: they no longer plan on yesterday's numbers
+- Your part: rewrote the SQL alone; the warehouse team set up the server
 
 ### Dashboards
 - What it was: 12 Power BI dashboards

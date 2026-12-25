@@ -1,5 +1,87 @@
 reviewed_by: fresh-agent
 date: '2026-12-21'
+facts:
+- fact: 'Headline: Supply Chain Manager | Planning, Warehousing and Transport'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Supply Chain Manager, Hallamgate Foods, Sheffield, March 2017 to present - Manage planning, warehousing
+      and transport for 3 factories
+- fact: Supply Chain Manager | Hallamgate Foods | Mar 2017 – Present
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Supply Chain Manager, Hallamgate Foods, Sheffield, March 2017 to present
+- fact: Interim Head of Supply Chain | Hallamgate Foods | Jan 2024 – Jun 2024
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: '- S&OP at Hallamgate Foods: she chaired the monthly S&OP meeting only while she was Interim Head of
+      Supply Chain (January to June 2024). In her own job she attends it.'
+- fact: Logistics Manager | Norwell Home Retail | Apr 2012 – Feb 2017
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Logistics Manager, Norwell Home Retail, Doncaster, April 2012 to February 2017
+- fact: Warehouse Operations Manager | Norwell Home Retail | Jun 2009 – Mar 2012
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Warehouse Operations Manager, Norwell Home Retail, Doncaster, June 2009 to March 2012
+- fact: 'Earlier career: Shift Manager and Transport Planner, Tannerway Parcels (2004–2009); Stock Controller, Beck
+    & Marsh Engineering (2001–2004)'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Shift Manager, Tannerway Parcels, Barnsley, May 2006 to May 2009 - Night shift, 30 people - Hitting the
+      daily dispatch target Transport Planner, Tannerway Parcels, Barnsley, August 2004 to April 2006 - Planned
+      daily routes for 40 vans Stock Controller, Beck & Marsh Engineering, Rotherham, September 2001 to July 2004
+- fact: 'Supply chain: Demand planning, S&OP, supplier scorecards, warehousing, transport, haulier negotiation'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Manage planning, warehousing and transport for 3 factories
+  - source: cv
+    quote: Moved the business from spreadsheets to SAP IBP for demand planning in 2021
+  - source: cv
+    quote: Renegotiated the contracts with 4 hauliers
+  - source: cv
+    quote: Set up the supplier scorecard
+  - source: cv
+    quote: Attend the monthly S&OP meeting
+- fact: 'Systems: SAP IBP, SAP, Excel'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Moved the business from spreadsheets to SAP IBP for demand planning in 2021
+  - source: cv
+    quote: SAP, Excel, Word, Outlook, PowerPoint
+- fact: HNC Business | Rotherham Valley College | 2004
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: HNC Business, Rotherham Valley College, 2004
+- fact: CIPS Level 4 Diploma | 2011
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: CIPS Level 4 Diploma, 2011
+- fact: NEBOSH General Certificate | 2010
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: NEBOSH General Certificate, 2010
 sentences:
 - sentence: Ran a 24-hour distribution centre with 85 staff, plus agency staff over the Christmas peak.
   role: Logistics Manager

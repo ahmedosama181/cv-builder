@@ -3,8 +3,12 @@ from __future__ import annotations
 
 import json
 import re
+import tempfile
+from pathlib import Path
 
-from . import data
+import yaml
+
+from . import data, facts
 from .pdftext import norm
 
 MON = {m: f"{i:02d}" for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
@@ -22,19 +26,20 @@ def iso(d: str) -> str | None:
 
 
 def plain(s) -> str:
-    return norm(str(s or "")).replace("*", "")
+    return norm(str(s or ""))
 
 
 def json_resume(P: data.Person) -> dict:
+    from . import checks
     cv = P.cv
     m = cv["meta"]
     hidden = P.style.get("hidden") or []
     basics = {"name": m["name"], "label": m.get("headline"), "email": m.get("email"), "phone": m.get("phone"),
               "summary": plain((cv.get("summary") or {}).get("text")),
               "location": {"address": m.get("location")},
-              "profiles": ([{"network": "LinkedIn", "url": "https://www." + m["linkedin"]}] if m.get("linkedin") else [])}
+              "profiles": ([{"network": "LinkedIn", "url": facts.link(m["linkedin"])}] if m.get("linkedin") else [])}
     if m.get("website"):
-        basics["url"] = "https://" + m["website"]
+        basics["url"] = facts.link(m["website"])
 
     def jobs(sec):
         out = []
@@ -57,7 +62,7 @@ def json_resume(P: data.Person) -> dict:
                              "endDate": iso(ed.get("end")), "score": plain(ed.get("details"))}
                             for ed in cv.get("education") or []]
     if "skills" not in hidden:
-        res["skills"] = [{"name": s["group"], "keywords": [x.strip() for x in str(s["items"]).split(",")]}
+        res["skills"] = [{"name": s["group"], "keywords": checks.skill_items(str(s["items"]))}
                          for s in cv.get("skills") or []]
     if "certifications" not in hidden:
         res["certificates"] = [{"name": c["name"], "issuer": c.get("issuer"), "date": iso(c.get("date")),
@@ -73,35 +78,46 @@ def json_resume(P: data.Person) -> dict:
         res["awards"] = [{"title": plain(a["text"])} for a in cv["awards"]]
     if cv.get("publications") and "publications" not in hidden:
         res["publications"] = [{"name": plain(a["text"])} for a in cv["publications"]]
-    return res
+    return _filled(res)
+
+
+def _filled(x):
+    """Without the empty fields: the format wants a date or nothing, and a current job has no end date."""
+    if isinstance(x, dict):
+        return {k: _filled(v) for k, v in x.items() if v not in (None, "", [], {})}
+    return [_filled(v) for v in x] if isinstance(x, list) else x
+
+
+def unchecked(P: data.Person) -> str | None:
+    """Why this CV can't be exported, or None. Only what the last passed build contained may leave, in any format."""
+    from . import build
+    last = build.last_build(P)
+    if not last or not last[1].is_file():
+        return "Build the CV first: exports are made from the last CV that passed the checks."
+    pdf, snap = last
+    if snap.read_text(encoding="utf-8") != yaml.safe_dump(P.cv, allow_unicode=True, sort_keys=False):
+        return f"The CV changed since {pdf.name}. Build it again first, so the copy passes the same checks."
+    with tempfile.TemporaryDirectory(prefix="cvb-") as tmp:
+        fresh, err = build.make_pdf(P, Path(tmp))
+        if err or not build.same_look(fresh, pdf):
+            return f"The look changed since {pdf.name}. Build it again first."
+    text = yaml.safe_dump({k: v for k, v in P.cv.items() if k not in ("sources", "numbers")}, allow_unicode=True, width=10 ** 6)
+    if hit := [t for t in (P.profile.get("confidential") or []) + (P.profile.get("never_on_cv") or []) if t and facts.protected_in(str(t), text)]:
+        return f"Confidential or never-on-CV terms are in the CV: {hit}. Build it again to see where."
+    return None
 
 
 def word_file(P: data.Person) -> int:
     """The last build as a Word file. Only a CV that passed every check can be exported, so it must be built first."""
-    import tempfile
-    from pathlib import Path
-
-    import yaml
-
     from . import build, checks, word
-    last = build.last_build(P)
-    if not last or not last[1].is_file():
-        print("✗ Build the CV first: the Word file is made from the last PDF that passed the checks.")
-        return 1
-    pdf, snap = last
-    if snap.read_text(encoding="utf-8") != yaml.safe_dump(P.cv, allow_unicode=True, sort_keys=False):
-        print(f"✗ The CV changed since {pdf.name}. Build it again first, so the Word file passes the same checks.")
-        return 1
+    pdf = build.last_build(P)[0]
     # single mode keeps one CV where the person wants it, so the Word copy stays in their profile's output folder
     dest = P.dir / "output" / f"{pdf.stem}.docx"
     photo = P.style.get("photo")
     with tempfile.TemporaryDirectory(prefix="cvb-") as tmp:
-        fresh, err = build.make_pdf(P, Path(tmp))
-        if err or not build.same_look(fresh, pdf):
-            print(f"✗ The look changed since {pdf.name}. Build it again first.")
-            return 1
+        fresh, _ = build.make_pdf(P, Path(tmp))
         try:
-            notes = word.write(P.cv, P.style, fresh, Path(tmp) / "cv.docx", P.dir / photo if photo else None)
+            notes = word.write(P.cv, P.style, fresh, Path(tmp) / "cv.docx", next(Path(tmp).glob("photo.*")) if photo else None)
         except word.WordError as e:
             print(f"✗ The Word file couldn't be made: {e}. The PDF isn't affected.")
             return 1
@@ -125,20 +141,20 @@ def export(person: str, fmt: str, variant: str | None) -> int:
     if unplaced := data.role_problems(P.cv):
         print("✗ Nothing was exported. Every bullet needs the right job title:\n  - " + "\n  - ".join(unplaced))
         return 1
+    if fmt not in ("docx", "json", "txt"):
+        print("✗ --format must be docx, txt or json")
+        return 2
+    if why := unchecked(P):
+        print(f"✗ {why}")
+        return 1
     if fmt == "docx":
         return word_file(P)
     if fmt == "json":
         f = out / f"resume{tag}.json"
         f.write_text(json.dumps(json_resume(P), indent=2, ensure_ascii=False), encoding="utf-8")
-    elif fmt == "txt":
-        from . import checks
-        f = out / f"CV{tag}.txt"
-        lines = [P.cv["meta"]["name"], P.cv["meta"].get("headline", "")]
-        pieces = checks.expected_pieces(P.cv, P.style)[2:]
-        lines += [plain(x) for x in pieces]
-        f.write_text("\n".join(lines) + "\n", encoding="utf-8")
     else:
-        print("✗ --format must be docx, txt or json")
-        return 2
+        from . import build
+        f = out / f"CV{tag}.txt"
+        f.write_text(build.plain_text(P), encoding="utf-8")
     print(f"✓ Wrote {f}")
     return 0

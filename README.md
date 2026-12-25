@@ -10,15 +10,23 @@
 # An honest, ATS-friendly CV, built with Claude
 
 cv-builder is a skill for [Claude Code](https://claude.com/claude-code). Give it what you have: an old CV, a LinkedIn PDF, a job
-ad, or nothing at all. It reads everything, asks a few short questions, and builds a clean PDF, with a matching Word copy if you need one. Every
-number, date, title and employer is checked against what you gave it or said, and every sentence is judged by meaning against your own words.
+ad, or nothing at all. It reads everything, asks what's missing in about five messages, and builds a clean PDF, with a matching Word copy if you need one.
+Claude checks every job, date, number and sentence by meaning against what you gave it or said, and the build stops if one has no word-for-word quote behind it.
 
 <img src="docs/images/before-after.png" alt="Before: a data analyst's old CV with vague duties. After: a one-page CV that says what each piece of work was for, built by cv-builder from the same person's answers." width="100%">
 
-*Zein is invented; the job ad is real. Same jobs, nothing made up: the skill asked what the work was for, and left out Tableau, Git and machine learning because Zein doesn't use them at work.*
+*Zein and the answers are invented; the job ad is real. Same jobs, nothing made up: the new CV says what the work was for, and leaves out Tableau, Git and machine learning because Zein doesn't use them at work.*
+
+## Before you start
+- **A paid Claude plan.** Claude Code isn't part of the free one.
+- **The [Claude desktop app](https://claude.com/download):** open the **Code** tab and start a **local** session in any folder. A terminal with [Claude Code](https://claude.com/claude-code) works too.
+- **Python 3.11 or newer**, from [python.org](https://www.python.org/downloads/). If it's missing, Claude shows you how to get it.
+- Claude asks before it runs commands or changes files. That's normal: read, then allow.
+
+It works in Claude Code only, not in the claude.ai chat, the phone app or Cowork.
 
 ## Install
-You need [Claude Code](https://claude.com/claude-code) (in the [desktop app](https://claude.com/download), open the **Code** tab) and Python 3.11 or newer. Paste this:
+Paste this into the session:
 
 ```text
 Install the cv-builder skill from https://github.com/ahmedosama181/cv-builder
@@ -30,6 +38,8 @@ Prefer plugins? Type this in Claude Code instead (use one way, not both):
 ```text
 /plugin install cv-builder --marketplace ahmedosama181/cv-builder
 ```
+It comes straight from this GitHub page. It isn't in Claude's own plugin marketplace, so searching there won't find it. As a plugin, its command is `/cv-builder:cv-builder`.
+Claude doesn't update plugins from other makers by itself. To switch that on: `/plugin` → **Marketplaces** → cv-builder → turn on auto-update.
 
 <details>
 <summary><b>Install it yourself, or steps for an AI agent</b></summary>
@@ -65,13 +75,14 @@ Bring an old CV, your LinkedIn PDF, a job ad, or nothing: it asks for the rest. 
 | "Give me a Word copy" | An editable copy that matches the PDF |
 
 ## What to expect
-- **Nothing invented.** The build stops if a number, date, title or employer isn't in your material, or if a sentence is judged to say more than you did.
+- **Nothing invented.** The build stops if a job, date, degree, skill or number has no proof in your material, or if a sentence is judged to say more than you did.
+- **Nothing hidden.** Before you approve the text, you see what was left out and why.
 - **Easy for software to read.** Real text, one column, standard headings, no tables or images. One page preferred, two at most.
 - **Private.** Your files stay in `~/cv-data` on your computer, with no account or tracking. What you share in the chat is processed by Anthropic, like any
   other Claude chat. [More](PRIVACY.md)
-- **English CVs only.** Your own files can be in other languages, such as Arabic. No cover letters.
+- **English CVs only.** Your own files can be in other languages, such as Arabic. No cover letters, and no long academic or medical CVs.
 
-**Tested on six invented people:** all 11 kinds of made-up facts were refused, and separate Claude agents caught all 84 invented sentences. No employer's ATS has
+**Tested on six invented people:** all 19 kinds of made-up or misplaced facts were refused, and separate Claude agents caught all 84 invented sentences. No employer's ATS has
 been tested, and AI can make mistakes: **read every line before you send it.** [Results and limits](benchmarks/README.md)
 
 ## More

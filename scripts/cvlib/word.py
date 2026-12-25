@@ -22,7 +22,8 @@ from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Emu, Pt, RGBColor
 
-from . import data, paths
+from . import data, facts, paths
+from .pdftext import BOLD
 
 INK = "1A1A1A"
 CM = 72 / 2.54
@@ -49,6 +50,7 @@ class Run:
 class Para:
     def __init__(self, kind: str, runs: list[Run], right: list[Run] | None = None, **kw):
         self.kind, self.runs, self.right = kind, runs, right or []
+        self.right_x: float | None = None            # where `right` starts on the same line; None: it starts a new line
         self.keep = kw.get("keep", False)            # stay on the page with the next paragraph
         self.lines: list[tuple[int, float, float]] = []    # (page, baseline, x) of each printed line
         self.rule = None
@@ -56,12 +58,15 @@ class Para:
 
 def rich(text: str, **kw) -> list[Run]:
     """'plain *bold* plain' → runs."""
-    return [Run(t, bold=i % 2 == 1, **kw) for i, t in enumerate(re.sub(r"\s+", " ", str(text)).strip().split("*")) if t]
+    parts = BOLD.split(re.sub(r"\s+", " ", str(text)).strip())                 # the bold parts are the odd ones
+    return [Run(t, bold=i % 2 == 1, **kw) for i, t in enumerate(parts) if t]
 
 
 def paragraphs(cv: dict, st: dict) -> list[Para]:
     """What the template prints, in the same order (assets/template/cv.typ)."""
-    m, size, accent = cv["meta"], float(st["text_size"]), st["accent"].lstrip("#")
+    m = dict(cv["meta"], links={k: facts.link(cv["meta"][k]) for k in ("linkedin", "website") if cv["meta"].get(k)})
+    m.update({k: facts.address(m[k]) for k in m["links"]})
+    size, accent = float(st["text_size"]), st["accent"].lstrip("#")
     muted = "4D4D4D" if accent.upper() == INK else "4A5568"          # as in the template
     titles, out = st.get("titles") or {}, []
 
@@ -78,7 +83,7 @@ def paragraphs(cv: dict, st: dict) -> list[Para]:
     out.append(Para("name", [Run(m["name"], bold=True, size=21, color=accent)]))
     out.append(Para("headline", [Run(m["headline"], bold=True, size=11.5, color=muted)]))
     contact = [(m.get("location"), None), (m.get("phone"), None), (m.get("email"), f"mailto:{m.get('email')}"),
-               (m.get("linkedin"), f"https://www.{m.get('linkedin')}"), (m.get("website"), f"https://{m.get('website')}")]
+               (m.get("linkedin"), m["links"].get("linkedin")), (m.get("website"), m["links"].get("website"))]
     runs: list[Run] = []
     for text, url in contact:
         if text:
@@ -203,8 +208,9 @@ def measure(pdf: Path, paras: list[Para]) -> dict:
                 elif SAME.get(t, t) != SAME.get(ch, ch):
                     raise WordError(f"the PDF has {t!r} where the CV has {ch!r} (near {r.text[:50]!r})")
                 if not p.lines or (page, round(base, 1)) != (p.lines[-1][0], round(p.lines[-1][1], 1)):
-                    if r not in p.right:
-                        p.lines.append((page, base, x0))
+                    p.lines.append((page, base, x0))
+                elif p.right and r is p.right[0] and p.right_x is None and not fixed:
+                    p.right_x = x0
                 printed.append((r, len(fixed), x0, x1, len(p.lines)))
                 fixed.append(t)                           # the printed character: curly quotes as in the PDF
                 i, k = i + 1, k + 1
@@ -298,7 +304,6 @@ def write(cv: dict, st: dict, pdf: Path, dest: Path, photo: Path | None = None) 
     s.left_margin = s.right_margin = Emu(round(MX * 12700))
     s.top_margin, s.bottom_margin = Emu(round(TOP * 12700)), Emu(round((1.4 * CM - 4) * 12700))
     s.header_distance = s.footer_distance = Emu(round(0.5 * CM * 12700))
-    width = geo["size"][0] - 2 * MX
     _styles(doc, font, size, st)
     num = _bullet_list(doc, font)
 
@@ -332,8 +337,12 @@ def write(cv: dict, st: dict, pdf: Path, dest: Path, photo: Path | None = None) 
         for r in p.runs:
             _run(par, r, font)
         if p.right:
-            f.tab_stops.add_tab_stop(Pt(_twips(width) / 20), WD_TAB_ALIGNMENT.RIGHT)
-            par.add_run("\t")
+            if p.right_x is None:
+                par.add_run().add_break()
+            else:                                        # tabs around the bar, so title and date stay two separate pieces for readers
+                f.tab_stops.add_tab_stop(Pt(_twips(p.right_x - 0.4 * p.right[0].size - MX) / 20), WD_TAB_ALIGNMENT.CENTER)
+                f.tab_stops.add_tab_stop(Pt(_twips(p.right_x - MX) / 20), WD_TAB_ALIGNMENT.LEFT)
+                _run(par, Run("\t|\t", size=p.right[0].size, color=p.right[0].color), font)
             for r in p.right:
                 _run(par, r, font)
         last_page, last, _ = p.lines[-1]
@@ -498,6 +507,19 @@ def _photo(doc, photo: Path, box: tuple) -> None:
     inline.getparent().replace(inline, anchor)
 
 
+def _latin_only(ttf: Path) -> bytes:
+    """The font with the letters of European languages, so the file can still be edited but stays small: some application forms limit uploads to a few hundred KB."""
+    from fontTools import subset
+    opts = subset.Options(layout_features=["*"], name_IDs=["*"], notdef_outline=True, hinting=False, recalc_timestamp=False)
+    f = subset.load_font(str(ttf), opts)
+    s = subset.Subsetter(opts)
+    s.populate(unicodes=[*range(0x20, 0x250), *range(0x2010, 0x2028), 0x2030, 0x20AC, 0x2122, 0x2190, 0x2192, 0x2212, 0x2248, 0x2264, 0x2265, 0x00AD, 0xFB01, 0xFB02])
+    s.subset(f)
+    out = io.BytesIO()
+    f.save(out)
+    return out.getvalue()
+
+
 def _embed_fonts(doc, font: str, used: set[tuple[bool, bool]]) -> None:
     """Put the fonts in the file (as Word's own "Embed fonts" does), so it looks the same where they aren't installed."""
     pkg = doc.part.package
@@ -507,7 +529,7 @@ def _embed_fonts(doc, font: str, used: set[tuple[bool, bool]]) -> None:
     tags = ""
     for n, style in enumerate(sorted(used), 1):
         file, tag = names[style]
-        body = bytearray((paths.ASSETS / "fonts" / f"{FONT_FILES[font]}-{file}.ttf").read_bytes())
+        body = bytearray(_latin_only(paths.ASSETS / "fonts" / f"{FONT_FILES[font]}-{file}.ttf"))
         guid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"cv-builder/{font}-{file}")).upper()
         mask = bytes.fromhex(guid.replace("-", ""))[::-1]
         for i in range(32):
@@ -527,6 +549,7 @@ def _embed_fonts(doc, font: str, used: set[tuple[bool, bool]]) -> None:
 def plain_text(path: Path) -> str:
     """The Word file's text, paragraph by paragraph, as a parser reads it (links included)."""
     doc = Document(io.BytesIO(Path(path).read_bytes()))
-    return "\n".join("".join(t.text or "" if t.tag == qn("w:t") else "-" if t.tag == qn("w:noBreakHyphen") else " " for t in
+    return "\n".join("".join(t.text or "" if t.tag == qn("w:t") else {qn("w:noBreakHyphen"): "-", qn("w:tab"): "\t"}.get(t.tag, " ") for t in
                              p._p.iter(qn("w:t"), qn("w:tab"), qn("w:br"), qn("w:noBreakHyphen")) if t.getparent().tag != qn("w:tabs"))
+                     .replace("\t|\t", " ").replace("\t", " ")              # the bar between title and date is drawn in the PDF, not text
                      for p in doc.paragraphs)

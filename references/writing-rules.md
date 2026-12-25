@@ -37,6 +37,7 @@ A positioning statement, not a recap of the bullets. In this order:
 ## Bullets
 - **Context → action → result.** Say what the thing was and who relied on it, what they did, and what changed for the business. The answers are in
   `context.md`; how to ask and write it is in `references/context.md`. Read it before writing bullets.
+- **Their part, not the team's.** "Led", "built" and "delivered" need an answer that says so. Otherwise: "Worked with 4 engineers on…", "Supported…".
 - Start with a strong verb. No jargon an outsider wouldn't know, except the terms the job ads ask for.
 - Bold one key phrase per bullet (`*…*`).
 - 1–2 lines each. Use 4–6 bullets for the current role, 2–4 for earlier ones, and 1–2 for short or old roles.
@@ -94,15 +95,11 @@ Detail the last 10–15 years. Older roles go in one line:
 It prints as "Earlier career: …" under Experience. Ask before condensing.
 
 ## Numbers
-- Write numbers as digits ("4 nurses"), so the build can check them. Numbers written in words aren't checked, so
-  they still need a source.
-- Use only numbers the person stated (logged in `answers.md`) or that appear in their sources.
-- When work wasn't measured, suggest what could be counted and offer ranges (see `questions.md`). Record exactly what
-  they choose.
-- A figure that looks implausible for the role (a graduate managing 10 people): ask once. If confirmed, keep it,
-  log the confirmation, and note in the report that an interviewer may ask about it.
+- Write numbers as digits ("4 nurses"). Each one must stand in a quote of that line's judgment (`standards.md` → Meaning review), whole and with its unit.
+- Use only numbers the person stated (logged in `answers.md`) or that appear in their papers.
+- When work wasn't measured, suggest what could be counted and offer ranges (`questions.md`). Record exactly what they choose.
+- A figure that looks implausible for the job (a graduate managing 10 people): ask once. If confirmed, keep it, log it, and note in the report that an interviewer may ask.
 - Write floors with "+" ("3+" for 3–5); ranges are fine ("40–50%"). Never round up.
-- Register every number in `numbers:` with a word-for-word quote, or the build fails.
 
 ## Anonymising
 - No client, deal or project code names, and no confidential figures, unless the person confirms they're public.
@@ -117,13 +114,13 @@ It prints as "Earlier career: …" under Experience. Ask before condensing.
 ## Short forms (RLS, KPI, ETL)
 An employer's software searches for the exact words of its job ad. If the ad says "row-level security" and the CV says only "RLS", the search can miss it, and
 the reverse. So write a short form out once, with the short form after it: "Power BI row-level security (RLS)". Later mentions can use "RLS".
-- `CVB match` lists every keyword the CV has only in the other form, under "in CV, other form", with the exact words to write. Do them all.
+- `CVB match` lists these under "in CV, other form", with the words to write: only pairs the ad itself gives, or with one usual meaning. Check each one reads right.
 - Short forms everyone knows (SQL, CEO, UK, PDF) stay as they are, unless the ad spells them out.
 - In the skills list, "Row-level security (RLS)" counts as writing it out.
 
 ## Spelling and format
 - `en-GB`: analyse, modelling, behaviour, prioritise, centre. `en-US`: analyze, modeling, behavior, prioritize, center.
-  The build enforces the variant.
+  The build names each word from the other country, with its fix. Names keep their own spelling (World Health Organization).
 - Every job has a start and an end: `Mon YYYY` (Jan…Dec), or `Present`. Use years only when the person can't remember the month.
   Education can use years only.
 - Contact line: city and country, phone, email, LinkedIn, optional website.
@@ -139,19 +136,20 @@ The default order is Summary, Experience, Volunteering, Projects, Skills, Educat
 Publications, Languages, Additional Information. Empty sections disappear. To change it, see `customization.md`.
 
 ## School results
-Leave out school-level qualifications at every level: high school, secondary school, Thanaweya Amma, A levels, GCSEs, IB and similar. Don't ask about them.
-Add them only if the person asks for them explicitly. Then record it in `decisions` ("show A levels, asked on <date>"), so the build stops warning.
+Leave out school-level results (high school, secondary school, Thanaweya Amma, A levels, GCSEs, IB and similar) at every level of experience, and don't ask about them. They go on only when
+**the job ad asks for them, or employers in that country normally do** (the research says so; for example many UK graduate schemes ask for A levels, and Gulf forms for the school certificate). Then ask for
+them, and write who asks in `profile.yaml`, or in the version for that ad: `school_results: "required: <the ad's words>"`. The build warns until that is there.
 
 ## Certifications
 One line each: **Name** | Issuer | Year (or "In progress"). Add `url` only if the verification page loads and shows the
 credential. Note expired credentials in the report.
 
-## Named tools in the skills list
-The build fails if the skills list names a tool, system or standard (a word with capitals or digits, such as SAP or GA4) that no
-source mentions. If the person said they use it, log that in `sources/answers.md` first. Otherwise leave it out.
+## Skills
+The build refuses a tool, system or standard that no paper or answer of theirs names, an ordinary skill nobody mentioned, and anything in `excluded_keywords`. If they said it in other words, their
+quote vouches for it (`standards.md` → Facts). If they told you, log it first. Otherwise leave it out.
 
-## Every sentence needs its source to say it, by meaning
-You judge it, not a word counter. After the content is written, run `CVB review <person>`. For each sentence, read it next to the person's own words and decide
+## Every line needs its source to say it, by meaning
+You judge it, not a word counter. After the content is written, run `CVB review <person>`. Read each line next to the person's own words and decide
 what it **means** against what they said:
 - **Who:** did they do it, in this role, or was it the team's work?
 - **How much, how often, how long:** a floor is fine; a bigger number, "daily" for "weekly" or "all" for "some" is not.
@@ -159,8 +157,7 @@ what it **means** against what they said:
 - **Scope:** one project stays one, "trained apprentices" is not "had apprentices in the team".
 Write the judgment in `review.yaml` (format and example: `standards.md` → Meaning review). A sentence that is `supported` needs a word-for-word quote from a source it
 cites. If it's `stretched` or `unsupported`, don't leave it in: cut it, say it the way they said it, or ask them and log the answer.
-The build checks the judgment is complete and honest in form: every sentence has one, the quote really is in the source, nothing contradicts itself. It cannot
-tell whether you judged right, so be strict: when in doubt, it's `stretched`.
+The build can't tell whether you judged right, so be strict: when in doubt, it's `stretched`.
 
 **Don't let the scope grow while rewording.** One project stays one ("Residential building project", not "projects"). "Trains
 staff on allergens" doesn't become "trains staff". Having apprentices in the team isn't the same as training them: ask.

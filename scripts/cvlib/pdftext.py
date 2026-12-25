@@ -8,8 +8,12 @@ import pdfplumber
 import pypdfium2 as pdfium
 
 
+# *bold* marks a phrase. A star anywhere else is a star: "4* and 5* hotels", an A* grade.
+BOLD = re.compile(r"(?<![\w*])\*(?=[^\s*])([^*\n]*?[^\s*])\*(?!\*)")
+
+
 def norm(s: str) -> str:
-    s = s.replace("*", "")
+    s = BOLD.sub(r"\1", s)
     for a, b in (("’", "'"), ("‘", "'"), ("“", '"'), ("”", '"'), (" ", " "), ("…", "..."),
                  ("−", "-"), ("­", ""), ("ﬁ", "fi"), ("ﬂ", "fl")):
         s = s.replace(a, b)
@@ -73,12 +77,14 @@ def info(pdf: Path) -> dict:
     return res
 
 
-def render_pages(pdf: Path, out_dir: Path, stem: str, dpi: int = 110) -> list[Path]:
+def render_pages(pdf: Path, out_dir: Path, stem: str, dpi: int = 110, only: list[int] | None = None) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     doc = pdfium.PdfDocument(str(pdf))
     files = []
     try:
         for i, page in enumerate(doc, 1):
+            if only is not None and i - 1 not in only:
+                continue
             img = page.render(scale=dpi / 72).to_pil()
             f = out_dir / f"{stem}-{i}.png"
             img.save(f)

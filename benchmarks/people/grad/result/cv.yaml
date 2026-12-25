@@ -29,7 +29,6 @@ education:
     src: cv
     bullets:
       - {src: cv ans, text: "Dissertation (mark 71): estimated *household food waste* in three Leeds postcodes, with data analysis in R of a survey of 64 households."}
-  - {degree: A levels, school: Hollins Cross Sixth Form, start: "2021", end: "2023", details: "Geography A, Biology B, Maths B", src: cv}
 experience:
   - company: Greenacre Packaging
     location: Leeds

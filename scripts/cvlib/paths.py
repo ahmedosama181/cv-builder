@@ -37,6 +37,11 @@ def cache_dir() -> Path:
     return Path(os.environ.get("XDG_CACHE_HOME") or (home() / ".cache")) / "cv-builder"
 
 
+def hashes_file() -> Path:
+    """The same pins with the SHA-256 of every build: what pip installs from."""
+    return ASSETS / "requirements-hashes.lock"
+
+
 def lock_file() -> Path:
     return ASSETS / "requirements.lock"
 

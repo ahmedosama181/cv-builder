@@ -3,6 +3,37 @@
 Versions follow [Semantic Versioning](https://semver.org): the last number is a fix, the middle one a new feature, the
 first one a change that needs action from you. The current version is in the `VERSION` file.
 
+## 1.5.0 (2026-12-25)
+A full review of the skill found that its checks refused some true CVs and let some false facts through. This version fixes both. **After updating, each CV needs its jobs, degrees,
+headline, skills and languages judged once** (Claude does it at the next build).
+
+**True CVs build**
+- ".NET", "University of Leeds, Leeds", "4* hotels", "40–50%", "CI/CD", 24/7, 1,250,000, dates such as 10/2019, a local phone number for +44, everyday terms (GDPR, JSON, webinar) and names such as
+  "TBC Bank" or "Our Lady of Lourdes Hospital" no longer stop the build. UK and US spelling is checked with real word pairs.
+- A family can share a computer, a phone number and a surname.
+
+**False facts don't**
+- Jobs, degrees, certificates, headline, skills, languages, projects and the earlier-career line need a quote like sentences do. A job's title, employer and dates must be shown to belong together, and
+  every figure must be in a quote with its unit. One made-up quote stops the line, even beside a real one. A skill you turned down is refused.
+- Setup asks once whether each title, degree and certificate is exactly right, and what your own part was in a team's work.
+
+**Private things stay private**
+- Confidential names are found with any apostrophe, dash or accent, in links, and in the file's hidden keywords. The text and JSON copies follow the last passed build, like the Word copy. A photo
+  loses its GPS position and phone details. `~/cv-data` can be opened only from your own account. Every downloaded package is checked by SHA-256.
+
+**Your files are read properly**
+- Sidebar CVs and LinkedIn exports column by column, scanned pages one by one, Word text boxes, form fields and tracked changes, old Windows text, links behind words, iPhone photos. Hidden text is
+  left out and reported. `leftout` lists what your papers say and the CV doesn't.
+
+**The gap review reads like a recruiter**
+- Claude judges each requirement by meaning, with a quote (`fit.yaml`). It used to compare words: a manager could score 0% and an assistant 100%. An unfinished qualification is never credited, and an
+  answered question doesn't come back.
+
+**Also**
+- A first CV takes about five messages, in one fixed order. Small changes take a short path. Fewer permission questions for the skill's own commands.
+- Dates stand beside the job title and cities beside the employer: at the right edge, some PDF readers moved them to another job.
+- School results only when the job ad or the country asks for them. Tailored versions get their own file names, and their dates are compared with the main CV.
+
 ## 1.4.0 (2026-12-22)
 - **Install it as a Claude plugin.** `/plugin install cv-builder --marketplace ahmedosama181/cv-builder` now works. Copies installed this way are updated by
   Claude's plugin system, so the skill's own update check and self-update stay off in them. Existing installs work and update as before.

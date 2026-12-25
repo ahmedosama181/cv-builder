@@ -1,5 +1,67 @@
 reviewed_by: fresh-agent
 date: '2026-12-21'
+facts:
+- fact: 'Headline: Maths Teacher and Key Stage 4 Data Lead | Data Analysis'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Maths Teacher and Key Stage 4 Data Lead, Penrallt Community School, Cardiff
+  - source: cv
+    quote: Data Analytics Certificate, Openfield Online, 2026
+  - source: ans
+    quote: I cleaned and analysed 3 years of public bus punctuality data in SQL and Python (pandas) and built a
+      Tableau dashboard.
+- fact: Maths Teacher and Key Stage 4 Data Lead | Penrallt Community School | Sep 2021 – Present
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Maths Teacher and Key Stage 4 Data Lead, Penrallt Community School, Cardiff September 2021 to now
+- fact: Maths Teacher | Harrow Lane Academy | Sep 2018 – Aug 2021
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Maths Teacher, Harrow Lane Academy, Newport September 2018 to August 2021
+- fact: Bus punctuality analysis (certificate project)
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: 'Final project of the Openfield certificate: I cleaned and analysed 3 years of public bus punctuality
+      data in SQL and Python (pandas)'
+- fact: 'Data analysis: SQL, Python (pandas), data visualisation in Tableau'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: I cleaned and analysed 3 years of public bus punctuality data in SQL and Python (pandas) and built a
+      Tableau dashboard.
+- fact: 'Excel: Lookups, pivot tables, conditional formatting'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: The Key Stage 4 tracking workbook uses lookups, pivot tables and conditional formatting.
+- fact: PGCE Secondary Mathematics | Severnside University | 2017 – 2018
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: PGCE Secondary Mathematics, Severnside University, 2017 - 2018
+- fact: BSc Mathematics | Severnside University | 2014 – 2017
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: BSc Mathematics, Severnside University, 2014 - 2017, 2:1
+- fact: Data Analytics Certificate | Openfield Online | 2026
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Data Analytics Certificate, Openfield Online, 2026
 sentences:
 - sentence: Built a data visualisation dashboard in Tableau from the results.
   verdict: supported

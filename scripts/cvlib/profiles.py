@@ -11,7 +11,8 @@ import yaml
 
 from . import context, data, evidence, paths
 
-STAGES = ["materials", "reading", "target", "research", "questions", "style", "confirm", "build", "done"]
+STAGES = ["materials", "reading", "research", "facts", "story", "questions", "confirm", "build", "done"]
+OLD_STAGES = {"target": "research", "style": "questions"}                   # before 1.5
 
 
 def show_decisions(prof: dict, indent: str = "") -> None:
@@ -116,6 +117,7 @@ def onboard(person: str, stage: str | None, note: str | None, done: bool) -> int
         return 2
     ob = data.load_yaml(f, {}) or {}
     if stage:
+        stage = OLD_STAGES.get(stage, stage)
         if stage not in STAGES:
             print(f"✗ stage must be one of {STAGES}")
             return 2
@@ -242,8 +244,7 @@ def summary(person: str, variant: str | None) -> int:
     for sec, label in (("awards", "Award"), ("publications", "Publication"), ("additional", "Additional")):
         for a in cv.get(sec) or []:
             print(f"- {label}: {str(a.get('text', '')).replace('*', '')}")
-    print(f"\n- **Numbers used:** {', '.join(str(k) for k in (cv.get('numbers') or {})) or 'none'}")
-    print(f"- **Kept off the CV:** {len(pr.get('confidential') or []) + len(pr.get('never_on_cv') or [])} term(s)")
+    print(f"\n- **Kept off the CV:** {len(pr.get('confidential') or []) + len(pr.get('never_on_cv') or [])} term(s)")
     miss = missing_facts(P)
     print(f"- **Still missing:** {'; '.join(miss) if miss else 'nothing required'}")
     return 0
@@ -335,6 +336,10 @@ def migrate(target: str) -> int:
     rc = 0
     for p in ppl:
         d = paths.person_dir(p)
+        if not (d / "profile.yaml").is_file():
+            print(f"✗ No profile called '{p}'. Existing: {', '.join(data.list_people()) or 'none'}")
+            rc = 1
+            continue
         prof = data.load_yaml(d / "profile.yaml", {}) or {}
         schema = int(prof.get("schema", 1))
         if schema >= paths.SCHEMA:

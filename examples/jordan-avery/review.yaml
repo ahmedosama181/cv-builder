@@ -1,71 +1,127 @@
 reviewed_by: same-agent
 date: 2026-12-21
+facts:
+- fact: 'Headline: Marketing Analyst | CRM and Campaign Analytics'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Marketing Analyst, Brightwater Retail Group, Manchester (March 2022 – Present)
+  - source: cv
+    quote: Built a customer segmentation in SQL and Python that the CRM team now uses for every send.
+  - source: cv
+    quote: Own weekly campaign reporting for the email and paid social teams
+  - source: cv
+    quote: SQL, Python (pandas), Excel, Google Analytics 4, Looker Studio, A/B testing
+- fact: Marketing Analyst | Brightwater Retail Group | Mar 2022 – Present
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Marketing Analyst, Brightwater Retail Group, Manchester (March 2022 – Present)
+- fact: Junior Data Analyst | Kestrel Insights | Sep 2020 – Feb 2022
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Junior Data Analyst, Kestrel Insights, Leeds (September 2020 – February 2022)
+- fact: 'Analytics: SQL, Python (pandas), Excel, A/B testing'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: SQL, Python (pandas), Excel, Google Analytics 4, Looker Studio, A/B testing
+- fact: 'Marketing tools: Google Analytics 4, Looker Studio'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Google Analytics 4, Looker Studio, A/B testing
+- fact: BSc Economics (First-class honours) | University of Westmere | 2017 – 2020
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: BSc Economics, University of Westmere, 2017 – 2020. First-class honours.
 sentences:
-  - sentence: Marketing analyst with four years in retail and research analytics.
-    verdict: supported
-    who: matches
-    scope: matches
-    result: none-claimed
-    beyond: ''
-    evidence:
-      - {source: cv.yaml, quote: "Junior Data Analyst, Kestrel Insights, Sep 2020 – Feb 2022"}
-      - {source: cv.yaml, quote: "Marketing Analyst, Brightwater Retail Group, Mar 2022 – Present"}
-  - sentence: Turns campaign and customer data into segments, tests and weekly reporting that marketing teams act on, using SQL, Python and Google Analytics 4.
-    verdict: supported
-    who: matches
-    scope: none-claimed
-    result: matches
-    beyond: ''
-    evidence:
-      - {source: cv, quote: "Built a customer segmentation in SQL and Python that the CRM team now uses for every send."}
-      - {source: cv, quote: "Own weekly campaign reporting for the email and paid social teams"}
-      - {source: cv, quote: "Ran A/B tests on subject lines"}
-  - sentence: Own weekly campaign reporting for the email and paid social teams, covering about 12 campaigns a month.
-    verdict: supported
-    who: matches
-    scope: matches
-    result: none-claimed
-    beyond: ''
-    evidence:
-      - {source: cv, quote: "Own weekly campaign reporting for the email and paid social teams (12 campaigns a month)."}
-  - sentence: Built a customer segmentation in SQL and Python that a CRM team of 6 now uses for every send.
-    verdict: supported
-    who: matches
-    scope: matches
-    result: matches
-    beyond: ''
-    evidence:
-      - {source: cv, quote: "Built a customer segmentation in SQL and Python that the CRM team now uses for every send."}
-      - {source: ans, quote: "The segmentation is used by a CRM team of 6 people."}
-  - sentence: Ran A/B tests on subject lines
-    verdict: supported
-    who: matches
-    scope: none-claimed
-    result: none-claimed
-    beyond: ''
-    evidence:
-      - {source: cv, quote: "Ran A/B tests on subject lines"}
-  - sentence: the best test lifted the open rate by 9%.
-    verdict: supported
-    who: matches
-    scope: matches
-    result: matches
-    beyond: ''
-    evidence:
-      - {source: cv, quote: "best test lifted open rate by 9%"}
-  - sentence: Cleaned and joined retail survey data in Excel and SQL for client projects.
-    verdict: supported
-    who: matches
-    scope: none-claimed
-    result: none-claimed
-    beyond: ''
-    evidence:
-      - {source: cv, quote: "Cleaned and joined survey data for retail clients in Excel and SQL."}
-  - sentence: Prepared charts and slides for client workshops.
-    verdict: supported
-    who: matches
-    scope: none-claimed
-    result: none-claimed
-    beyond: ''
-    evidence:
-      - {source: cv, quote: "Prepared charts and slides for client workshops."}
+- sentence: Marketing analyst with six years in retail and research analytics.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv.yaml
+    quote: Junior Data Analyst, Kestrel Insights, Sep 2020 – Feb 2022
+  - source: cv.yaml
+    quote: Marketing Analyst, Brightwater Retail Group, Mar 2022 – Present
+- sentence: Turns campaign and customer data into segments, tests and weekly reporting that marketing teams act
+    on, using SQL, Python and Google Analytics 4.
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: matches
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Built a customer segmentation in SQL and Python that the CRM team now uses for every send.
+  - source: cv
+    quote: Own weekly campaign reporting for the email and paid social teams
+  - source: cv
+    quote: Ran A/B tests on subject lines
+- sentence: Own weekly campaign reporting for the email and paid social teams, covering about 12 campaigns a month.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Own weekly campaign reporting for the email and paid social teams (12 campaigns a month).
+- sentence: Built a customer segmentation in SQL and Python that a CRM team of 6 now uses for every send.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Built a customer segmentation in SQL and Python that the CRM team now uses for every send.
+  - source: ans
+    quote: The segmentation is used by a CRM team of 6 people.
+- sentence: Ran A/B tests on subject lines
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Ran A/B tests on subject lines
+- sentence: the best test lifted the open rate by 9%.
+  verdict: supported
+  who: matches
+  scope: matches
+  result: matches
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: best test lifted open rate by 9%
+- sentence: Cleaned and joined retail survey data in Excel and SQL for client projects.
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Cleaned and joined survey data for retail clients in Excel and SQL.
+- sentence: Prepared charts and slides for client workshops.
+  verdict: supported
+  who: matches
+  scope: none-claimed
+  result: none-claimed
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Prepared charts and slides for client workshops.

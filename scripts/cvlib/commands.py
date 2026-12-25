@@ -23,7 +23,7 @@ def dispatch(cmd: str, args: list[str]) -> int:
             a = ap.parse_args(args)
             from . import profiles
             return profiles.new(a.person, a.name, a.self, a.replace_default)
-        if cmd in ("status", "summary", "audit", "diff", "build", "export", "style", "match", "onboard", "context", "review"):
+        if cmd in ("status", "summary", "audit", "diff", "build", "export", "style", "match", "onboard", "context", "review", "leftout"):
             ap.add_argument("person")
             if cmd == "match":
                 ap.add_argument("keywords_file")
@@ -64,6 +64,9 @@ def dispatch(cmd: str, args: list[str]) -> int:
             if cmd == "review":
                 from . import review
                 return review.command(a.person, a.variant, a.tidy)
+            if cmd == "leftout":
+                from . import evidence
+                return evidence.show_left_out(a.person, a.variant)
             if cmd == "audit":
                 from . import evidence
                 return evidence.audit(a.person, a.variant)
@@ -82,6 +85,15 @@ def dispatch(cmd: str, args: list[str]) -> int:
             a = ap.parse_args(args)
             from . import gaps
             return gaps.gaps(a.person, a.market_file, a.variant)
+        if cmd == "answer":
+            ap.add_argument("person")
+            ap.add_argument("rest", nargs="+", help="<id> [<id> …] yes|no|skip [\"their words\"]")
+            a = ap.parse_args(args)
+            at = next((i for i, x in enumerate(a.rest) if x in ("yes", "no", "skip")), 0)
+            if not at:
+                ap.error("give the question id(s), then yes, no or skip")
+            from . import gaps
+            return gaps.answer(a.person, a.rest[:at], a.rest[at], " ".join(a.rest[at + 1:]))
         if cmd == "variant":
             ap.add_argument("person")
             ap.add_argument("action", choices=["new", "list"])
@@ -108,6 +120,12 @@ def dispatch(cmd: str, args: list[str]) -> int:
             return profiles.migrate("--all" if a.all else a.target)
     except data.DataError as e:
         print(f"✗ {e}")
+        return 1
+    except PermissionError as e:
+        print(f"✗ {e.filename} can't be written: is it open in another program? Close it and try again. Nothing else was changed.")
+        return 1
+    except OSError as e:
+        print(f"✗ {e.filename or 'A file'}: {e.strerror or e}. Fix that and try again")
         return 1
     print(f"✗ Unknown command '{cmd}'. Run: cvb.py help")
     return 2

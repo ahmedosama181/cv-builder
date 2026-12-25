@@ -14,7 +14,7 @@ from pathlib import Path
 import typst
 import yaml
 
-from . import checks, data, evidence, leak, paths, pdftext, style
+from . import checks, content, data, evidence, leak, paths, pdftext, style
 
 
 def _compile(stage: Path, out_pdf: Path) -> str | None:
@@ -33,15 +33,31 @@ def _compile(stage: Path, out_pdf: Path) -> str | None:
         return msg
 
 
+def clean_photo(src: Path, dest: Path) -> Path:
+    """A copy of the picture alone: a phone writes where and when it was taken, and on which phone, into the file. Employers would receive all of it."""
+    from PIL import Image, ImageOps
+    try:
+        with Image.open(src) as im:
+            pic = ImageOps.exif_transpose(im)
+            pic.thumbnail((900, 900))
+            alpha = pic.mode in ("RGBA", "LA", "P")
+            pic = pic.convert("RGBA" if alpha else "RGB")
+            bare = Image.new(pic.mode, pic.size)
+            bare.paste(pic)                                        # the pixels only: no EXIF, GPS, comments or thumbnails
+            out = dest.with_suffix(".png" if alpha else ".jpg")
+            bare.save(out, **({} if alpha else {"quality": 92}))
+            return out
+    except (OSError, ValueError) as e:
+        raise data.DataError(f"the photo {src.name} can't be read ({e}). Save it as JPG or PNG and set it again") from None
+
+
 def make_pdf(P: data.Person, stage: Path) -> tuple[Path, str | None]:
     """Compile the person's CV in `stage`. (the PDF, an error message or None)."""
     shutil.copy2(paths.ASSETS / "template" / "cv.typ", stage / "cv.typ")
     (stage / "cv.yaml").write_text(yaml.safe_dump(data.escaped_cv(P.cv), allow_unicode=True, sort_keys=False), encoding="utf-8")
     st = dict(P.style)
     if photo := P.style.get("photo"):
-        ext = Path(photo).suffix.lower()
-        shutil.copy2(P.dir / photo, stage / f"photo{ext}")
-        st["photo_ext"] = ext
+        st["photo_ext"] = clean_photo(P.dir / photo, stage / "photo").suffix
     (stage / "style.yaml").write_text(yaml.safe_dump(st, allow_unicode=True, sort_keys=False), encoding="utf-8")
     pdf = stage / "cv.pdf"
     err = _compile(stage, pdf)
@@ -256,7 +272,7 @@ def _single(P: data.Person, out_dir: Path) -> tuple[Path, Path]:
     out = P.profile.get("output") or {}
     name = str(out.get("file_name") or f"{paths.file_slug(P.cv['meta']['name'])}_CV.pdf")
     if P.variant:
-        name = name[:-4] + f"_{paths.file_slug(P.target_role)}.pdf"
+        name = name[:-4] + f"_{paths.file_slug(P.variant)}.pdf"       # the version's own name: two companies can want the same role
     return (Path(os.path.expanduser(str(out.get("path") or out_dir))) / name,
             out_dir / f".last-build{('.' + P.variant) if P.variant else ''}.cv.yaml")
 
@@ -289,32 +305,45 @@ def _save(P: data.Person, pdf: Path, out_dir: Path) -> dict:
         if snap.exists():
             shutil.copy2(snap, snap.with_name(snap.name.replace(".last-build", ".prev-build")))
         snap.write_text(content, encoding="utf-8")
-        _write_txt(pdf, out_dir / "CV.txt")
+        (out_dir / f"CV{'.' + P.variant if P.variant else ''}.txt").write_text(plain_text(P), encoding="utf-8")
         return {"Saved": f"{target} (replaced; single-file mode)", **({"Kept": f"{kept} (the version before this one)"} if kept else {}), "Changes": out_dir / "changes.diff",
                 "Preview": out_dir / (".preview" if not P.variant else f".preview-{P.variant}"),
                 "Next": f"write the report to {out_dir / 'CV_report.md'} (references/report.md)"}
     name = paths.file_slug(P.cv["meta"]["name"])
     role = paths.file_slug(P.target_role) + (f"_{paths.file_slug(P.variant)}" if P.variant else "")
     prefix = f"{name}_{role}_"
-    nums = [int(m.group(1)) for f in out_dir.glob(f"{prefix}*_v*.pdf")
-            if (m := re.search(r"_v(\d+)\.pdf$", f.name))]
-    n = max(nums, default=0) + 1
+    mine = re.compile(re.escape(prefix) + r"\d{4}-\d\d-\d\d_v(\d+)\.(?:pdf|cv\.yaml)")          # this version only, not "…_Data-Analyst_acme_…"
+    n = max((int(m.group(1)) for f in out_dir.iterdir() if (m := mine.fullmatch(f.name))), default=0) + 1
     base = f"{prefix}{dt.date.today().isoformat()}_v{n}"
     target = out_dir / f"{base}.pdf"
     if target.exists():
         raise SystemExit(f"✗ {target.name} already exists; refusing to overwrite")
-    prev = sorted(out_dir.glob(f"{prefix}*_v*.cv.yaml"),
-                  key=lambda f: int(re.search(r"_v(\d+)\.cv\.yaml$", f.name).group(1)))
+    prev = sorted((f for f in out_dir.glob("*.cv.yaml") if mine.fullmatch(f.name)), key=lambda f: int(mine.fullmatch(f.name).group(1)))
     shutil.copy2(pdf, target)
     (out_dir / f"{base}.cv.yaml").write_text(content, encoding="utf-8")
     (out_dir / f"{base}.changes.diff").write_text(_diff(prev[-1] if prev else None, content,
                                                         f" for {P.slug} ({P.target_role})"), encoding="utf-8")
-    _write_txt(pdf, out_dir / f"{base}.txt")
+    (out_dir / f"{base}.txt").write_text(plain_text(P), encoding="utf-8")
     return {"Saved": target, "Text": out_dir / f"{base}.txt", "Changes": out_dir / f"{base}.changes.diff",
             "Preview": out_dir / (".preview" if not P.variant else f".preview-{P.variant}"),
             "Next": f"write the report to {out_dir / (base + '_report.md')} (references/report.md)"}
 
 
-def _write_txt(pdf: Path, dest: Path) -> None:
-    """Plain text as an ATS reads it; handy for pasting into application forms."""
-    dest.write_text(pdftext.reading_text(pdf), encoding="utf-8")
+def plain_text(P: data.Person) -> str:
+    """The CV as clean text for application forms: whole sentences on one line, every date next to its title."""
+    out, head = [], [p for p in content.header(P.cv)]
+    out += [p.text for p in head[:2]] + [" | ".join(p.text for p in head[2:])]
+    join = {"dates", "place", "mode", "issuer"}                    # stands on the line of the title, employer or certificate before it
+    for p in content.pieces(P.cv, P.style)[len(head):]:
+        t = pdftext.norm(p.text)
+        if p.kind == "heading":
+            out += ["", t + ":" if p.text == ((P.style.get("titles") or {}).get("experience_earlier") or "Earlier career") else t.upper()]
+        elif p.kind in join and out[-1]:
+            out[-1] += f" | {t}"
+        elif p.kind == "skills":
+            out[-1] += f": {t}"
+        elif p.kind in ("title", "degree", "project"):
+            out += ([""] if out[-1] != out[-1].upper() or out[-1].startswith("- ") else []) + [t]
+        else:
+            out.append(("- " if p.kind in ("bullet", "text", "certificate") else "") + t)
+    return "\n".join(out).strip() + "\n"

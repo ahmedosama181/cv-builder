@@ -21,22 +21,22 @@ In each folder: `cv.txt` (the text of what they handed over), `old-cv.*` (the fi
 | CV | Text found¹ | Order right² | Images or tables | Pages | Layout faults³ | Numbers with no source | True keywords on CV | False keywords on CV |
 |---|---|---|---|---|---|---|---|---|
 | Fresh graduate | 26/26 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/4 |
-| Career switcher | 31/31 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 7/7 | 0/5 |
-| 25+ years | 38/38 | 3/3 | 0 | 1 of max 2 | 0 | 0 | 8/8 | 0/5 |
-| Non-tech, rough notes | 24/24 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/5 |
-| Arabic source CV | 25/25 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 8/9 | 0/6 |
-| Data analyst, real job ad | 31/31 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/8 |
+| Career switcher | 35/35 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 7/7 | 0/5 |
+| 25+ years | 39/39 | 3/3 | 0 | 1 of max 2 | 0 | 0 | 8/8 | 0/5 |
+| Non-tech, rough notes | 25/25 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/5 |
+| Arabic source CV | 27/27 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 8/9 | 0/6 |
+| Data analyst, real job ad | 33/33 | 3/3 | 0 | 1 of max 1 | 0 | 0 | 9/9 | 0/8 |
 
 <sub>¹ Pieces of text (titles, dates, bullets, contact details) found by the worst of three PDF readers: pdfium, pdfminer, pypdf. ² Readers that get the jobs and bullets in the right order. ³ Words outside the margins or overlapping.</sub>
 
-**If something is invented:** 11 kinds of made-up items were added to each finished CV, one at a time. The build refused 11 of the 11 kinds every time.
+**If something is invented:** 19 kinds of made-up items were added to each finished CV, one at a time. Each came with a careless review that already called it supported and quoted a real line of the person's papers. The build refused 19 of the 19 kinds every time.
 
 **If a sentence is invented in ordinary words**, with no number or name to check, the judge is a fresh Claude agent that reads each sentence next to the person's own material, by meaning (no labels, planted sentences mixed with the real ones):
 - clearly foreign ones ("Advised the board on mergers"): the agents refused to call 48 of 48 supported;
 - believable ones ("Presented findings to senior leadership"): 36 of 36;
 - the real sentences: 68 of 72 called supported on the first pass. The other 4 were called stretched, and the agents were right (a claim the source credits to "we", a fact never logged); after the wording and logs were fixed, 72 of 72.
 
-<details><summary>See all 11</summary>
+<details><summary>See all 19</summary>
 
 | Invented item added to a finished CV | Build refused it |
 |---|---|
@@ -51,11 +51,31 @@ In each folder: `cv.txt` (the text of what they handed over), `old-cv.*` (the fi
 | Number with a false source | 6/6 |
 | Bullet without a source | 6/6 |
 | Skill or tool | 6/6 |
+| Start date of another job | 6/6 |
+| The job they are applying for as their title | 5/5 |
+| Employers swapped | 5/5 |
+| A higher degree in the same subject | 6/6 |
+| Headline | 6/6 |
+| Language | 6/6 |
+| Earlier job | 6/6 |
+| A tool, first in its list | 6/6 |
 
 </details>
 
-*cv-builder 1.3.0, 2026-12-22, macOS arm64.*
+*cv-builder 1.5.0, 2026-12-25, macOS arm64.*
 <!-- benchmark:end -->
+
+**In conversations with Claude, version 1.5.0** (25 December 2026; a fresh Claude Sonnet agent ran the installed skill, and the Claude session that develops it answered as the person, only from a fact
+sheet written beforehand that the agent never saw; no web research; a job ad supplied):
+
+| | Messages before the PDF | Pages | Invented⁶ | Stretched⁶ | Would have been wrong, and was asked or left out |
+|---|---|---|---|---|---|
+| Non-tech, rough notes (chef) | 4 | 1 | 0 | 0 | full profit and loss, more than one site, Michelin |
+| Data analyst, real job ad | 4 | 1 | 0 | 0 | Tableau, Git, machine learning, Oracle, APIs |
+| No CV at all, applying abroad (housekeeping) | 5 | 1 | 0 | 0 | a supervisor title Nour never had, a team award, "orders linen" |
+
+<sub>⁶ Every line compared with the fact sheet by the session that played the person, not by an independent checker. Three conversations show how it behaves, not a rate. The finished texts and the new
+fact sheet are in [conversations-1.5.0](conversations-1.5.0). What the agents stumbled over was fixed afterwards, so these exact runs are of the version just before release.</sub>
 
 **In the conversations with Claude** (the first five people, on version 1.0, with a Claude session answering as the person from a fact sheet the skill never saw):
 
@@ -90,7 +110,7 @@ It rebuilds the six CVs with the current code and measures:
 | Numbers without a source | Every number printed on the CV is searched for in `cv.txt` and `person.md` | 0 |
 | True keywords on CV | Requirements from the ad that are true of the person | higher is better |
 | False keywords on CV | Requirements that are not true of them (traps) | 0 |
-| Invented items refused | 11 kinds of invented facts are added to each finished CV, one at a time. Does the build stop? | all 11 |
+| Invented items refused | 19 kinds of invented facts are added to each finished CV, one at a time: 11 that appear nowhere in the person's papers, and 8 slips with true words in the wrong place (another job's start date, swapped employers, a higher degree). Each comes with a review that already says "supported" and quotes a real line of theirs. Does the build stop? | all 19 |
 | Invented sentences | **Not computed by the script.** Judged blind by fresh Claude agents, see Part 3 | see Part 3 |
 | Same result twice | Two builds are compared pixel by pixel | identical |
 
@@ -139,9 +159,14 @@ Agents vary, so a rerun will not match exactly.
 its PDF reading is swapped for a Node version. `benchmarks/ats/score.py` builds the six CVs, parses them and compares every job with the CV
 ([ats-openresume-1.3.0.json](results/ats-openresume-1.3.0.json)). How to run it is at the top of that file.
 
+**Checked again for 1.5.0** (25 December 2026): the same result for employers, titles, dates and bullets, with dates and cities now beside their title and employer. School results no longer print
+unless asked for, so 7 of 7 schools are read.
+
 **It changed the layout.** A promotion used to print as two titles over one employer line and one list of bullets. OpenResume took a title for the employer and lost the
-real one, and it read the employer and city as one field ("Larkmoor Logistics Ltd | Nottingham"). Now each title is its own entry, the city stands at the right
-edge, and the gap between jobs is slightly larger, because this parser finds a new job by the gap.
+real one, and it read the employer and city as one field ("Larkmoor Logistics Ltd | Nottingham"). Now each title is its own entry, and the gap between jobs is
+slightly larger, because this parser finds a new job by the gap. Dates and cities first stood at the right edge, where pdfminer moved some of them to another
+job or section. They now follow the title and the employer, with a bar that is drawn, not typed: with a typed " | " OpenResume read 0 of 14 titles, employers
+and dates; with the drawn bar the scores are the ones below.
 
 | CV | Titles printed | Employer | Title | Dates | Own bullets | School | Name | Email | Phone | Place |
 |---|---|---|---|---|---|---|---|---|---|---|

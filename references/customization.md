@@ -1,12 +1,12 @@
 # Customising the look, and versions per role
 
-The default is the approved ATS-friendly layout: single column, Lato, navy headings, A4, 2 pages max, no photo. Every job title is its own entry (title and dates,
-then employer and city), so a promotion prints as two jobs with the same employer.
+The default is the approved ATS-friendly layout: single column, Lato, navy headings, A4, 2 pages max, no photo. Every job title is its own entry (title and dates
+on one line, employer and city on the next), so a promotion prints as two jobs with the same employer.
 Choices are saved in `~/cv-data/<person>/style.yaml` (only what changed). They're never saved in the skill.
 
 ## Offering choices
 1. `CVB style <person> --options` prints every option with its pros and cons.
-2. Ask with AskUserQuestion, at most 4 questions per round. Put the current or default value first as "(Recommended)",
+2. Ask with AskUserQuestion, at most 4 questions with 4 options each. Put the current or default value first as "(Recommended)",
    and keep the pros and cons to one short line each.
 3. Save: `CVB style <person> --set key=value [key=value ...]`. It refuses unsafe values, such as unreadable colours or
    unknown fonts. It prints ⚠ for choices that hurt ATS parsing or readability: repeat that warning to the person in
@@ -50,8 +50,8 @@ One master profile, with one small file per target role or job ad. Facts stay sh
      `experience` with reordered or reselected bullets.
    - `meta:` inside `override` merges field by field, so you can override just the `headline`.
    - `style:` changes the look for this version only, e.g. `page_limit: 1` for a US job.
-3. Run `CVB match <person> <jd-or-research> --variant <slug>`, then `CVB build <person> --variant <slug>`.
+3. `CVB match <person> <jd-or-research> --variant <slug>`, then judge the changed lines: `CVB review <person> --variant <slug>` (always with the version's name),
+   `CVB gaps <person> --variant <slug>`, and `CVB build <person> --variant <slug>`.
 
-Every bullet in an override still needs its `src`, and every number its registry entry. A version may **select and
-reword**; it may never add facts the master doesn't support. Output files carry the role name and their own version
-numbers.
+Every bullet in an override still needs its `src` and its judgment. A version may **select and reword**; it may never add facts the master doesn't support, and its jobs and degrees keep
+the master's dates (the build compares them). Lines it shares with the master keep their judgment. Output files carry the version's name and their own version numbers.

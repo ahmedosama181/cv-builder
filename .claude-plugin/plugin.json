@@ -1,7 +1,7 @@
 {
   "name": "cv-builder",
   "displayName": "CV Builder",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Builds an honest, ATS-friendly PDF CV from your own material, with a matching Word copy if you want one. Every line has a source.",
   "author": {"name": "cv-builder", "url": "https://github.com/ahmedosama181/cv-builder"},
   "homepage": "https://github.com/ahmedosama181/cv-builder",

@@ -7,7 +7,7 @@ front matter with `keywords:` written in the posting's exact wording. Each keywo
   supported, not in CV  the person's sources mention it: a candidate to add after reading the passage
   supported, different wording   a source mentions it in another form: read the passage before using it
   in CV, other form     the CV has "RLS" and the ad says "row-level security" (or the reverse): write both once
-  gap                   nothing supports it: report it, never add it
+  gap                   none of its words are in their material: judge the meaning in the gap review, never add it on a guess
   excluded by person    declined on purpose (`excluded_keywords`): never suggest it
 """
 from __future__ import annotations
@@ -25,11 +25,18 @@ def front_matter(p: Path) -> dict:
     t = re.sub(r"^<!--.*?-->\s*", "", t, flags=re.S)
     if not t.startswith("---"):
         return {}
-    return yaml.safe_load(t.split("---", 2)[1]) or {}
+    try:
+        fm = yaml.safe_load(t.split("---", 2)[1])
+    except yaml.YAMLError as e:
+        if re.search(r"^(?:keywords|requirements)\s*:", t, re.M):              # a market file with a slip in it, not notes that happen to start with a line
+            mark = getattr(e, "problem_mark", None)
+            raise data.DataError(f"the front matter of {p.name} is not valid YAML" + (f" (line {mark.line + 2})" if mark else "") + f": {getattr(e, 'problem', e)}. Usually a missing bracket or quote") from None
+        return {}
+    return fm if isinstance(fm, dict) else {}
 
 
 def has(hay: str, kw: str) -> bool:
-    return re.search(r"(?<![A-Za-z])" + re.escape(kw.casefold()) + r"(?![A-Za-z])",
+    return re.search(r"(?<![A-Za-z])" + re.escape(kw.casefold()) + (r"s?" if len(kw) > 3 and kw[-1:].isalpha() and not kw.endswith("s") else "") + r"(?![A-Za-z])",
                      re.sub(r"\s+", " ", hay.casefold())) is not None
 
 
@@ -77,18 +84,8 @@ def evidence_text(f: Path) -> str:
         t = LOG_HEADER.sub("", t)
     if f.name == "context.md":                       # the questions' own words are not the person's
         t = re.sub(r"\A.*?(?=^## |\Z)", "", t, flags=re.S | re.M)
-        t = re.sub(r"^(\s*[-*]\s*)(?:\*\*)?(?:What it was|Who relied on it|What changed)\s*:?(?:\*\*)?\s*:?", r"\1", t, flags=re.I | re.M)
+        t = re.sub(r"^(\s*[-*]\s*)(?:\*\*)?(?:What it was|Who relied on it|What changed|Your part)\s*:?(?:\*\*)?\s*:?", r"\1", t, flags=re.I | re.M)
     return NOT_EVIDENCE.sub("", t)
-
-
-def asked_lines(f: Path) -> dict[str, list[str]]:
-    """Questions already put to the person without a usable answer: {"skipped": [...], "no": [...]}."""
-    out: dict[str, list[str]] = {"skipped": [], "no": []}
-    if f.is_file():
-        for m in NOT_EVIDENCE.finditer(f.read_text(encoding="utf-8", errors="ignore")):
-            ln = m.group(0)
-            out["no" if re.search(r"\[(?:no|declined)\]|declined\W*$", ln, re.I) else "skipped"].append(ln)
-    return out
 
 
 def resolve(P, file: str) -> Path:
@@ -128,38 +125,58 @@ def is_abbr(kw: str) -> bool:
     return 2 <= len(kw.rstrip("s")) <= 6 and all(ABBR.match(p) and sum(c.isupper() for c in p) >= 2 for p in kw.split("/"))
 
 
-def initials(words: list[str]) -> str:
-    return "".join(w[0] for w in words if w.casefold() not in SMALL and w[:1].isalpha()).upper()
+# Short forms with one usual meaning on a CV. Guessing by first letters made "accurate invoices" out of AI.
+SHORT = {k.strip(): v.strip() for k, v in (x.split("=") for x in """AI=artificial intelligence|ML=machine learning|NLP=natural language processing|LLM=large language model|RLS=row-level security
+KPI=key performance indicator|OKR=objectives and key results|ETL=extract, transform, load|SQL=structured query language|BI=business intelligence|API=application programming interface
+CI/CD=continuous integration and continuous delivery|QA=quality assurance|UX=user experience|UI=user interface|SEO=search engine optimisation|SEM=search engine marketing|PPC=pay-per-click
+CRM=customer relationship management|ERP=enterprise resource planning|HR=human resources|PR=public relations|P&L=profit and loss|M&A=mergers and acquisitions|AML=anti-money laundering
+KYC=know your customer|VAT=value added tax|IFRS=international financial reporting standards|GAAP=generally accepted accounting principles|AP=accounts payable|AR=accounts receivable
+S&OP=sales and operations planning|WMS=warehouse management system|TMS=transport management system|GDPR=general data protection regulation|HSE=health, safety and environment
+H&S=health and safety|HACCP=hazard analysis and critical control points|EHR=electronic health record|EMR=electronic medical record|ICU=intensive care unit|CBT=cognitive behavioural therapy
+SEN=special educational needs|EAL=english as an additional language|CAD=computer-aided design|BIM=building information modelling|PLC=programmable logic controller|SLA=service level agreement
+SOP=standard operating procedure|RFP=request for proposal|SME=small and medium-sized enterprises|B2B=business-to-business|B2C=business-to-consumer|ROI=return on investment
+NPS=net promoter score|CSAT=customer satisfaction|A&E=accident and emergency|CPD=continuing professional development|IoT=internet of things|OOP=object-oriented programming
+TDD=test-driven development|MFA=multi-factor authentication|SSO=single sign-on|IAM=identity and access management|FP&A=financial planning and analysis""".replace("\n", "|").split("|"))}
 
 
-def long_form(text: str, abbr: str) -> str | None:
-    """The words in `text` whose initials spell `abbr`: 'row-level security' for RLS, 'Key Performance Indicators' for KPIs."""
-    want = abbr.rstrip("s").replace("/", "").replace("&", "").upper()
-    words = re.findall(r"[A-Za-z][A-Za-z']*|&", re.sub(r"[-/]", " ", text))
-    for n in range(len(want), len(want) + 3):
-        for i in range(len(words) - n + 1):
-            chunk = words[i:i + n]
-            if chunk[0].casefold() in SMALL or chunk[-1].casefold() in SMALL:
-                continue
-            if len(chunk) > 1 and initials(chunk) == want and any(len(w) > 3 for w in chunk):
-                m = re.search(r"(?<![A-Za-z])" + r"[\s/-]+".join(map(re.escape, chunk)) + r"(?![A-Za-z])", text)
-                return m.group(0) if m else " ".join(chunk)
-    return None
+def _plain(s: str) -> str:
+    return re.sub(r"[^a-z0-9&]+", " ", re.sub(r"(?<=\w)s\b", "", s.casefold().replace("isation", "ization").replace("behavioural", "behavioral").replace("modelling", "modeling"))).strip()
 
 
-def other_form(cv_text: str, kw: str, also_texts: list[str]) -> str | None:
-    """How to write the keyword both ways, when the CV has only the other form. None when it has both, or neither."""
-    if is_abbr(kw):
-        if has(cv_text, kw):
-            return None
-        full = long_form(cv_text, kw)
-        return f"{full} ({kw})" if full else None
-    abbr = initials(re.findall(r"[A-Za-z][A-Za-z']*", re.sub(r"[-/]", " ", kw)))
-    if len(abbr) < 2 or has(cv_text, kw):
+def ad_pairs(text: str) -> dict[str, str]:
+    """Pairs the job ad itself gives: "row-level security (RLS)" and "RLS (row-level security)"."""
+    out = {}
+    for m in re.finditer(r"((?:[A-Za-z][\w'&/-]*[ ,]+){1,7})\(([A-Z][A-Za-z&/]{1,6})\)", text):
+        words = re.findall(r"[A-Za-z][\w'&-]*", m[1])
+        letters = m[2].rstrip("s").replace("/", "").replace("&", "")
+        for n in range(1, len(words) + 1):                     # the shortest run before the bracket whose first letters spell it
+            chunk = words[-n:]
+            first = "".join(p[0] for w in chunk for p in re.split(r"[-/]", w) if p and p.casefold() not in SMALL).upper()
+            if first == letters.upper():
+                out[m[2].rstrip("s")] = " ".join(chunk)
+                break
+    for m in re.finditer(r"\b([A-Z][A-Za-z&/]{1,6})\s*\(([a-z][\w' &/-]{6,60})\)", text):
+        out[m[1].rstrip("s")] = m[2]
+    return out
+
+
+def other_form(cv_text: str, kw: str, pairs: dict[str, str]) -> str | None:
+    """How to write the keyword both ways, when the CV has only the other form. None when it has both, or neither, or the pair isn't certain."""
+    known = {**{k.upper(): v for k, v in SHORT.items()}, **{k.upper(): v for k, v in pairs.items()}}
+    if has(cv_text, kw):
         return None
-    for a in (abbr, abbr + "s"):
-        if re.search(r"(?<![A-Za-z])" + re.escape(a) + r"(?![A-Za-z])", cv_text):
-            return f"{kw} ({a})"
+    if is_abbr(kw):
+        full = known.get(kw.rstrip("s").upper())
+        if not full:
+            return None
+        body = r"[\s,/-]+".join(re.escape(w) + "s?" for w in re.findall(r"[A-Za-z]+", full))
+        m = re.search(r"(?<![A-Za-z])" + body + r"(?![A-Za-z])", re.sub(r"\s+", " ", cv_text), re.I)
+        return f"{m.group(0)} ({kw})" if m else None
+    for short, full in known.items():
+        if _plain(full) == _plain(kw):
+            for a in (short, short + "s"):
+                if m := re.search(r"(?<![A-Za-z])" + re.escape(a) + r"(?![A-Za-z])", cv_text, re.I if len(a) > 3 else 0):
+                    return f"{kw} ({m.group(0)})"
     return None
 
 
@@ -186,6 +203,7 @@ def match(person: str, kw_file: str, variant: str | None) -> int:
     excluded = {k.casefold() for k in P.profile.get("excluded_keywords") or []}
     rows = {"in CV": [], "in CV, different wording": [], "in CV, other form (write both once)": [], "supported, not in CV": [],
             "supported, different wording (read the passage)": [], "gap": [], "excluded by person": []}
+    pairs = ad_pairs(f.read_text(encoding="utf-8", errors="ignore"))
     cv_st, src_st = stems(cv_text), stems(src_text)
     for kw in keywords:
         kw = str(kw)
@@ -193,7 +211,7 @@ def match(person: str, kw_file: str, variant: str | None) -> int:
             rows["excluded by person"].append(kw)
         elif has(cv_text, kw):
             rows["in CV"].append(kw)
-        elif (both := other_form(cv_text, kw, [])):
+        elif (both := other_form(cv_text, kw, pairs)):
             rows["in CV, other form (write both once)"].append(f"{kw} → write \"{both}\" once")
         elif near(cv_st, kw) or any(has(cv_text, a) for a in also.get(kw.casefold(), [])):
             rows["in CV, different wording"].append(kw)
@@ -209,6 +227,6 @@ def match(person: str, kw_file: str, variant: str | None) -> int:
     if counted:
         now = 100 * len(rows["in CV"]) / counted
         best = 100 * (counted - len(rows["gap"])) / counted
-        print(f"Coverage: {now:.0f}% now; {best:.0f}% possible with supported keywords "
-              f"({counted} keywords counted, gaps are never filled)")
+        print(f"Exact words: {now:.0f}% of {counted} are on the CV; {best:.0f}% possible with what they have. This counts words only: whether the CV shows what the ad asks for is "
+              "the gap review's question (cvb.py gaps), and that is the figure to tell the person")
     return 0

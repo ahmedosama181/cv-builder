@@ -7,7 +7,8 @@ profile.yaml        who they are, what they want, what must never print
 cv.yaml             the CV content: the only text the template prints
 style.yaml          layout choices (only what differs from the approved default)
 variants/<v>.yaml   versions per target role or job ad
-review.yaml         the meaning review: your judgment of every sentence, with a quote as evidence (references/standards.md)
+review.yaml         the meaning review: your judgment of every fact and sentence, with quotes (references/standards.md)
+fit.yaml            the gap review: your judgment of each requirement (references/gaps.md); asked.yaml: which questions were answered
 context.md          the story behind each role: what it was, who relied on it, what changed (references/context.md)
 sources/            their material (originals + extracted .txt), facts.md, answers.md (dated log)
 wordlist.txt        names, employers, places the spell-checker should accept
@@ -31,7 +32,9 @@ output/             numbered PDFs + .docx (if exported) + .txt + .cv.yaml snapsh
 | `tone` | concise · balanced · energetic |
 | `job_description` | path under `sources/` when tailoring the master CV to one ad |
 | `confidential`, `never_on_cv` | terms that must never print; the build fails if one appears |
-| `excluded_keywords` | skills they declined; never suggested again |
+| `excluded_keywords` | skills they declined; never suggested again, and refused on the CV |
+| `shares_with` | family or household profiles on this computer whose name or phone may be the same, e.g. `[hassan]`. Only after the person said yes |
+| `school_results` | who asks for school results, e.g. `"required: 3 A levels (ad)"`. Without it they stay off |
 | `decisions` | standing choices, in plain words: what they never want changed, what they don't want to be asked again, how they like to work ("rebuild without asking"). Shown by `CVB people` and `CVB status` at the start |
 | `output.mode` | `versions` (default) or `single` (one fixed file at `output.path/output.file_name`, replaced each build; the one before it is kept in `output/versions/`) |
 
@@ -42,15 +45,6 @@ sources:                       # key → file under the person folder; cite keys
   li: sources/linkedin-export.txt
   ans: sources/answers.md
   ctx: context.md
-numbers:                       # every number printed (except years and contact details)
-  "12": {src: cv, quote: "12 campaigns a month"}           # quote = word for word from the source
-  "8–10": {src: ans, quote: "usability tests with 8–10 patients"}   # a range covers both ends
-  "7+": {from_dates: true}                                  # years of experience, worked out from the job dates
-  "38": {src: ans, quote: "operating budget about €38 million"}   # key = the bare number as printed:
-                                                            # "€38 million" → "38", "22%" → "22%"
-  "2":                                                      # one number, several claims
-    - {src: ans, quote: "Team size: 2–3 people"}
-    - {src: cv, quote: "2 regional offices"}
 meta:
   name: Full Name
   headline: Target-role headline
@@ -58,9 +52,9 @@ meta:
   location: City, Country           # city level only
   phone: "+44 7700 900000"          # optional (one of phone/email required)
   email: name@example.com           # optional
-  linkedin: linkedin.com/in/handle  # optional, no https://
-  website: example.com/portfolio    # optional, no https://
-  pdf_keywords: Comma, Separated    # optional PDF metadata
+  linkedin: linkedin.com/in/handle  # optional
+  website: example.com/portfolio    # optional. Keep "www." only if the site needs it: it stays in the link and isn't printed
+  pdf_keywords: Comma, Separated    # optional PDF metadata: only words that are on the CV
 summary: {src: "cv ans", text: "2–4 lines, no 'I'"}
 experience:                    # newest first
   - company: Employer
@@ -91,13 +85,14 @@ languages: {src: ans, text: "English (native), French (B2)"}
 additional: [{src: ans, text: "Full UK driving licence."}]
 ```
 Build rules:
-- Job dates are required: `Mon YYYY` or `Present`, or a year alone if the person can't remember the month. Each must appear in a source (as "March 2022" or "Mar 2022"); start ≤ end;
+- Job dates are required: `Mon YYYY` or `Present`, or a year alone if the person can't remember the month. Their papers may write them any usual way (march 2022, 03/2022); start ≤ end;
   newest first (warning).
-- Every `src` names at least one key from `sources:`. Contact details must appear in a source.
-- Years of experience may use `{from_dates: true}`. The build checks that the figure is no more than the full years the jobs
-  add up to: gaps don't count, and jobs held at the same time count once. The person's own words ("I have 4+ years") count too: quote them instead.
-- Employers, job titles, schools, degrees, certifications, issuers and locations must be found, word for word in any
-  order, in the person's sources (their files or answers.md). This stops invented details.
+- Every `src` names at least one key from `sources:`. Contact details must be in a source whole; +44 7700 900000 and 07700 900000 are the same number.
+- Jobs, degrees, certificates, headline, skills, languages, projects and the earlier-career line each need a judgment with a quote in `review.yaml` → `facts:` (`standards.md`). Title, employer and dates
+  must be shown to belong together.
+- Years of experience are the months in the jobs: gaps don't count, and jobs held at the same time count once. The person's own words ("I have 4+ years") count too: quote them.
+- `numbers:` (a quote per figure, needed before 1.5) still works, but isn't needed: figures are proven by the quotes in `review.yaml`.
+- A tailored version may choose and reword, but its jobs and degrees must have the same dates as the main CV.
 - With several titles at one employer, every bullet names its title: `{role: Junior Analyst, src: cv, text: "…"}`. The build stops at one that doesn't, or
   that names a title the job doesn't have.
 - Every sentence needs a meaning review in `review.yaml` (`standards.md`): `supported`, with a word-for-word quote from a source its `src` names.

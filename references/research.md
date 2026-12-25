@@ -12,7 +12,7 @@ Run `CVB research-status "<target role>" "<region>"`:
 1. **CV norms for the region:** length, photo, personal details, summary, section order, paper size.
    Prefer university careers services, government career guidance, professional bodies, and established
    recruiters in that market. Treat CV-builder vendors as weaker sources and say so.
-2. **What recruiters and ATS screen for** in the target role.
+2. **What recruiters and ATS screen for** in the target role, and whether employers there ask for school results or a work permit.
 3. **Real job ads** for the role in the region (8–15; at least 5): count how many ads ask for each requirement, and
    note whether it's required or "nice to have", the tools, the years of experience, and their exact keyword wording.
    These counts drive the CV gap review (`references/gaps.md`).
@@ -47,12 +47,10 @@ ads_read: <number of ads actually read>
 ads_open: <how many of those were still open>
 title_variants: [<job titles the ads use>]
 evidence: full                 # or "excerpts" when most counts come from search-result text
-requirements:                  # counted from the ads; see references/gaps.md. Quote names with commas: "A, B and C"
-  - {name: "<exact wording>", kind: skill|tool|method|domain|soft|certification|licence|language|education|years, ads: <n>, must: true, also: [<variants>]}
+requirements:                  # counted from the ads; the fields are in references/gaps.md. Quote names with commas: "A, B and C"
+  - {name: "<exact wording>", kind: <skill, tool, … education, years>, ads: <n>, must: true}
   - {name: "2+ years as a Marketing Analyst", kind: years, years: 2, in_roles: [Marketing Analyst], ads: <n>}
-  - {name: "Fluent Dutch", kind: language, level: fluent, also: [Dutch], ads: <n>}
 expects: [<portfolio, github, certifications, projects, licence, …>]
-standouts: [{item: <what strong CVs show>, also: [<words that show it>]}]
 keywords: [<exact wording from ads, one per item>]
 ---
 # Research: <role> — <region>

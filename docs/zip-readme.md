@@ -1,6 +1,7 @@
 # cv-builder: your CV, built with Claude
 
-A skill for **Claude Code** (the Code tab in the Claude desktop app). Works on macOS, Windows and Linux.
+A skill for **Claude Code** (the Code tab in the Claude desktop app, in a local session; it needs a paid Claude plan and Python 3.11 or newer). Works on macOS, Windows and
+Linux, not in the claude.ai chat, the phone app or Cowork.
 Full guide, updates and help: https://github.com/ahmedosama181/cv-builder
 
 ## Install
@@ -17,7 +18,7 @@ Full guide, updates and help: https://github.com/ahmedosama181/cv-builder
 
 ## First run
 Type **/cv-builder**. The first time, it asks before downloading its tools (about 60 MB, into a private folder). Then it asks for
-whatever you have (an old CV, a LinkedIn PDF, a job ad, or nothing) and a few multiple-choice questions.
+whatever you have (an old CV, a LinkedIn PDF, a job ad, or nothing) and for what's missing, in about five messages.
 
 To see it work first, type */cv-builder try the sample*. It builds the CV of Jordan Avery, who is invented.
 

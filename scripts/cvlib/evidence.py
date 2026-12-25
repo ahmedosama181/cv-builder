@@ -48,6 +48,15 @@ def needed(P: data.Person) -> list[tuple[str, str]]:
     if not _text(m.get("location")):
         out.append(("city and country", "Which city and country do you live in? (No street address.)"))
 
+    for s in ("experience", "volunteering"):
+        for e in cv.get(s) or []:
+            if not _text(e.get("company")):
+                out.append((f"employer: {_text(data.roles(e)[0].get('title')) or 'a job'}", f"Who did you work for as {_text(data.roles(e)[0].get('title')) or 'the job without an employer'}? For your own or informal work, 'Self-employed' is fine."))
+    for e in cv.get("education") or []:
+        if bool(_text(e.get("degree"))) != bool(_text(e.get("school"))):
+            out.append((f"{'school' if _text(e.get('degree')) else 'name'} of a course: {_text(e.get('degree') or e.get('school'))}", f"{'Where did you study' if _text(e.get('degree')) else 'What did you study at'} {_text(e.get('degree') or e.get('school'))}?"))
+    if m and not _text(m.get("headline")):
+        out.append(("headline", "(Not a question for the person: write the headline, the job title and field under the name)"))
     jobs = [e for s in ("experience", "volunteering") for e in cv.get(s) or [] if _text(e.get("company"))]
     projects = [p for p in cv.get("projects") or [] if _text(p.get("name"))]
     education = [e for e in cv.get("education") or [] if _text(e.get("degree")) and _text(e.get("school"))]
@@ -90,17 +99,10 @@ def print_needed(items: list[tuple[str, str]]) -> None:
         print(f"  {i}. {what}: \"{ask}\"")
 
 
-def statements(cv: dict) -> list[tuple[str, str]]:
-    """(where, sentence) for every free-text claim on the CV."""
-    out = [("Summary", s) for s in re.split(r"(?<=[.!?])\s+", norm(_text((cv.get("summary") or {}).get("text")))) if s]
-    for sec in ("experience", "volunteering", "projects", "education"):
-        for e in cv.get(sec) or []:
-            name = _text(e.get("company") or e.get("name") or e.get("degree"))
-            out += [(name, norm(_text(b.get("text")))) for b in e.get("bullets") or [] if _text(b.get("text"))]
-            out += [(name, norm(_text(e[k]))) for k in ("note", "details") if _text(e.get(k))]
-    for sec in ("awards", "publications", "additional"):
-        out += [(sec.title(), norm(_text(a.get("text")))) for a in cv.get(sec) or [] if _text(a.get("text"))]
-    return out
+def statements(P: data.Person) -> list[tuple[str, str]]:
+    """(where, sentence) for every sentence the CV prints."""
+    from . import support
+    return [(where, s) for where, text, _, _ in support.items(P) for s in re.split(r"(?<=[.!?])\s+", norm(_text(text))) if s]
 
 
 def content_words(s: str) -> list[str]:
@@ -126,7 +128,7 @@ def check(P: data.Person) -> list[dict]:
     target = " ".join(str(x or "") for x in (P.target_role, P.target_region))
     known |= {stem(w.casefold()) for w in re.findall(r"[A-Za-z]+", target)}        # "seeking a Project Engineer role" is a wish
     rows = []
-    for where, s in statements(P.cv):
+    for where, s in statements(P):
         words = content_words(s)
         new = [w for w in words if stem(w.casefold()) not in known]
         best = max(passages, key=lambda p: len(p[2] & {stem(w.casefold()) for w in words}), default=None)
@@ -151,8 +153,8 @@ def audit(person: str, variant: str | None) -> int:
           f"{len(rv['missing'])} not reviewed, {len(rv['problems'])} entries to fix. The build needs every sentence supported.\n")
     for line in rv["refused"] + rv["problems"] + rv["disagree"]:
         print(f"✗ {line}")
-    for m in rv["missing"]:
-        print(f"? not reviewed: [{m['where']}] {m['sentence']}")
+    for m in rv["missing"] + rv["missing_facts"]:
+        print(f"? not reviewed: [{m['where']}] {m.get('sentence') or m['fact']}")
     print("\nWord-match tripwire (a hint, not the judge):")
     mark = {"refused": "✗", "ok": "·", "look": "⚠"}
     passages = [(f.name, norm(ln.strip(" -*•\t#"))) for f in own_sources(P) for ln in evidence_text(f).splitlines()]
@@ -177,4 +179,39 @@ def audit(person: str, variant: str | None) -> int:
         print("⚠ lines go further than the source in places. Reword them closer to what the person said, or ask.")
     if not (refused or look):
         print(f"All {len(units)} sentences use words from the sources they cite. Meaning is judged in review.yaml, not by this list.")
+    return 0
+
+
+def left_out(P: data.Person) -> list[tuple[str, str, list[str]]]:
+    """[(file, line, its words that the CV doesn't have)]: what the person's own papers say and the CV doesn't. Answers and stories are not papers."""
+    from . import content, support
+    printed = support.keys(" ".join(p.text for p in content.pieces(P.cv, P.style)))
+    out, seen = [], set()
+    for f in own_sources(P):
+        if f.name in ("answers.md", "context.md", "facts.md"):
+            continue
+        for line in evidence_text(f).splitlines():
+            t = norm(line.strip(" -*•·|\t#"))
+            if t.startswith("Addresses behind the words"):
+                break
+            words = [w for w in content_words(t) if support.key(w) not in printed]
+            k = " ".join(t.casefold().split())
+            if len(t.split()) < 2 or t.startswith("<!--") or re.search(r"@|\+?\d[\d ]{8,}", t) or k in seen or not words:
+                continue
+            seen.add(k)
+            if len(words) >= 0.4 * max(len(content_words(t)), 1):
+                out.append((f.name, t, words))
+    return out
+
+
+def show_left_out(person: str, variant: str | None) -> int:
+    P = data.load(person, variant)
+    rows = left_out(P)
+    if not rows:
+        print("Everything in their own papers is on the CV, in some form.")
+        return 0
+    print(f"{len(rows)} line(s) of {person}'s own papers are not on this CV. Show the person the ones that matter, with why each was left out, before they approve it.\n"
+          "Good reasons: they asked for it, it's old, it repeats something, it doesn't help for this job. \"It was forgotten\" is not one.\n")
+    for name, t, words in rows:
+        print(f"• {t[:200]}\n    ({name}; not on the CV: {', '.join(words[:8])})")
     return 0

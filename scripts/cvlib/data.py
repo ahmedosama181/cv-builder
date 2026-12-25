@@ -75,6 +75,7 @@ def deep_merge(base: dict, over: dict) -> dict:
 
 
 LISTS_OF_ITEMS = ("experience", "volunteering", "projects", "education", "certifications", "skills", "awards", "publications", "additional")
+MUST = {"projects": ("name",), "skills": ("group", "items"), "certifications": ("name",), "awards": ("text",), "publications": ("text",), "additional": ("text",)}
 HOW = {"bullets": "- {src: ans, text: \"Verb-first sentence.\"}", "roles": "- {title: Job Title, start: Mar 2022, end: Present}"}
 
 
@@ -102,6 +103,9 @@ def shape_problems(cv) -> list[str]:
             if not isinstance(e, dict):
                 out.append(f"{sec}[{i}] is plain text ({show(e)}). Each item needs its fields, such as `- {{src: ans, text: \"…\"}}`")
                 continue
+            for need in MUST.get(sec, ()):
+                if not str(e.get(need) or "").strip():
+                    out.append(f"{sec}[{i}] has no `{need}:`" + (f" ({show(e.get(MUST[sec][0]))})" if need != MUST[sec][0] and e.get(MUST[sec][0]) else ""))
             for sub in ("bullets", "roles"):
                 subs = e.get(sub)
                 if subs in (None, ""):
@@ -184,14 +188,25 @@ def set_default(person: str) -> None:
 # ── text helpers shared by build and checks ──────────────────────────────────
 def escape_markup(s: str) -> str:
     """Make free text safe for Typst markup. Keeps *bold*; everything else prints literally
-    (so 'C#', '@company', '<5%' or a planted '#read(...)' can never run as code)."""
-    s = str(s).replace("\\", "\\\\")
-    return re.sub(r"([#$@<>_~`\[\]=/+-])", r"\\\1", s)
+    (so 'C#', '@company', '4* hotels', '<5%' or a planted '#read(...)' can never run as code)."""
+    from .pdftext import BOLD
+
+    def safe(t: str) -> str:
+        return re.sub(r"([#$@<>_~`\[\]=/+*-])", r"\\\1", t.replace("\\", "\\\\"))
+    out, at = [], 0
+    for m in BOLD.finditer(s := str(s)):
+        out += [safe(s[at:m.start()]), "#strong[", safe(m.group(1)), "];"]
+        at = m.end()
+    return "".join(out + [safe(s[at:])])
 
 
 def escaped_cv(cv: dict) -> dict:
     """What the template prints: jobs split into one entry per title, free text made safe."""
+    from . import facts
     out = copy.deepcopy(cv)
+    m = out.get("meta") or {}
+    m["links"] = {k: facts.link(m[k]) for k in ("linkedin", "website") if m.get(k)}
+    m.update({k: facts.address(m[k]) for k in ("linkedin", "website") if m.get(k)})
     for sec in ("experience", "volunteering"):
         if out.get(sec):
             out[sec] = [x for e in out[sec] for x in entries(e)]

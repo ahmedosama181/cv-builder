@@ -650,6 +650,46 @@ def plugin_copy_never_updates_itself():
     return "no request to GitHub, no change to the files; check-update and self-update say that Claude updates it"
 
 
+@test
+def certificate():
+    """A server with a certificate nobody vouches for must be refused, and the real check must use the strict settings."""
+    import ssl
+    import urllib.error
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from cvlib import update
+    ctx = update.ssl_context()
+    assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname, "the certificate check is off"
+    if not shutil.which("openssl"):
+        return "strict settings confirmed; no openssl here to make a false certificate"
+    with tempfile.TemporaryDirectory() as td:
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost",
+                        "-keyout", f"{td}/k.pem", "-out", f"{td}/c.pem"], check=True, capture_output=True)
+
+        class Hello(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"{}")
+
+            def log_message(self, *a):
+                pass
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Hello)
+        own = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        own.load_cert_chain(f"{td}/c.pem", f"{td}/k.pem")
+        server.socket = own.wrap_socket(server.socket, server_side=True)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        allowed, update.url_allowed = update.url_allowed, lambda u: True          # this server's address is not GitHub's
+        try:
+            update.fetch(f"https://localhost:{server.server_address[1]}/", 5, 1000)
+            raise AssertionError("a false certificate was accepted")
+        except urllib.error.URLError as e:
+            assert "CERTIFICATE_VERIFY_FAILED" in str(e), e
+        finally:
+            update.url_allowed = allowed
+            server.shutdown()
+    return "a server with its own made-up certificate is refused"
+
+
 def main(argv):
     only = set(argv[argv.index("--only") + 1].split(",")) if "--only" in argv else None
     WORK.mkdir(parents=True, exist_ok=True)

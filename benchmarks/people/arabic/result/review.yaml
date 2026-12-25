@@ -1,5 +1,64 @@
 reviewed_by: fresh-agent
 date: '2026-12-21'
+facts:
+- fact: 'Headline: Senior Site Engineer | Residential Building Projects'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: Senior Site Engineer, Al-Rawabi Construction Company, Amman, Mar 2021 – Present
+  - source: ans
+    quote: The 12-floor residential building at Al-Rawabi has 48 apartments and was handed over in March 2024
+  - source: cv_en
+    quote: Civil engineer with experience in supervising building and road projects.
+- fact: Senior Site Engineer | Al-Rawabi Construction Company | Mar 2021 – Present
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: '| Senior Site Engineer, Al-Rawabi Construction Company, Amman, Mar 2021 – Present | مهندس موقع أول،
+      شركة الروابي للإنشاءات، عمّان، مارس 2021 – حتى الآن |'
+- fact: Site Engineer | Green Bridge Contracting | Jul 2017 – Feb 2021
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: '| Site Engineer, Green Bridge Contracting, Zarqa, Jul 2017 – Feb 2021 | مهندس موقع، مؤسسة الجسر الأخضر
+      للمقاولات، الزرقاء، يوليو 2017 – فبراير 2021 |'
+- fact: 'Planning and drawings: Primavera P6, AutoCAD, shop drawings, Excel'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: 'Skills: AutoCAD, Primavera P6, Excel'
+  - source: ans
+    quote: 'Shop drawings: yes, at Al-Rawabi, reviews them and marks them up in AutoCAD.'
+- fact: 'Site and commercial: Subcontractor coordination, site safety, toolbox talks, quantity take-offs, payment
+    certificates, client reporting'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: Following up subcontractors and preparing weekly reports for the client
+  - source: cv_en
+    quote: Quantity take-off and preparing monthly payment certificates
+  - source: cv_en
+    quote: Applying safety procedures on site
+- fact: Bachelor's degree in Civil Engineering | Al-Waha Applied University | 2012 – 2017
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: '| Bachelor''s degree in Civil Engineering, Al-Waha Applied University, 2012 – 2017 | بكالوريوس هندسة
+      مدنية، جامعة الواحة التطبيقية، 2012 – 2017 |'
+- fact: 'Languages: Arabic (native), English (very good)'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv_en
+    quote: 'English: very good'
+  - source: cv_en
+    quote: 'Arabic: native language'
 sentences:
 - sentence: Update the weekly programme in Primavera P6.
   verdict: supported

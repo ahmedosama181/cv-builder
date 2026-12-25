@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from . import data, paths, pdftext
+from . import data, facts, paths, pdftext
 
 
 def _norm(s: str) -> str:
@@ -25,7 +25,10 @@ def run(P: data.Person, pdf) -> tuple[list[str], list[str], int]:
         hay += " " + _norm(vf.read_text(encoding="utf-8"))
     if (P.dir / "context.md").exists():
         hay += " " + _norm((P.dir / "context.md").read_text(encoding="utf-8"))
-    digits = re.sub(r"\D", "", hay)
+    family = {str(x).strip() for x in P.profile.get("shares_with") or []}      # family or household: a shared name, phone or address is fine
+    mine = _norm((P.cv.get("meta") or {}).get("name") or P.profile.get("full_name") or "")
+    unnamed = hay.replace(mine, " ") if mine else hay                          # "Hassan Ali" inside "Omar Hassan Ali" is this person's own name
+    phones = facts.phones_in(hay)
     fails, warns, others = [], [], 0
     for other in data.list_people():
         if other == P.slug:
@@ -33,19 +36,27 @@ def run(P: data.Person, pdf) -> tuple[list[str], list[str], int]:
         od = paths.person_dir(other)
         try:
             cv = data.load_yaml(od / "cv.yaml", {}) or {}
-        except data.DataError:
+            if data.shape_problems(cv):
+                raise data.DataError("wrong shape")
+        except (data.DataError, OSError, ValueError):
+            warns.append(f"{other}'s cv.yaml can't be read, so it wasn't compared")
             continue
         others += 1
         m = cv.get("meta") or {}
+        ask = (f". If the two are family or share a home, ask the person once; after a yes add `shares_with: [{other}]` to profile.yaml")
         for key in ("name", "email", "linkedin"):
             v = _norm(m.get(key) or "")
             if len(v) < 3 or v.startswith("<"):         # blank or a placeholder: it identifies nobody, and must not block everyone else
                 continue
-            if re.search(r"(?<!\w)" + re.escape(v) + r"(?!\w)", hay):      # whole words: "Li" is not in "Lily"
-                fails.append(f"{other}'s {key} ({m[key]})")
-        phone = re.sub(r"\D", "", str(m.get("phone") or ""))
-        if len(phone) >= 8 and phone[-8:] in digits:
-            fails.append(f"{other}'s phone number")
+            if key != "linkedin" and other in family:
+                continue
+            if key == "name" and v == mine:                                    # two people with one name: say so, don't block
+                warns.append(f"{other} has the same name as this person: check that no material got mixed up")
+                continue
+            if re.search(r"(?<!\w)" + re.escape(v) + r"(?!\w)", unnamed if key == "name" else hay):      # whole words: "Li" is not in "Lily"
+                fails.append(f"{other}'s {key} ({m[key]})" + (ask if key != "linkedin" else ""))
+        if m.get("phone") and other not in family and any(facts.same_phone(str(m["phone"]), x) for x in phones):
+            fails.append(f"{other}'s phone number" + ask)
         texts = [str((cv.get("summary") or {}).get("text") or "")]
         texts += [b.get("text", "") for sec in ("experience", "volunteering", "projects")
                   for e in cv.get(sec) or [] for b in e.get("bullets") or []]
