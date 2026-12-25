@@ -184,14 +184,25 @@ def set_default(person: str) -> None:
 # ── text helpers shared by build and checks ──────────────────────────────────
 def escape_markup(s: str) -> str:
     """Make free text safe for Typst markup. Keeps *bold*; everything else prints literally
-    (so 'C#', '@company', '<5%' or a planted '#read(...)' can never run as code)."""
-    s = str(s).replace("\\", "\\\\")
-    return re.sub(r"([#$@<>_~`\[\]=/+-])", r"\\\1", s)
+    (so 'C#', '@company', '4* hotels', '<5%' or a planted '#read(...)' can never run as code)."""
+    from .pdftext import BOLD
+
+    def safe(t: str) -> str:
+        return re.sub(r"([#$@<>_~`\[\]=/+*-])", r"\\\1", t.replace("\\", "\\\\"))
+    out, at = [], 0
+    for m in BOLD.finditer(s := str(s)):
+        out += [safe(s[at:m.start()]), "#strong[", safe(m.group(1)), "];"]
+        at = m.end()
+    return "".join(out + [safe(s[at:])])
 
 
 def escaped_cv(cv: dict) -> dict:
     """What the template prints: jobs split into one entry per title, free text made safe."""
+    from . import facts
     out = copy.deepcopy(cv)
+    m = out.get("meta") or {}
+    m["links"] = {k: facts.link(m[k]) for k in ("linkedin", "website") if m.get(k)}
+    m.update({k: facts.address(m[k]) for k in ("linkedin", "website") if m.get(k)})
     for sec in ("experience", "volunteering"):
         if out.get(sec):
             out[sec] = [x for e in out[sec] for x in entries(e)]

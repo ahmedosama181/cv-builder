@@ -1,5 +1,70 @@
 reviewed_by: fresh-agent
 date: '2026-12-21'
+facts:
+- fact: 'Headline: Data Analyst | SQL, Power BI and Excel'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Data Analyst, Larkmoor Logistics Ltd, Nottingham Feb 2023 - Present
+  - source: cv
+    quote: SQL, T-SQL, Power BI, Excel, Python, VBA
+- fact: Data Analyst | Larkmoor Logistics Ltd | Feb 2023 – Present
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Data Analyst, Larkmoor Logistics Ltd, Nottingham Feb 2023 - Present
+- fact: Junior Data Analyst | Fennimore Home Stores | Sep 2020 – Jan 2023
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Junior Data Analyst, Fennimore Home Stores, Derby Sept 2020 - January 2023
+- fact: Retail Assistant (part time) | Fennimore Home Stores | Jun 2018 – Aug 2020
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: '- The retail job started in June 2018 and ended in August 2020. The junior analyst job started in September
+      2020.'
+  - source: cv
+    quote: Retail Assistant (part time), Fennimore Home Stores, Derby
+- fact: 'Data analysis: SQL, T-SQL, Excel (pivot tables, lookups, VBA macros), Python (pandas)'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: SQL, T-SQL, Power BI, Excel, Python, VBA
+  - source: cv
+    quote: Weekly sales reports in Excel (pivot tables, vlookups, macros)
+  - source: ans
+    quote: 'Python (pandas): only for the weekly KPI pack.'
+- fact: 'Reporting: Power BI, DAX, Power Query, row-level security, dashboards, KPI reporting, data quality checks'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: 'DAX and Power Query: every week at Larkmoor. Row-level security: set it up once, so each depot manager
+      sees only their own depot.'
+  - source: cv
+    quote: Responsible for Power BI dashboards (12+)
+  - source: cv
+    quote: Automated weekly KPI pack
+  - source: ans
+    quote: Zein built the 8 automatic data quality checks
+- fact: BSc (Hons) Mathematics and Statistics | University of Averham | 2017 – 2020
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: BSc (Hons) Mathematics and Statistics, University of Averham, 2017 - 2020, 2:1
+- fact: 'Microsoft Certified: Power BI Data Analyst Associate (PL-300) | Microsoft | 2024'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: 'Microsoft Certified: Power BI Data Analyst Associate (PL-300), 2024'
 sentences:
 - sentence: Rebuilt 6 of the Excel reports in Power BI and showed the store managers how to use them.
   role: Junior Data Analyst

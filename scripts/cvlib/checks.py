@@ -1,49 +1,41 @@
-"""Quality checks for a built CV PDF.
+"""Quality checks for a built CV PDF, all of them on one list of what the CV prints (content.py).
 
 1. Text: every piece of content is in the PDF text, in content-stream order (what ATS reads).
-2. Layout: page limit, paper size, fonts embedded, no images except an opted-in photo,
-   nothing outside the margins, every certification url is a live link.
-3. Spelling: dictionary + wordlists; UK/US variant from profile.yaml.
-4. Grammar lint: repeated words, doubled punctuation.
-5. Dates: valid form, start <= end, newest first, each job date found in a source.
-6. Facts: every item has a `src`; contact details, years and every number trace to a source; every sentence's words are in
-   the sources it cites, judged by meaning and anchored in a quote (review.py).
-7. Confidentiality: nothing from `confidential:` or `never_on_cv:` prints.
+2. Layout: page limit, paper size, fonts embedded, no images except an opted-in photo, nothing outside the margins, live links.
+3. Spelling: dictionary + wordlists; UK/US variant from profile.yaml, from real word pairs.
+4. Grammar lint, inside single sentences.
+5. Facts: every item has a `src`; names, dates and contact details are in the person's material; declined skills never print;
+   every sentence, fact and number is judged by meaning and anchored in a quote (review.py).
+6. Standards: unfinished text, first person, future dates, private details.
+7. Confidentiality: nothing from `confidential:` or `never_on_cv:` prints, in the text, the links or the file's properties.
 8. Style: ATS and readability warnings for the chosen options.
 9. Writing: weak or cliché phrases (warnings) and a scorecard.
 """
 from __future__ import annotations
 
+import datetime as dt
 import re
 from pathlib import Path
 
 from spellchecker import SpellChecker
 
-from . import data, paths, pdftext
+from . import content, data, facts, paths, pdftext, spelling
+from .facts import ORDER
 from .pdftext import norm
 
-MONTHS = dict(Jan="January", Feb="February", Mar="March", Apr="April", May="May", Jun="June",
-              Jul="July", Aug="August", Sep="September", Oct="October", Nov="November", Dec="December")
-ORDER = {k: i for i, k in enumerate(MONTHS, 1)}
-YEAR_RE = r"(?:19|20)\d\d"
+YEAR_RE = facts.YEAR
 DATE_RE = r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (19|20)\d\d"
-UNITS = {w: i for i, w in enumerate("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
-                                      "seventeen eighteen nineteen".split(), 1)}
-TENS = {w: 10 * i for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)}
-YEARS_IN_WORDS = re.compile(
-    r"\b(?:(" + "|".join(TENS) + r")(?:[- ](" + "|".join(list(UNITS)[:9]) + r"))?|(" + "|".join(sorted(UNITS, key=len, reverse=True)) + r")|(?:a|one)\s+(decade))"
-    r"\s*(?:\+\s*|plus\s+)?(?:or\s+more\s+)?(?:(years?|yrs?)\b)?", re.I)
+YEARS_IN_WORDS = re.compile(r"\b(?:(?:a|one)\s+(decade)\b|((?:" + "|".join(facts.TENS) + r")(?:[- ]\w+)?|" + "|".join(sorted(facts.UNITS, key=len, reverse=True))
+                            + r")\s*(?:\+\s*|plus\s+)?(?:or\s+more\s+)?(?:years?|yrs?)\b)", re.I)
 
 
 def years_in_words(text: str) -> list[tuple[str, int]]:
-    """'twelve years', 'twenty-five years', 'a decade' → what the text says, in years. Digits are checked through `numbers:`; words weren't."""
+    """'twelve years', 'twenty-five years', 'a decade' → what the text says, in years."""
     out = []
     for m in YEARS_IN_WORDS.finditer(text):
-        tens, unit, small, decade, years = m.groups()
-        if not (years or decade):
-            continue
-        n = 10 if decade else (TENS[tens.casefold()] + (UNITS[unit.casefold()] if unit else 0) if tens else UNITS[small.casefold()])
-        out.append((m.group(0).strip(), n))
+        n = 10 if m[1] else next((int(x.value) for x in facts.words_as_numbers(m[2])), 0)
+        if n:
+            out.append((m.group(0).strip(), n))
     return out
 
 
@@ -58,11 +50,6 @@ WEAK_PHRASES = [
     "leveraged", "spearheaded", "delve", "tapestry", "seamlessly", "cutting-edge", "best-in-class",
     "various", "etc.",
 ]
-
-
-NAME_STOP = {"and", "the", "for", "with", "from", "into", "of", "in", "at", "on", "to", "hons", "honours", "honors",
-             "present", "remote", "hybrid", "site", "onsite"}
-
 
 
 VERB_BASES = """lead build design deliver develop create launch manage own drive cut reduce increase grow improve automate
@@ -116,10 +103,7 @@ class Result:
 
 # "Microsoft Excel" is fine when the source says "Excel".
 MAKERS = {"microsoft", "ms", "google", "adobe", "apple", "amazon", "ibm", "oracle"}
-
-
-def visible(st: dict, key: str) -> bool:
-    return key in st["section_order"] and key not in (st.get("hidden") or [])
+visible = content.shown
 
 
 def ym(d: str, end: bool = False):
@@ -133,56 +117,18 @@ def ym(d: str, end: bool = False):
 
 def expected_pieces(cv: dict, st: dict) -> list[str]:
     """Content in the order the template prints it."""
-    m = cv["meta"]
-    out = [m["name"], m["headline"]] + [m[k] for k in ("location", "phone", "email", "linkedin", "website") if m.get(k)]
-    titles = st.get("titles") or {}
+    return [p.text for p in content.pieces(cv, st)]
 
-    def t(key, default):
-        return titles.get(key, default)
 
-    def jobs(items):
-        res = []
-        for e in (x for item in items for x in data.entries(item)):
-            res += [e["title"], e["start"] if e["start"] == e["end"] else f'{e["start"]} – {e["end"]}']
-            res += [e[k] for k in ("company", "location", "mode") if e.get(k)]
-            if e.get("note"):
-                res.append(e["note"])
-            res += [b["text"] for b in e.get("bullets") or []]
-        return res
-
-    blocks = {
-        "summary": lambda: [t("summary", "Summary"), cv["summary"]["text"]] if cv.get("summary") else [],
-        "experience": lambda: ([t("experience", "Experience")] + jobs(cv["experience"]) +
-                               (["Earlier career", cv["experience_earlier"]["text"]] if cv.get("experience_earlier") else []))
-        if cv.get("experience") else [],
-        "volunteering": lambda: [t("volunteering", "Volunteering")] + jobs(cv["volunteering"]) if cv.get("volunteering") else [],
-        "projects": lambda: ([t("projects", "Projects")] + [x for p in cv["projects"] for x in
-                             [p["name"]] + [b["text"] for b in p.get("bullets") or []]]) if cv.get("projects") else [],
-        "skills": lambda: ([t("skills", "Skills")] + [x for s in cv["skills"] for x in (s["group"], s["items"])])
-        if cv.get("skills") else [],
-        "education": lambda: ([t("education", "Education")] + [x for ed in cv["education"] for x in
-                              [ed["degree"], ed["school"]] + ([ed["details"]] if ed.get("details") else [])
-                              + [b["text"] for b in ed.get("bullets") or []]]) if cv.get("education") else [],
-        "certifications": lambda: ([t("certifications", "Professional Certifications")] +
-                                   [x for c in cv["certifications"] for x in (c["name"], c.get("issuer"), c.get("date")) if x])
-        if cv.get("certifications") else [],
-        "awards": lambda: [t("awards", "Awards")] + [a["text"] for a in cv["awards"]] if cv.get("awards") else [],
-        "publications": lambda: [t("publications", "Publications")] + [a["text"] for a in cv["publications"]]
-        if cv.get("publications") else [],
-        "languages": lambda: [t("languages", "Languages"), cv["languages"]["text"]] if cv.get("languages") else [],
-        "additional": lambda: [t("additional", "Additional Information")] + [a["text"] for a in cv["additional"]]
-        if cv.get("additional") else [],
-    }
-    for key in st["section_order"]:
-        if key in blocks and visible(st, key):
-            out += blocks[key]()
-    return [str(x) for x in out if str(x).strip()]
+def unwrapped(s: str) -> str:
+    """A line may end after a dash, a slash or inside an address ("40–/50%", "CI//CD"): the text is still all there."""
+    return re.sub(r"(?<=[-–—/&@._])\s+", "", norm(s).casefold())
 
 
 def order_problems(expected: list[str], hay: str) -> list[str]:
-    out, pos = [], 0
+    out, pos, hay = [], 0, unwrapped(hay)
     for chunk in expected:
-        needle = norm(chunk).casefold()
+        needle = unwrapped(chunk)
         i = hay.find(needle, pos)
         if i == -1:
             out.append(f"{'out of order' if needle in hay else 'MISSING'}: {needle[:80]!r}")
@@ -198,26 +144,49 @@ def wordfile(p: Path) -> set[str]:
             if w.strip() and not w.startswith("#")}
 
 
+class Check:
+    """What the single checks share: the person, the printed pieces, the PDF's text and the person's own words."""
+
+    def __init__(self, pdf: Path, P: data.Person, R: Result):
+        from .match import evidence_text, wanted_wording
+        self.pdf, self.P, self.R = pdf, P, R
+        self.cv, self.st, self.profile = P.cv, P.style, P.profile
+        self.meta = self.cv["meta"]
+        self.pieces = content.pieces(self.cv, self.st)
+        self.reading = pdftext.reading_text(pdf)
+        self.body = norm(self.reading)
+        self.info = pdftext.info(pdf)
+        self.sources = self.cv.get("sources") or {}
+        self.src = {}
+        for k, rel in self.sources.items():
+            f = P.dir / str(rel)
+            self.src[k] = evidence_text(f) if f.is_file() and not wanted_wording(f) else ""         # a job ad proves nothing
+        self.all_src = "\n".join(self.src.values())
+
+    def free_texts(self) -> list[tuple[str, str]]:
+        return [(p.where, norm(p.text)) for p in self.pieces if p.kind in content.SENTENCES]
+
+
 def run(pdf: Path, P: data.Person) -> Result:
     R = Result()
-    cv, st, profile, PERSON = P.cv, P.style, P.profile, P.dir
-    m = cv["meta"]
+    c = Check(pdf, P, R)
+    for step in (_text, _layout, _spelling, _grammar, _sources, _names, _skills, _contact, _dates, _versions, _career_years, _meaning, _standards, _confidential, _look, _writing):
+        step(c)
+    return R
 
-    # ── 1. text ─────────────────────────────────────────────────────────────
-    reading = pdftext.reading_text(pdf)
-    flat = norm(reading).casefold()
-    raw_flat = norm(pdftext.content_text(pdf)).casefold()
-    expected = expected_pieces(cv, st)
-    for p in order_problems(expected, raw_flat):
+
+def _text(c: Check) -> None:
+    R = c.R
+    expected = [p.text for p in c.pieces]
+    for p in order_problems(expected, pdftext.content_text(c.pdf)):
         R.fail(f"text (content order) {p}")
-    guessed = order_problems(expected, flat)
-    if guessed:
-        R.warn(f"layout-mode extraction moves {len(guessed)} piece(s) (e.g. {guessed[0]}); "
-               "very short bullets next to right-aligned dates can cause this: lengthen them")
+    if guessed := order_problems(expected, c.reading):
+        R.warn(f"layout-mode extraction moves {len(guessed)} piece(s) (e.g. {guessed[0]})")
     R.lines.append(f"• text: {len(expected)} content pieces found in reading order")
 
-    # ── 2. layout ───────────────────────────────────────────────────────────
-    inf = pdftext.info(pdf)
+
+def _layout(c: Check) -> None:
+    R, cv, st, inf = c.R, c.cv, c.st, c.info
     # Length rule: one page preferred, two pages the maximum; three only when the person insisted after a warning.
     limit = int(st.get("page_limit") or 2)
     pages = inf["pages"]
@@ -263,351 +232,330 @@ def run(pdf: Path, P: data.Person) -> Result:
                    f"(all embedded: {not not_embedded}), images {inf['images']}, "
                    f"{len(out_of_bounds)} words outside margins, links {len(want & links)}/{len(want)}")
 
-    # ── 3. spelling ─────────────────────────────────────────────────────────
-    wordlist = wordfile(paths.ASSETS / "base-wordlist.txt") | wordfile(PERSON / "wordlist.txt")
-    body = norm(reading)
-    spell_body = body
-    for key in ("email", "linkedin", "website"):
-        if m.get(key):
-            spell_body = spell_body.replace(str(m[key]), " ")
-    words = {w for w in re.findall(r"[^\W\d_](?:[^\W\d_]|')*", spell_body) if len(w) > 1}      # any letters: "Müller" is one word, not "M" and "ller"
+
+def _spelling(c: Check) -> None:
+    R, PERSON = c.R, c.P.dir
+    wordlist = wordfile(paths.ASSETS / "base-wordlist.txt") | wordfile(PERSON / "wordlist.txt") | set(spelling.UK_US)      # the dictionary is American
+    text = " ".join(norm(p.text) for p in c.pieces if p.kind not in ("email", "linkedin", "website"))
+    text = re.sub(r"\S*(?:https?://|www\.|\w\.(?:com|org|net|io|dev|co|me|uk)\b)\S*", " ", text)
+    words = {w for w in re.findall(r"[^\W\d_](?:[^\W\d_]|')*", text) if len(w) > 1}      # any letters: "Müller" is one word, not "M" and "ller"
     words = {w[:-2] if w.endswith("'s") else w.rstrip("'") for w in words}
     spell = SpellChecker(language="en")
-    unknown = sorted(w for w in words if w.casefold() not in wordlist and spell.unknown([w.casefold()]))
+    # A name, a tool or an abbreviation (a capital in it) written the same way in the person's own papers is theirs, not a slip.
+    theirs = set(re.findall(r"[^\W\d_]+", norm(c.all_src)))
+    unknown = sorted(w for w in words if w.casefold() not in wordlist and not (w != w.lower() and w in theirs) and spell.unknown([w.casefold()]))
     if unknown:
         R.fail(f"unknown words (fix them, or add real names/terms to {PERSON.name}/wordlist.txt): {unknown}")
-    variant = str(profile.get("spelling", "en-GB"))
-    lower = {w.casefold() for w in words}
-    if variant == "en-GB":
-        ok = {"size", "sized", "prize", "seize", "capsize", "program", "programs"} | wordlist
-        bad = {w for w in lower if (re.search(r"(?:iz(?:e|es|ed|ing|ation|ations)|yz(?:e|ed|es|ing))$", w)
-               or w in {"behavior", "color", "modeling", "center", "favorite", "labor", "organization"})
-               and w not in ok}
-    else:
-        ise_ok = {"raise", "advise", "exercise", "otherwise", "promise", "expertise", "enterprise", "rise",
-                  "wise", "precise", "concise", "premise", "franchise", "comprise", "surprise", "compromise",
-                  "devise", "revise", "supervise", "merchandise", "noise", "praise", "advertise", "advertising",
-                  "cruise", "disguise", "excise", "incise", "raised", "advised", "revised", "supervised",
-                  "comprised", "exercised", "promised", "surprised", "devised", "televise", "despise",
-                  "arise", "arising", "rising", "raising", "advising", "supervising", "revising"} | wordlist
-        bad = {w for w in lower if (re.search(r"(?:is(?:e|es|ed|ing|ation|ations)|ys(?:e|ed|es|ing))$", w)
-               or w in {"behaviour", "colour", "modelling", "centre", "favourite", "labour", "programme"})
-               and w not in ise_ok}
+    variant = str(c.profile.get("spelling", "en-GB"))
+    small = spelling.lower_words([norm(p.text) for p in c.pieces if p.kind in content.SENTENCES | {"skills", "earlier", "headline"}])
+    bad = {w: fix for w in small if w not in wordfile(PERSON / "wordlist.txt") and (fix := spelling.wrong(w, variant))}
     if bad:
-        R.fail(f"spelling not in {variant}: {sorted(bad)}")
+        R.fail(f"spelling not in {variant}: " + ", ".join(f"{w} → {fix}" for w, fix in sorted(bad.items())))
     R.lines.append(f"• spelling: {len(words)} distinct words checked ({variant})")
 
-    # ── 4. grammar lint ─────────────────────────────────────────────────────
-    for pat, msg in [(r"\b(\w+) \1\b", "repeated word"), (r",\s*,", "double comma"),
-                     (r"\s[,.;:](?!\d)", "space before punctuation"), (r"(?<!\.)\.\.(?!\.)", "double full stop")]:
-        for hit in re.finditer(pat, body, flags=re.I):
-            R.fail(f"{msg}: …{body[max(0, hit.start() - 25):hit.end() + 25]}…")
-    R.lines.append("• grammar lint: done")
 
-    # ── 5 & 6. facts ────────────────────────────────────────────────────────
-    sources = cv.get("sources") or {}
-    src_keys = set(sources)
-    for key, rel in sources.items():
-        if not (PERSON / rel).exists():
+def _grammar(c: Check) -> None:
+    """Inside one piece of text at a time: "University of Leeds" above "Leeds, UK" is not a repeated word."""
+    for p in c.pieces:
+        t = norm(p.text)
+        lint = [(r",\s*,", "double comma"), (r"\s[,;:](?!\d)|\s\.(?=\s|$)", "space before punctuation"), (r"(?<!\.)\.\.(?!\.)", "double full stop")]
+        if p.kind in content.SENTENCES:                              # "Mohamed Mohamed" and "Walla Walla" are names, and "had had" is English
+            lint.append((r"\b(?i:(?!had\b|that\b)([a-z]+)) (?=[a-z])(?i:\1)\b", "repeated word"))
+        for pat, msg in lint:
+            for hit in re.finditer(pat, t):
+                c.R.fail(f"{msg}: …{t[max(0, hit.start() - 25):hit.end() + 25]}…")
+    c.R.lines.append("• grammar lint: done")
+
+
+def _sources(c: Check) -> None:
+    R, cv, keys = c.R, c.cv, set(c.sources)
+    for rel in c.sources.values():
+        if not (c.P.dir / str(rel)).exists():
             R.fail(f"source file missing: {rel}")
 
-    def src_text(key: str) -> str:
-        f = PERSON / str(sources.get(key, ""))
-        if not f.is_file():
-            return ""
-        from .match import evidence_text
-        return evidence_text(f)
-
-    def need_src(label, item, fld="src"):
-        s = str(item.get(fld) or "")
+    def need(label, value, fld="src"):
+        s = str(value or "")
         if not s:
             R.fail(f"no {fld}: {label}")
-        elif not src_keys & set(re.split(r"[\s;,]+", s)):
-            R.fail(f"{fld} names no known source ({sorted(src_keys)}): {label} → {s!r}")
+        elif not keys & set(re.split(r"[\s;,]+", s)):
+            R.fail(f"{fld} names no known source ({sorted(keys)}): {label} → {s!r}")
 
-    need_src("headline", m, "headline_src")
-    if cv.get("summary"):
-        need_src("summary", cv["summary"])
-    for sec in ("experience", "volunteering"):
-        for e in cv.get(sec) or []:
-            need_src(e.get("company", "?"), e)
-            if e.get("note"):
-                need_src(f'{e["company"]} note', e, "note_src")
-            for b in e.get("bullets") or []:
-                need_src(f'{e.get("company")}: {b.get("text", "")[:40]}', b)
-    for p in cv.get("projects") or []:
-        need_src(p["name"], p)
-        for b in p.get("bullets") or []:
-            need_src(f'{p["name"]}: {b["text"][:40]}', b)
-    for s in cv.get("skills") or []:
-        need_src(s["group"], s)
-    for ed in cv.get("education") or []:
-        need_src(ed["degree"], ed)
-    for c in cv.get("certifications") or []:
-        need_src(c["name"], c)
-    if cv.get("languages"):
-        need_src("languages", cv["languages"])
-    for sec in ("awards", "publications", "additional"):
-        for a in cv.get(sec) or []:
-            need_src(a["text"][:40], a)
-    if cv.get("experience_earlier"):
-        need_src("earlier career", cv["experience_earlier"])
-
-    all_src = " ".join(src_text(k) for k in sources)
-    all_src_lines = [ln for k in sources for ln in src_text(k).splitlines()]
-    # Names and places must come from the person's own sources: no invented employer, title, school,
-    # degree, certification or location. Word order may differ; every meaningful word must be found.
-    from .match import stem
-    src_words = {stem(w) for w in re.findall(r"[a-z0-9&+#]+", norm(all_src).casefold())}
-    named = []
-    for sec in ("experience", "volunteering"):
-        for e in cv.get(sec) or []:
-            named += [("employer", e.get("company")), ("location", e.get("location"))]
-            named += [("job title", r.get("title")) for r in data.roles(e)]
-    for ed in cv.get("education") or []:
-        named += [("school", ed.get("school")), ("degree", ed.get("degree")), ("location", ed.get("location"))]
-    for c in cv.get("certifications") or []:
-        named += [("certification", c.get("name")), ("issuer", c.get("issuer"))]
-    named.append(("location", m.get("location")))
-    # Unpaid family care has no employer: these neutral labels need no source (the dates and bullets still do).
-    unpaid = {str(v) for e in (cv.get("experience") or []) + (cv.get("volunteering") or []) for r in data.roles(e)
-              if re.fullmatch(r"(?:Family )?Carer \(unpaid\)|(?:Family )?Caregiver \(unpaid\)", str(r.get("title")))
-              for v in (r.get("title"), e.get("company") if str(e.get("company")) == "Private household" else r.get("title"))}
-    for kind, val in named:
-        if not val or str(val) in unpaid:
+    done = set()
+    for p in c.pieces:
+        fld = {"headline": "headline_src", "note": "note_src"}.get(p.kind, "src")
+        if p.section == "header" and p.kind != "headline" or p.kind == "heading":
             continue
-        missing = [w for w in re.findall(r"[a-z0-9&+#]+", norm(str(val)).casefold())
-                   if len(w) >= 3 and w not in NAME_STOP and stem(w) not in src_words]
-        if missing:
-            msg = (f"{kind} '{val}' is not supported by any source (not found: {missing}); "
-                   "log it in answers.md if the person said it, or fix it")
-            # places and issuing bodies are often abbreviated (UAE, CFI): warn if part of the name is known, else block
-            known = any(stem(w) in src_words for w in re.findall(r"[a-z0-9&+#]{3,}", norm(str(val)).casefold()))
-            (R.warn if kind == "issuer" or (kind == "location" and known) else R.fail)(msg)
-    dictionary = SpellChecker()
-    # Named tools in the skills list (Kubernetes, SAP, GA4) must be in the person's sources too. Plain words
-    # ("wedding catering") are a matter of wording, so they aren't checked here.
-    for s in cv.get("skills") or []:
-        for i, item in enumerate(re.split(r",\s*(?![^()]*\))", norm(str(s.get("items") or "")))):
-            words = re.findall(r"[A-Za-z0-9&+#]+", item)
-            names = [w for k, w in enumerate(words) if re.search(r"[A-Z0-9]", w) and not (i == 0 and k == 0 and w[1:].islower())]
-            unseen = [w for w in names if stem(w.casefold()) not in src_words and w.casefold() not in MAKERS]
-            brand = [w for w in unseen if not w[1:].islower() or not dictionary.known([w.casefold()])]   # not just Title Case
-            if brand or (names and len(unseen) == len(names)):
-                R.fail(f"skill '{item}' is not in any source; log it in answers.md if the person said it, or remove it")
-    if m.get("phone") and re.sub(r"\D", "", m["phone"]) not in re.sub(r"\D", "", all_src):
-        R.fail(f"phone {m['phone']} not found in any source")
-    for key in ("email", "linkedin", "website"):
-        if m.get(key) and m[key].casefold() not in all_src.casefold():
-            R.fail(f"{key} {m[key]} not found in any source")
+        label = f"{p.where}: {p.text[:40]}" if p.kind in ("bullet", "note", "text") else p.where or p.text[:40]
+        if (label, fld) not in done:
+            done.add((label, fld))
+            need(label, p.src, fld)
+    if cv.get("numbers"):
+        registry(c)
 
-    starts, years_only = [], set()
+
+def registry(c: Check) -> None:
+    """`numbers:` entries (optional since 1.5): each quote is word for word in its source and states the number itself."""
+    career = data.years_worked(c.cv)
+    for num, claims in (c.cv.get("numbers") or {}).items():
+        for claim in (claims if isinstance(claims, list) else [claims]):
+            quote = str((claim or {}).get("quote", ""))
+            if claim.get("from_dates"):                           # never more years than the job dates allow
+                val = re.match(r"[\d.]+", str(num))
+                if val and float(val.group(0)) > career:
+                    c.R.fail(f"numbers[{num}]: the jobs on the CV add up to {career} full years (gaps don't count)")
+            elif claim.get("src") not in c.sources:
+                c.R.fail(f"numbers[{num}] names unknown source {claim.get('src')!r}")
+            elif not quote.strip() or norm(quote).casefold() not in norm(c.src[claim["src"]]).casefold():
+                c.R.fail(f"numbers[{num}] quote not found word for word in {claim['src']}: {quote!r}")
+            elif (d := re.search(r"\d[\d.,]*", str(num))) and not re.search(r"(?<![\d.,])" + re.escape(d.group(0).rstrip(".,")) + r"(?!\d)", quote):
+                c.R.fail(f"numbers[{num}] quote does not contain the number")
+
+
+def _names(c: Check) -> None:
+    """A first look: every word of a name must be somewhere in the person's material. That it belongs to this job is proven in the review (review.py)."""
+    unpaid = re.compile(r"(?:Family )?(?:Carer|Caregiver) \(unpaid\)|Private household")            # unpaid family care has no employer
+    label = {"title": "job title", "place": "location", "certificate": "certification", "project": "project name"}
+    for kind, val in {(p.kind, p.text) for p in c.pieces if p.kind in ("employer", "title", "place", "location", "school", "degree", "certificate", "issuer", "project")}:
+        if unpaid.fullmatch(val):
+            continue
+        missing = facts.missing_words(val, c.all_src)
+        if not missing:
+            continue
+        msg = (f"{label.get(kind, kind)} '{val}' is not supported by any source (not found: {missing}); "
+               "log it in answers.md if the person said it, or fix it")
+        known = len(missing) < len(facts.name_words(val))
+        # places and issuing bodies are often abbreviated (UAE, CFI); "Volunteer" is a plain word for what they described
+        soft = kind == "issuer" or (kind in ("place", "location") and known) or (kind == "title" and known and set(missing) <= facts.PLAIN_ROLES)
+        (c.R.warn if soft else c.R.fail)(msg)
+
+
+def skill_items(text: str) -> list[str]:
+    """'SQL, Excel (pivot tables, macros)' → SQL · Excel (pivot tables, macros)"""
+    return [x.strip() for x in re.split(r"[,;]\s*(?![^()]*\))", norm(text)) if x.strip()]
+
+
+def unknown_skills(c_or_items, known_text: str) -> list[tuple[str, list[str]]]:
+    """[(skill, words nobody said)]: named tools need their own name in the person's material; ordinary words need at least one word of theirs."""
+    from . import support
+    known, folded, dictionary, out = support.keys(known_text), facts.fold(known_text), SpellChecker(), []
+    exact = set(re.findall(r"[a-z0-9&+#.]+", folded))
+    for item in c_or_items:
+        words = [w for w in re.findall(r"[A-Za-z0-9&+#.]*[A-Za-z0-9&+#]", item)]
+        seen = {w for w in words if support.key(w) in known or w.casefold() in exact or w.casefold() in MAKERS}
+        # A capital inside, a digit, or a word no dictionary has: a name (Kubernetes, SAP, GA4), and each one must be theirs.
+        names = [w for w in words if re.search(r"[A-Z0-9+#&]", w[1:]) or (w[0].isupper() and not dictionary.known([w.casefold()]))]
+        brand = [w for w in names if w not in seen]
+        content_words = [w for w in words if len(w) > 2 and w.casefold() not in facts.STOP] or words
+        if brand or (content_words and not seen & set(content_words)):
+            out.append((item, brand or content_words))
+    return out
+
+
+def _skills(c: Check) -> None:
+    from . import review
+    from .match import has
+    declined = [str(k) for k in c.profile.get("excluded_keywords") or []]
+    for p in c.pieces:
+        if p.kind in ("skills", "group", "headline", "summary"):
+            for kw in declined:
+                if has(norm(p.text), kw):
+                    c.R.fail(f"'{kw}' is on the CV ({p.where or p.kind}), but the person said they don't have it or don't want it (`excluded_keywords`). Remove it")
+        if p.kind == "skills":
+            shown = review.skill_quotes(c.P, p)                       # a quote in review.yaml can vouch for a skill named in other words
+            for item, words in unknown_skills(skill_items(p.text), c.all_src):
+                if item.casefold() not in shown:
+                    c.R.fail(f"skill '{item}' is not in any source; log it in answers.md if the person said it, or remove it (not found: {', '.join(words)}). "
+                             "If they described it in other words, add the quote to this group's evidence in review.yaml with `for: " + item + "`")
+
+
+def _contact(c: Check) -> None:
+    R, m = c.R, c.meta
+    if m.get("phone"):
+        if len(re.sub(r"\D", "", str(m["phone"]))) < 7:
+            R.fail(f"the phone number looks incomplete: {m['phone']}")
+        elif not any(facts.same_phone(str(m["phone"]), x) for x in facts.phones_in(c.all_src)):
+            R.fail(f"phone {m['phone']} not found in any source (the whole number must be there)")
+    if m.get("email"):
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}", str(m["email"])):
+            R.fail(f"the email address doesn't look right: {m['email']}")
+        elif not facts.email_in(m["email"], c.all_src):
+            R.fail(f"email {m['email']} not found in any source")
+    for k in ("linkedin", "website"):
+        if m.get(k) and not facts.address_in(m[k], c.all_src):
+            R.fail(f"{k} {m[k]} not found in any source (the whole address must be there)")
+
+
+def _dates(c: Check) -> None:
+    R, cv = c.R, c.cv
+    today = dt.date.today()
+    now, starts, years_only = (today.year, today.month), [], set()
+    lines = c.all_src.splitlines()
     for sec in ("experience", "volunteering"):
         for e in cv.get(sec) or []:
+            who, good = e.get("company"), True
             for r in data.roles(e):
-                good = True
-                for d in (r["start"], r["end"]):
-                    d = str(d)
-                    if re.fullmatch(YEAR_RE, d):           # years only: fine when the person doesn't remember the month
-                        if d not in all_src:
-                            R.fail(f"year {d} ({e.get('company')}) not found in any source")
-                        elif sec == "experience" and not any("[estimate]" in ln.casefold() and norm(str(e.get("company"))).casefold()
-                                                             in norm(ln).casefold() for ln in all_src_lines):
-                            years_only.add(str(e.get("company")))
-                        continue
-                    if d != "Present" and not re.fullmatch(DATE_RE, d):
-                        R.fail(f"date {d!r} ({e.get('company')}) is not in 'Mon YYYY' form (three-letter month and year, like Sep 2020; the year alone is fine; Present for a current job)")
+                for k in ("start", "end"):
+                    d = str(r[k])
+                    if not re.fullmatch(f"{DATE_RE}|{YEAR_RE}|Present", d):
+                        R.fail(f"date {d!r} ({who}) is not in 'Mon YYYY' form (three-letter month and year, like Sep 2020; the year alone is fine; Present for a current job)")
                         good = False
                         continue
-                    if d != "Present":
-                        mon, yr = d.split()
-                        if f"{MONTHS[mon]} {yr}" not in all_src and d not in all_src:
-                            R.fail(f"date {d} ({e.get('company')}) not found in any source")
-                if not good:
-                    continue
-                if ym(str(r["start"])) > ym(str(r["end"]), end=True):
-                    R.fail(f"{e.get('company')}: start {r['start']} is after end {r['end']}")
-                if sec == "experience":
-                    starts.append((ym(str(r["start"])), e.get("company")))
+                    if d == "Present":
+                        continue
+                    if not facts.date_in(d, c.all_src):
+                        R.fail(f"{'year' if len(d) == 4 else 'date'} {d} ({who}) not found in any source")
+                    elif len(d) == 4 and sec == "experience" and not any("[estimate]" in ln.casefold() and facts.fold(who) in facts.fold(ln) for ln in lines):
+                        years_only.add(str(who))                 # fine when the person doesn't remember the month
+                    if ym(d) > now:
+                        R.fail(f"{who}: {k} date {d} is in the future (use 'Present' for a current job)")
+                if good and ym(str(r["start"])) > ym(str(r["end"]), end=True):
+                    R.fail(f"{who}: start {r['start']} is after end {r['end']}")
+                if good and sec == "experience":
+                    starts.append(((ym(str(r["end"]), end=True), ym(str(r["start"]))), who))
     if years_only:
         R.warn(f"years without months: {', '.join(sorted(years_only))}. Ask once; if they don't remember, years are fine")
     if [s for s, _ in starts] != sorted([s for s, _ in starts], reverse=True):
-        R.warn("experience is not newest-first: " + ", ".join(str(c) for _, c in starts))
+        R.warn("experience is not newest-first: " + ", ".join(str(x) for _, x in starts))
     for ed in cv.get("education") or []:
-        s, e = str(ed.get("start") or ""), str(ed.get("end") or "")
-        ys, ye = re.findall(r"(?:19|20)\d\d", s), re.findall(r"(?:19|20)\d\d", e)
+        ys, ye = (re.findall(YEAR_RE, str(ed.get(k) or "")) for k in ("start", "end"))
         if ys and ye and ys[-1] > ye[-1]:
-            R.fail(f"education {ed['degree'][:30]}: start after end")
+            R.fail(f"education {str(ed.get('degree'))[:30]}: start after end")
+    estimates = [ln.strip(" -*") for ln in lines if "[estimate]" in ln.casefold()]
+    if estimates:
+        R.warn(f"{len(estimates)} date(s) are the person's own estimates: list them in the report so they can check them before applying: "
+               + " | ".join(e[:80] for e in estimates[:6]))
 
-    def squash(s: str) -> str:
-        return re.sub(r"\s+", " ", s.replace("’", "'")).strip()
 
-    registry = cv.get("numbers") or {}
-    import datetime as _dt
-    today = _dt.date.today()
-    career_years = data.years_worked(cv)
-    for num, claims in registry.items():
-        for claim in (claims if isinstance(claims, list) else [claims]):
-            quote = squash(str(claim.get("quote", "")))
-            if claim.get("from_dates"):
-                # years of experience worked out from the job dates: never more than the dates allow
-                val = float(re.match(r"[\d.]+", str(num)).group(0))
-                if val > career_years:
-                    R.fail(f"numbers[{num}]: the jobs on the CV add up to {career_years} full years (gaps don't count)")
-                continue
-            if claim.get("src") not in sources:
-                R.fail(f"numbers[{num}] names unknown source {claim.get('src')!r}")
-            elif not quote or quote.casefold() not in squash(src_text(claim["src"])).casefold():
-                R.fail(f"numbers[{num}] quote not found word for word in {claim['src']}: {quote!r}")
-            elif re.match(r"[\d.,]+", str(num)) and re.match(r"[\d.,]+", str(num)).group(0) not in quote:
-                R.fail(f"numbers[{num}] quote does not contain the number")
-    # a registered range ("8–10", "40-50%") also registers its ends
-    registered = {str(k) for k in registry}
-    for k in list(registered):
-        parts = re.split(r"\s*(?:–|-|to)\s*", k)
-        if len(parts) == 2:
-            suffix = re.sub(r"[\d.,]", "", parts[1])
-            registered |= {parts[0], parts[0] + suffix, parts[1]}
-    # "twelve years" written in words escaped every number check. In the summary and headline it needs the job dates, or the person's own words, behind it.
-    said = re.sub(r"\s+", " ", " ".join(str(x) for x in ((cv.get("summary") or {}).get("text"), m.get("headline"), (cv.get("experience_earlier") or {}).get("text")) if x))
-    stated = {n for _, n in years_in_words(all_src)} | {int(x) for x in re.findall(r"(?<![\d.])(\d{1,2})\+?\s*(?:years?|yrs?)\b", all_src, re.I)}
+def _versions(c: Check) -> None:
+    """A tailored version may choose and reword, but a job or a degree has the same dates in every version."""
+    if not c.P.variant:
+        return
+    main = data.load(c.P.slug).cv
+    for sec, name, place in (("experience", "title", "company"), ("volunteering", "title", "company"), ("education", "degree", "school")):
+        def rows(cv):
+            return {(facts.fold(e.get(place)), facts.fold(r.get(name))): (r, e) for e in cv.get(sec) or [] for r in (data.roles(e) if sec != "education" else [e])}
+        theirs = rows(main)
+        for k, (r, e) in rows(c.cv).items():
+            if k in theirs and (a := content.period(theirs[k][0])) != (b := content.period(r)):
+                c.R.fail(f"{r.get(name)} at {e.get(place)}: '{b}' in this version differs from the main CV ('{a}'). Correct the wrong one: variants/{c.P.variant}.yaml or cv.yaml")
+
+
+def _career_years(c: Check) -> None:
+    """"Twelve years" in the summary, the headline or the earlier-career line needs the job dates, or the person's own words, behind it."""
+    career = data.years_worked(c.cv)
+    said = " ".join(norm(p.text) for p in c.pieces if p.kind in ("summary", "headline", "earlier"))
+    digits = re.compile(r"(?<![\d.])(\d{1,2})\+?\s*(?:years?|yrs?)\b", re.I)
+    stated = {n for _, n in years_in_words(c.all_src)} | {int(x) for x in digits.findall(c.all_src)}
     for phrase, n in years_in_words(said):
-        if n > career_years and n not in stated:
-            R.fail(f"'{phrase}' in the summary or headline claims more than the job dates support (the jobs add up to {career_years} full years, gaps not counted) and no source of theirs says {n} years. "
-                   "Use the real figure, or log what the person said in answers.md")
-    no_urls = re.sub(r"\S*(?:https?://|www\.|\.com|\.org)\S*", " ", all_src)
-    source_years = set(re.findall(r"(?<!\d)(?:19|20)\d\d(?!\d)", no_urls))
-    body_wo_contact = body
-    for key in ("phone", "email", "linkedin", "website"):
-        if m.get(key):
-            body_wo_contact = body_wo_contact.replace(m[key], " ")
-    tokens = sorted(set(re.findall(r"(?<![\w.])\d+(?:[.,]\d+)?(?:M\+?|K\+?|\+|%|st|nd|rd|th)?", body_wo_contact)))
-    for t in tokens:
-        if re.fullmatch(r"(?:19|20)\d\d", t):
-            if t not in source_years:
-                R.fail(f"year {t} not found in any source")
-        elif t not in registered:
-            R.fail(f"number {t!r} has no registered claim in cv.yaml `numbers:`")
-    R.lines.append(f"• facts: {len(tokens)} distinct numbers, {len(registry)} registered claims, sources and dates checked")
+        if n > career and n not in stated:
+            c.R.fail(f"'{phrase}' in the summary or headline claims more than the job dates support (the jobs add up to {career} full years, gaps not counted) and no source of theirs says {n} years. "
+                     "Use the real figure, or log what the person said in answers.md")
 
-    # Every sentence, judged by meaning by the agent and anchored in a word-for-word quote (review.py). The word matcher is only a tripwire.
-    from . import review
-    res = review.verify(P)
-    fails, warns, info = review.report_lines(res)
-    for x in fails:
-        R.fail(x)
-    for x in warns:
-        R.warn(x)
-    R.lines.extend(info)
 
-    from . import evidence
-    rows = evidence.check(P)
+def _meaning(c: Check) -> None:
+    """Every sentence, fact and number, judged by meaning by the agent and anchored in a word-for-word quote (review.py). The word matcher is only a tripwire."""
+    from . import context, evidence, review
+    R = c.R
+    fails, warns, lines = review.report_lines(review.verify(c.P), c.P.slug + (f" --variant {c.P.variant}" if c.P.variant else ""))
+    R.failures += fails
+    R.warnings += warns
+    R.lines += lines
+    rows = evidence.check(c.P)
     flagged = [r for r in rows if r["flag"]]
     R.lines.append(f"• wording: {len(rows)} sentences compared with the person's material, {len(flagged)} to look at again")
     if flagged:
         R.warn(f"{len(flagged)} sentence(s) say things in words the person never used. Check each one (cvb.py audit) and fix, ask or cut: "
                + " | ".join(f"\"{r['text'][:70]}\" ({', '.join(r['new'][:4])})" for r in flagged[:5]))
+    if context.places(c.cv):
+        R.lines.append(f"• context: {context.line(c.P)}")
 
-    from . import context
-    if context.places(cv):
-        R.lines.append(f"• context: {context.line(P)}")
 
-    estimates = [ln.strip(" -*") for k in sources for ln in src_text(k).splitlines() if "[estimate]" in ln.casefold()]
-    if estimates:
-        R.warn(f"{len(estimates)} date(s) are the person's own estimates: list them in the report so they can check them before applying: "
-               + " | ".join(e[:80] for e in estimates[:6]))
-
-    # ── 6b. standards every CV must meet ────────────────────────────────────
-    claims = [(e.get("company") or e.get("name"), norm(b.get("text", ""))) for sec in ("experience", "volunteering", "projects")
-              for e in cv.get(sec) or [] for b in e.get("bullets") or []]
-    summ = norm((cv.get("summary") or {}).get("text", ""))
-    hit = re.search(r"<[A-Za-z][^>]*>|\[(?:insert|your|todo|tbc|name|company|x+)\b[^\]]*\]|\b(?:TODO|TBC|TBD|XX+%?)\b|lorem ipsum", body)
-    if hit:
-        R.fail(f"unfinished text left in the CV: {hit.group(0)!r}")
-    first_person = re.compile(r"\bI(?:'m|'ve|'d|'ll)\b|(?:^|[.!?;,] )I [a-z]|\b[Mm]y(?:self)?\b")
+def _standards(c: Check) -> None:
+    R, cv, profile = c.R, c.cv, c.profile
+    claims = [(p.where, norm(p.text)) for p in c.pieces if p.kind == "bullet"]
+    summ = " ".join(norm(p.text) for p in c.pieces if p.kind == "summary")
+    names = " ".join(p.text for p in c.pieces if p.kind in ("employer", "school", "issuer", "name"))       # "TBC Bank" is a bank
+    for p in c.pieces:
+        hit = re.search(r"<[A-Za-z][^>]*>|\[(?:insert|your|todo|tbc|name|company|x+)\b[^\]]*\]|\b(?:TODO|TBC|TBD|XX+%?)\b|lorem ipsum", norm(p.text))
+        if hit and not (re.fullmatch(r"\w+", hit.group(0)) and re.search(r"\b" + hit.group(0) + r" [A-Z]", names)):
+            R.fail(f"unfinished text left in the CV: {hit.group(0)!r}")
+            break
+    first_person = re.compile(r"\bI(?:'m|'ve|'d|'ll)\b|(?:^|[.!?;,] )I [a-z]|\bmy(?:self)?\b|(?:^|[.!?;] )My(?:self)? [a-z]")
     for who, t in claims:
         if first_person.search(t):
             R.fail(f"bullet in the first person ({who}): {t[:60]!r}. Start with a verb instead")
-    for sec in ("experience", "volunteering"):
-        for e in cv.get(sec) or []:
-            for v in [e.get("company"), *(r.get("title") for r in data.roles(e))]:
-                if re.search(r"\b(?:my|our)\b", str(v or ""), re.I):
-                    R.fail(f"'{v}' is written in the first person: use a plain title such as 'Family Carer (unpaid)'")
-    short = [t for _, t in claims if len(t.split()) < 5]
-    if short:
-        R.warn(f"{len(short)} bullet(s) of only a few words ({', '.join(repr(t) for t in short[:3])}): join related ones, or ask for a detail")
+    for v in {p.text for p in c.pieces if p.kind in ("title", "employer")}:
+        if re.search(r"\bmy\b|^(?:My|Our) [a-z]|\bour [a-z]", v):                    # "Our Lady of Lourdes Hospital" is a name
+            R.fail(f"'{v}' is written in the first person: use a plain title such as 'Family Carer (unpaid)'")
     if first_person.search(summ):
         R.warn("the summary uses 'I' or 'my': reword it, unless the person wrote it themselves and wants to keep it")
-    if m.get("email") and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}", str(m["email"])):
-        R.fail(f"the email address doesn't look right: {m['email']}")
-    if m.get("phone") and len(re.sub(r"\D", "", str(m["phone"]))) < 7:
-        R.fail(f"the phone number looks incomplete: {m['phone']}")
-    now = (today.year, today.month)
+    if short := [t for _, t in claims if len(t.split()) < 5]:
+        R.warn(f"{len(short)} bullet(s) of only a few words ({', '.join(repr(t) for t in short[:3])}): join related ones, or ask for a detail")
     for sec in ("experience", "volunteering"):
         for e in cv.get(sec) or []:
-            for r in data.roles(e):
-                for k in ("start", "end"):
-                    v = str(r.get(k) or "")
-                    if re.fullmatch(f"{DATE_RE}|{YEAR_RE}", v) and ym(v) > now:
-                        R.fail(f"{e.get('company')}: {k} date {v} is in the future (use 'Present' for a current job)")
             if sec == "experience" and not e.get("bullets"):
                 R.warn(f"nothing said about the job at {e.get('company')}: ask for one thing they did there")
             for x in data.entries(e):
                 if len(x["bullets"]) > 8:
                     R.warn(f"{len(x['bullets'])} bullets for {x['title']} at {e.get('company')}: keep the best 4 to 6")
     texts = [t.casefold() for _, t in claims]
-    twice = sorted({t[:60] for t in texts if texts.count(t) > 1})
-    if twice:
+    if twice := sorted({t[:60] for t in texts if texts.count(t) > 1}):
         R.warn(f"the same bullet appears more than once: {twice[:3]}")
     n_words = len(summ.split())
     if summ and not 12 <= n_words <= 90:
         R.warn(f"the summary has {n_words} words: 2 to 4 lines (about 30 to 70 words) reads best")
-    private = re.search(r"\b(?:date of birth|born (?:on|in)|marital status|married|single|religion|passport (?:no|number)|national id|"
-                        r"social security|salary)\b", body, re.I)
-    if private:
+    if private := re.search(r"\b(?:date of birth|born (?:on|in)|marital status|married|single(?! (?:sign|point|source|customer|page|view|user|market|cell|use|handed|most|largest|platform))|"
+                            r"religion|passport (?:no|number)|national id|social security|salary)\b(?!-)", c.body, re.I):
         R.warn(f"private detail on the CV ({private.group(0)!r}): leave it off unless the person asked for it")
     school = re.compile(r"\b(?:A[- ]?levels?|AS[- ]levels?|O[- ]levels?|I?GCSEs?|high school|secondary school|sixth form|"
                         r"Thanaw(?:e|i)ya|baccalaur[eé]ate?|IB diploma|matric(?:ulation)?|school leaving)\b", re.I)
-    asked = any(re.search(r"\bschool|A[- ]?level|GCSE|Thanaw|high school", str(dc), re.I) for dc in profile.get("decisions") or [])
+    wanted = [str(x) for x in profile.get("decisions") or []] + [str(c.P.variant_data.get("school_results") or profile.get("school_results") or "")]
+    asked = any(re.search(r"\bschool|A[- ]?level|GCSE|Thanaw|high school|required", x, re.I) for x in wanted)
     for ed in cv.get("education") or []:
         if not asked and school.search(f"{ed.get('degree', '')} {ed.get('school', '')}"):
-            R.warn(f"school-level results on the CV ({ed.get('degree')}): leave them out unless the person asked for them; "
-                   "if they did, record it in profile.yaml `decisions`")
+            R.warn(f"school-level results on the CV ({ed.get('degree')}): they stay off unless the job ad or the country's employers ask for them. "
+                   "If they do, write who asks in profile.yaml (or the variant) as `school_results: \"required: <the ad's words>\"`")
     R.lines.append("• standards: contact, dates, wording, length and private details checked")
 
-    # ── 7. confidentiality ──────────────────────────────────────────────────
-    blocked = [str(t) for t in (profile.get("confidential") or []) + (profile.get("never_on_cv") or []) if t]
-    leaked = [t for t in blocked if re.search(r"(?<!\w)" + re.escape(t.casefold()) + r"(?!\w)", flat)]
-    if leaked:
-        R.fail(f"confidential / never-on-CV terms in the PDF: {leaked}")
-    R.lines.append(f"• confidentiality: {len(blocked)} protected terms checked")
 
-    # ── 8. style warnings ───────────────────────────────────────────────────
-    from . import style as style_mod
-    for w in style_mod.ats_warnings(st, {**P.profile, **{k: v for k, v in P.variant_data.items() if k == "degree_fit"}}):
-        R.warn(w)
+def _confidential(c: Check) -> None:
+    blocked = [str(t) for t in (c.profile.get("confidential") or []) + (c.profile.get("never_on_cv") or []) if t]
+    places = {"the PDF": c.reading, "the PDF (line by line)": pdftext.content_text(c.pdf).replace("\n", " "), "a link": "\n".join(c.info["links"]),
+              "the file's hidden properties": " ".join(str(v) for v in c.info["meta"].values()) + " " + str(c.meta.get("pdf_keywords") or "")}
+    for t in blocked:
+        if where := next((w for w, text in places.items() if facts.protected_in(t, text)), None):
+            c.R.fail(f"confidential / never-on-CV terms in the PDF: ['{t}'] (found in {where})")
+    # Words nobody sees are read by software only: they must be on the page too.
+    visible_text = " ".join(p.text for p in c.pieces)
+    if hidden := [k for k in re.split(r",\s*", str(c.meta.get("pdf_keywords") or "")) if k.strip() and facts.missing_words(k, visible_text)]:
+        c.R.fail(f"`pdf_keywords` has words that are not on the CV itself: {hidden}. Hidden keywords count as cheating: remove them")
+    c.R.lines.append(f"• confidentiality: {len(blocked)} protected terms checked")
 
-    # ── 9. writing quality + scorecard ──────────────────────────────────────
-    bullets = [b["text"] for sec in ("experience", "volunteering", "projects")
-               for e in cv.get(sec) or [] for b in e.get("bullets") or []]
-    weak = sorted({p for p in WEAK_PHRASES if re.search(r"(?<!\w)" + re.escape(p) + r"(?!\w)", body, re.I)})
+
+def _look(c: Check) -> None:
+    from . import style
+    for w in style.ats_warnings(c.st, {**c.profile, **{k: v for k, v in c.P.variant_data.items() if k == "degree_fit"}}):
+        c.R.warn(w)
+
+
+def _writing(c: Check) -> None:
+    R = c.R
+    bullets = [p.text for p in c.pieces if p.kind == "bullet" and p.section != "education"]
+    weak = sorted({p for p in WEAK_PHRASES if re.search(r"(?<!\w)" + re.escape(p) + r"(?!\w)", c.body, re.I)})
     if weak:
         R.warn(f"weak or overused phrases: {weak} (prefer concrete verbs and results)")
     with_num = sum(1 for b in bullets if has_number(b))
-    first = [norm(b).split(" ")[0] for b in bullets if norm(b)]
-    strong = sum(1 for w in first if strong_opening(w))
-    long_b = [b for b in bullets if len(norm(b)) > 230]
-    if long_b:
-        R.warn(f"{len(long_b)} bullet(s) longer than 2 lines; split or trim: "
-               + " | ".join(f"\"{norm(b)[:50]}…\"" for b in long_b[:4]))
+    strong = sum(1 for b in bullets if norm(b) and strong_opening(norm(b).split(" ")[0]))
+    if long_b := [norm(b) for b in bullets if len(norm(b)) > 230]:
+        R.warn(f"{len(long_b)} bullet(s) longer than 2 lines; split or trim: " + " | ".join(f"\"{b[:50]}…\"" for b in long_b[:4]))
+    limit = int(c.st.get("page_limit") or 2)
     R.score = {
-        "pages": f"{inf['pages']}/{limit}",
+        "pages": f"{c.info['pages']}/{limit}",
         "bullets": len(bullets),
         "bullets_with_a_number": f"{with_num}/{len(bullets)}",
         "bullets_with_a_strong_opening": f"{strong}/{len(bullets)}",
         "weak_phrases": len(weak),
     }
-    return R
 
 
 def pruning_suggestions(P: data.Person, limit: int = 6) -> list[str]:

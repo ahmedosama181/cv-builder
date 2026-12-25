@@ -1,5 +1,54 @@
 reviewed_by: fresh-agent
 date: '2026-12-21'
+facts:
+- fact: 'Headline: Environmental Science Graduate | Sustainability and Carbon Reporting'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: BSc Environmental Science, University of Thornbridge, Sep 2023 - Jun 2026, 2:1
+  - source: cv
+    quote: Sustainability Intern, Greenacre Packaging, Leeds. Jun 2025 - Aug 2025 helped with the carbon footprint
+      report
+  - source: ans
+    quote: I just graduated.
+  - source: ans
+    quote: I collected the data and wrote the energy section.
+- fact: BSc Environmental Science | University of Thornbridge | Sep 2023 – Jun 2026
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: BSc Environmental Science, University of Thornbridge, Sep 2023 - Jun 2026, 2:1
+- fact: Sustainability Intern | Greenacre Packaging | Jun 2025 – Aug 2025
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Sustainability Intern, Greenacre Packaging, Leeds. Jun 2025 - Aug 2025
+- fact: Barista | Copper Kettle Coffee | Oct 2023 – Present
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Barista, Copper Kettle Coffee, Leeds. Oct 2023 - present
+- fact: 'Data and tools: Excel (pivot tables, charts), R, QGIS'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: cv
+    quote: Excel, R, QGIS, report writing
+  - source: ans
+    quote: I used Excel pivot tables and charts for the meter readings.
+- fact: 'Sustainability: Scope 1 and Scope 2 emissions reporting, energy data collection, report writing'
+  verdict: supported
+  beyond: ''
+  evidence:
+  - source: ans
+    quote: I worked on Scope 1 and Scope 2 of the 2024 carbon footprint report. I collected the data and wrote the
+      energy section.
+  - source: cv
+    quote: Excel, R, QGIS, report writing
 sentences:
 - sentence: 'Dissertation (mark 71): estimated household food waste in three Leeds postcodes, with data analysis
     in R of a survey of 64 households.'

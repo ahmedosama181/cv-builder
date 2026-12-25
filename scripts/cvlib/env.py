@@ -7,10 +7,10 @@ user's cache folder (never system-wide), pinned to exact versions, wheels only.
 from __future__ import annotations
 
 import datetime as dt
+import os
 import platform
 import re
 import shutil
-import socket
 import subprocess
 import sys
 import sysconfig
@@ -21,6 +21,7 @@ from . import paths, update
 MIN_PY = (3, 11)
 WHY_PY = ("3.11 or newer is needed: pillow 13.0.0, fonttools 4.69.1 and pycparser 3.12, which read and check the PDF, "
           "don't run on older versions")
+OFFLINE = re.compile(r"Temporary failure in name resolution|nodename nor servname|getaddrinfo failed|Name or service not known|Network is unreachable|Connection refused|NewConnectionError")
 READY_MARKER = ".cvb-ready"
 IMPORT_TEST = ("import typst, pdfplumber, pypdfium2, yaml, spellchecker, docx, fontTools; "
                "print(typst.__version__ if hasattr(typst, '__version__') else 'ok')")
@@ -48,6 +49,11 @@ def install_problem(log: str) -> str:
                 "  Fix: use another network, or set PIP_CERT to your company's certificate file, and run setup again")
     if re.search(r"ProxyError|Tunnel connection failed|\b407\b", log):
         return f"✗ {what}: the proxy refused the download.\n  Fix: set HTTPS_PROXY to your company's proxy and run setup again"
+    if re.search(r"DO NOT MATCH THE HASHES|THESE PACKAGES DO NOT MATCH", log):
+        return (f"✗ {what}: the downloaded file is not the one this skill was tested with, so it was refused.\n"
+                "  Fix: try another network (some change downloads), and open an issue if it happens again")
+    if OFFLINE.search(log):
+        return "✗ No internet connection: the packages can't be downloaded.\n  Fix: connect and run setup again"
     if re.search(r"Read timed out|ConnectTimeout|ConnectionError|NewConnectionError|Temporary failure|Max retries", log):
         return f"✗ {what}: the download didn't finish.\n  Fix: check the connection and run setup again"
     if "No matching distribution" in log or "Requires-Python" in log:
@@ -69,12 +75,11 @@ def venv_ready() -> bool:
     return paths.venv_python(v).exists() and (v / READY_MARKER).exists()
 
 
-def internet() -> bool:
-    try:
-        socket.create_connection(("pypi.org", 443), timeout=4).close()
-        return True
-    except OSError:
-        return False
+def private_folder(root: Path) -> None:
+    """The CV folder is for its owner only: other accounts on this computer can't read it. (Windows does this for every user folder.)"""
+    root.mkdir(parents=True, exist_ok=True)
+    if sys.platform != "win32" and root.stat().st_uid == os.getuid() and root.stat().st_mode & 0o077:
+        root.chmod(0o700)
 
 
 def os_label() -> str:
@@ -142,7 +147,7 @@ def doctor(_args: list[str]) -> int:
 
     root = paths.data_root()
     try:
-        root.mkdir(parents=True, exist_ok=True)
+        private_folder(root)
         probe = root / ".write-test"
         probe.write_text("ok", encoding="utf-8")
         probe.unlink()
@@ -156,10 +161,6 @@ def doctor(_args: list[str]) -> int:
         print(f"✗ Cannot write the data folder {root}: {e}")
         blocked = True
 
-    net = ok or internet()                          # only setup needs it, so a ready install contacts nobody here
-    if not ok:
-        print(f"• Internet: {'reachable' if net else 'NOT reachable'} (needed only for setup and role research)")
-
     news = update_message()
     if news:
         print(news)
@@ -168,11 +169,8 @@ def doctor(_args: list[str]) -> int:
         print("STATUS: BLOCKED (fix the ✗ items above; nothing was installed)")
         return 4
     if not ok:
-        if not net:
-            print("STATUS: NEEDS_SETUP_OFFLINE (connect to the internet, then run setup; nothing was installed)")
-            return 5
         print("STATUS: NEEDS_SETUP (ask the user first, then run: cvb.py setup --yes; "
-              "downloads about 60 MB once into a private folder)")
+              "downloads about 60 MB once into a private folder and can take several minutes)")
         return 3
     print("STATUS: READY")
     return 0
@@ -194,33 +192,58 @@ def setup(args: list[str]) -> int:
     if arch:
         print(f"✗ {arch}\nNothing was installed.")
         return 4
-    if not internet():
-        print("✗ No internet connection: the packages can't be downloaded. Nothing was installed.\n"
-              "  Connect and run setup again.")
-        return 5
+    lock = paths.cache_dir() / "setup.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    if (other := running_setup(lock)) is not None:
+        print(f"• Setup is already running (started {other} minute(s) ago). Wait for it, then run doctor. Starting it twice would break both.")
+        return 8
+    lock.write_text(str(os.getpid()), encoding="utf-8")
+    try:
+        return install()
+    finally:
+        lock.unlink(missing_ok=True)
 
+
+def running_setup(lock: Path) -> int | None:
+    """Minutes since another setup started, or None when none is running."""
+    try:
+        pid, age = int(lock.read_text(encoding="utf-8")), (dt.datetime.now().timestamp() - lock.stat().st_mtime) / 60
+    except (OSError, ValueError):
+        return None
+    if age > 40:                                       # longer than pip may take: it was killed
+        return None
+    if sys.platform != "win32":
+        try:
+            os.kill(pid, 0)                            # sends nothing: it only asks whether that process is alive
+        except ProcessLookupError:
+            return None
+        except PermissionError:
+            pass
+    return int(age)
+
+
+def install() -> int:
     venv = paths.venv_dir()
     if venv.exists():                       # unfinished or broken earlier install: start clean
         shutil.rmtree(venv, ignore_errors=True)
     venv.parent.mkdir(parents=True, exist_ok=True)
     print(f"• Creating private environment {venv}")
-    r = subprocess.run([sys.executable, "-m", "venv", str(venv)])
+    r = subprocess.run([sys.executable, "-I", "-m", "venv", str(venv)])          # -I: never a file called venv.py from the current folder
     if r.returncode != 0:
         print("✗ Could not create the environment (on Linux: install the python3-venv package).")
         shutil.rmtree(venv, ignore_errors=True)
         return 6
     py = str(paths.venv_python(venv))
     pip = [py, "-I", "-m", "pip", "--disable-pip-version-check", "--no-input"]
-    subprocess.run([*pip, "install", "-q", "--upgrade", "pip"], timeout=600)
     print("• Installing pinned packages (wheels only, about 60 MB)")
-    r = subprocess.run([*pip, "install", "-q", "--only-binary=:all:", "--timeout", "60",
-                        "-r", str(paths.lock_file())], timeout=1800, capture_output=True, text=True, errors="replace")
+    r = subprocess.run([*pip, "install", "-q", "--only-binary=:all:", "--timeout", "60", "--retries", "2",
+                        "--require-hashes", "-r", str(paths.hashes_file())], timeout=1800, capture_output=True, text=True, errors="replace")
     if r.returncode != 0:
         shutil.rmtree(venv, ignore_errors=True)
         log = (r.stdout or "") + (r.stderr or "")
         print(log.strip()[-1500:])
-        print(install_problem(log) + ". Nothing half-installed was kept.")
-        return 7
+        print(install_problem(log) + ". Nothing was installed.")
+        return 5 if OFFLINE.search(log) else 7
     t = subprocess.run([py, "-I", "-c", IMPORT_TEST], capture_output=True, text=True)
     if t.returncode != 0:
         shutil.rmtree(venv, ignore_errors=True)

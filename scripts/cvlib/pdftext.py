@@ -8,8 +8,12 @@ import pdfplumber
 import pypdfium2 as pdfium
 
 
+# *bold* marks a phrase. A star anywhere else is a star: "4* and 5* hotels", an A* grade.
+BOLD = re.compile(r"(?<![\w*])\*(?=[^\s*])([^*\n]*?[^\s*])\*(?!\*)")
+
+
 def norm(s: str) -> str:
-    s = s.replace("*", "")
+    s = BOLD.sub(r"\1", s)
     for a, b in (("’", "'"), ("‘", "'"), ("“", '"'), ("”", '"'), (" ", " "), ("…", "..."),
                  ("−", "-"), ("­", ""), ("ﬁ", "fi"), ("ﬂ", "fl")):
         s = s.replace(a, b)

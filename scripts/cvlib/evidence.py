@@ -90,17 +90,10 @@ def print_needed(items: list[tuple[str, str]]) -> None:
         print(f"  {i}. {what}: \"{ask}\"")
 
 
-def statements(cv: dict) -> list[tuple[str, str]]:
-    """(where, sentence) for every free-text claim on the CV."""
-    out = [("Summary", s) for s in re.split(r"(?<=[.!?])\s+", norm(_text((cv.get("summary") or {}).get("text")))) if s]
-    for sec in ("experience", "volunteering", "projects", "education"):
-        for e in cv.get(sec) or []:
-            name = _text(e.get("company") or e.get("name") or e.get("degree"))
-            out += [(name, norm(_text(b.get("text")))) for b in e.get("bullets") or [] if _text(b.get("text"))]
-            out += [(name, norm(_text(e[k]))) for k in ("note", "details") if _text(e.get(k))]
-    for sec in ("awards", "publications", "additional"):
-        out += [(sec.title(), norm(_text(a.get("text")))) for a in cv.get(sec) or [] if _text(a.get("text"))]
-    return out
+def statements(P: data.Person) -> list[tuple[str, str]]:
+    """(where, sentence) for every sentence the CV prints."""
+    from . import support
+    return [(where, s) for where, text, _, _ in support.items(P) for s in re.split(r"(?<=[.!?])\s+", norm(_text(text))) if s]
 
 
 def content_words(s: str) -> list[str]:
@@ -126,7 +119,7 @@ def check(P: data.Person) -> list[dict]:
     target = " ".join(str(x or "") for x in (P.target_role, P.target_region))
     known |= {stem(w.casefold()) for w in re.findall(r"[A-Za-z]+", target)}        # "seeking a Project Engineer role" is a wish
     rows = []
-    for where, s in statements(P.cv):
+    for where, s in statements(P):
         words = content_words(s)
         new = [w for w in words if stem(w.casefold()) not in known]
         best = max(passages, key=lambda p: len(p[2] & {stem(w.casefold()) for w in words}), default=None)
@@ -151,8 +144,8 @@ def audit(person: str, variant: str | None) -> int:
           f"{len(rv['missing'])} not reviewed, {len(rv['problems'])} entries to fix. The build needs every sentence supported.\n")
     for line in rv["refused"] + rv["problems"] + rv["disagree"]:
         print(f"✗ {line}")
-    for m in rv["missing"]:
-        print(f"? not reviewed: [{m['where']}] {m['sentence']}")
+    for m in rv["missing"] + rv["missing_facts"]:
+        print(f"? not reviewed: [{m['where']}] {m.get('sentence') or m['fact']}")
     print("\nWord-match tripwire (a hint, not the judge):")
     mark = {"refused": "✗", "ok": "·", "look": "⚠"}
     passages = [(f.name, norm(ln.strip(" -*•\t#"))) for f in own_sources(P) for ln in evidence_text(f).splitlines()]

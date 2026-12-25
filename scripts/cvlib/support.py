@@ -63,22 +63,12 @@ def claim_words(s: str) -> list[str]:
     return [w for w in content_words(s) if w.casefold() not in FILLER]
 
 
-def items(cv: dict):
-    """(where, text, src, item) for every free-text claim."""
-    if (cv.get("summary") or {}).get("text"):
-        yield "Summary", cv["summary"]["text"], cv["summary"].get("src"), cv["summary"]
-    for sec in ("experience", "volunteering", "projects", "education"):
-        for e in cv.get(sec) or []:
-            where = str(e.get("company") or e.get("name") or e.get("degree") or sec)
-            for b in e.get("bullets") or []:
-                yield where, b.get("text"), b.get("src"), b
-            if e.get("note"):
-                yield where, e["note"], e.get("note_src"), e
-            if e.get("details"):
-                yield where, e["details"], e.get("src"), e
-    for sec in ("awards", "publications", "additional"):
-        for a in cv.get(sec) or []:
-            yield sec.title(), a.get("text"), a.get("src"), a
+def items(P: data.Person):
+    """(where, text, src, item) for every sentence the CV prints."""
+    from . import content
+    for p in content.pieces(P.cv, P.style):
+        if p.kind in content.SENTENCES:
+            yield p.where, p.text, p.src, p.item
 
 
 def _judge(text: str, known: set[str], anywhere: set[str]) -> tuple[str, list[str]]:
@@ -108,7 +98,7 @@ def check(P: data.Person) -> list[Unit]:
                           for x in [e.get("company"), e.get("degree"), e.get("school"), *(r.get("title") for r in data.roles(e))])
                  + " first next paid entry level role position opportunity")
     out = []
-    for where, text, src, _ in items(P.cv):
+    for where, text, src, _ in items(P):
         cited = [k for k in re.split(r"[\s;,]+", str(src or "")) if k in sources]
         known = set().union(wish, *(words[k] for k in cited), named if where == "Summary" else ())
         for s in (u.strip() for u in SENTENCE.split(norm(str(text or "")))):

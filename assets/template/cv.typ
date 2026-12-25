@@ -58,10 +58,11 @@
     m.at("location", default: none),
     m.at("phone", default: none),
     if m.at("email", default: none) != none { link("mailto:" + m.email, m.email) },
-    if m.at("linkedin", default: none) != none { link("https://www." + m.linkedin, m.linkedin) },
-    if m.at("website", default: none) != none { link("https://" + m.website, m.website) },
+    if m.at("linkedin", default: none) != none { link(m.links.linkedin, m.linkedin) },
+    if m.at("website", default: none) != none { link(m.links.website, m.website) },
   ).filter(x => x != none)
-  text(size: 9.6pt, contact.join(" | "))
+  // An address stays in one piece: broken over two lines, readers lose half of it.
+  text(size: 9.6pt, contact.map(x => box(x)).join(" | "))
 }
 #if st.at("photo", default: none) != none {
   // Name beside the photo; the contact line keeps the full width so links never wrap.

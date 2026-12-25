@@ -22,6 +22,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "scripts"))
 from harness import FIX, KIT, WORK, Sandbox, out, save_json, tree_hash, zip_path  # noqa: E402
 
 TESTS = []
@@ -439,7 +440,7 @@ def t_r2_score():
 def t_r3_dates():
     sb, d, cv = sample("R3-dates")
     cv["numbers"]["4+"] = {"from_dates": True}
-    cv["summary"]["text"] = cv["summary"]["text"].replace("four years", "4+ years")
+    cv["summary"]["text"] = cv["summary"]["text"].replace("six years", "4+ years")
     save_cv(d, cv)
     ok = sb.cvb("build", "jordan-avery")
     cv["numbers"]["9+"] = {"from_dates": True}
@@ -565,11 +566,11 @@ def t_c3():
 def t_c4():
     sb = Sandbox("C4-offline-setup", fresh_cache=True)
     r = cvb_offline(sb, "doctor")
-    assert r.returncode == 5 and "NEEDS_SETUP_OFFLINE" in out(r), out(r)
+    assert r.returncode == 3 and "STATUS: NEEDS_SETUP" in out(r), "doctor contacts nobody before the person agreed: " + out(r)
     r = cvb_offline(sb, "setup", "--yes")
     assert r.returncode == 5 and "Nothing was installed" in out(r), out(r)
     assert not sb.cache.exists() or not any(sb.cache.glob("venv-*"))
-    return "doctor NEEDS_SETUP_OFFLINE; setup refused with 'Nothing was installed'; no folder created"
+    return "doctor asks for setup without contacting anyone; setup refused with 'Nothing was installed'; no folder created"
 
 
 @test("C5", 3, "Install interrupted halfway: detected and redone cleanly")
@@ -1197,7 +1198,7 @@ def t_gap3():
     (d / "sources" / "jd-nine.md").write_text(mk)
     g9 = gaps(sb, "sources/jd-nine.md")
     assert "Experience level: 9+ years of experience" in g9 and "don't stretch dates" in g9, g9
-    cv["summary"]["text"] = cv["summary"]["text"].replace("four years", "several years")
+    cv["summary"]["text"] = cv["summary"]["text"].replace("six years", "several years")
     save_cv(d, cv)
     g4 = gaps(sb, MKT)
     assert "Experience level: 4+ years of experience" in g4 and "from_dates: true" in g4, g4
@@ -1391,7 +1392,7 @@ def t_gap16():
         f.write("\nEarlier: Sales assistant roles at Kestrel Insights (2012–2020).\n")
     cv["experience_earlier"] = {"src": "cv", "text": "Sales assistant roles at Kestrel Insights (2012–2020)"}
     cv["numbers"]["12+"] = {"from_dates": True}
-    cv["summary"]["text"] = cv["summary"]["text"].replace("four years", "12+ years")
+    cv["summary"]["text"] = cv["summary"]["text"].replace("six years", "12+ years")
     save_cv(d, cv)
     r = sb.cvb("build", "jordan-avery", "--dry-run")
     assert "dates support at most" not in out(r), out(r)
@@ -1790,25 +1791,35 @@ def t_rev1():
     assert r.returncode == 0 and "8 sentences, 8 reviewed as supported" in o, "the shipped review passes: " + o
     (d / "review.yaml").unlink()
     r = sb.cvb("build", "jordan-avery")
-    assert r.returncode == 1 and "8 sentence(s) have no meaning review yet" in r.stdout, "no review.yaml: refused: " + out(r)
+    assert r.returncode == 1 and "8 sentence(s) have no meaning review yet" in r.stdout and "6 fact(s)" in r.stdout, "no review.yaml: refused: " + out(r)
     r = sb.cvb("review", "jordan-avery")
-    assert "8 to review" in r.stdout and "closest:" in r.stdout and (d / "review.yaml").is_file(), out(r)
+    assert "14 to review" in r.stdout and "closest:" in r.stdout and (d / "review.yaml").is_file(), out(r)
     r = sb.cvb("build", "jordan-avery")
     assert r.returncode == 1 and "8 sentence(s) have no meaning review yet" in r.stdout, "empty entries are not a review: " + out(r)
-    for what, old, new, expect in [
-        ("stretched", "verdict: supported", "verdict: stretched", "review says stretched"),
-        ("unsupported with a reason", "verdict: supported", "verdict: unsupported\n    beyond: nothing says this", "review says unsupported"),
-        ("made-up quote", 'quote: "Prepared charts and slides for client workshops."', 'quote: "Prepared charts and slides for the board."', "evidence rejected"),
-        ("supported but beyond filled", "beyond: ''", "beyond: 'led it'", "contradicts itself"),
-        ("supported but not-stated", "who: matches", "who: not-stated", "contradicts itself"),
-        ("bad verdict word", "verdict: supported", "verdict: probably", "review incomplete"),
-        ("source it does not cite", "{source: cv, quote: \"Prepared charts and slides for client workshops.\"}", "{source: ans, quote: \"The reporting covers about 12 campaigns a month.\"}", "evidence rejected"),
+    def swap(change, n=-1):
+        doc = yaml.safe_load(good)
+        change(doc["sentences"][n])                                        # the last one: "Prepared charts and slides for client workshops."
+        return yaml.safe_dump(doc, allow_unicode=True, sort_keys=False)
+    assert yaml.safe_load(good)["sentences"][-1]["sentence"] == "Prepared charts and slides for client workshops."
+    real = {"source": "cv", "quote": "Prepared charts and slides for client workshops."}
+    for what, change, expect in [
+        ("stretched", lambda e: e.update(verdict="stretched"), "review says stretched"),
+        ("unsupported with a reason", lambda e: e.update(verdict="unsupported", beyond="nothing says this"), "Beyond the evidence: nothing says this"),
+        ("made-up quote", lambda e: e.update(evidence=[{"source": "cv", "quote": "Prepared charts and slides for the board."}]), "evidence rejected"),
+        ("made-up quote beside a real one", lambda e: e.update(evidence=[real, {"source": "cv", "quote": "Prepared charts and slides for the board."}]), "evidence rejected"),
+        ("a job title as proof of a bullet", lambda e: e.update(evidence=[{"source": "cv.yaml", "quote": "Junior Data Analyst, Kestrel Insights, Sep 2020 – Feb 2022"}]), "evidence rejected"),
+        ("supported but beyond filled", lambda e: e.update(beyond="led it"), "contradicts itself"),
+        ("supported but not-stated", lambda e: e.update(who="not-stated"), "contradicts itself"),
+        ("bad verdict word", lambda e: e.update(verdict="probably"), "review incomplete"),
+        ("bad `by`", lambda e: e.update(by="someone"), "review incomplete"),
+        ("source it does not cite", lambda e: e.update(evidence=[{"source": "ans", "quote": "The reporting covers about 12 campaigns a month."}]), "evidence rejected"),
     ]:
-        r, o = build_with(good.replace(old, new, 1))
+        r, o = build_with(swap(change))
         assert r.returncode == 1 and expect in o, (what, o[-900:])
-        assert good.count(old) >= 1
+    r, o = build_with(good.replace("reviewed_by: same-agent", "reviewed_by: fresh-agent").replace("- sentence: Prepared", "- by: same-agent\n  sentence: Prepared"))
+    assert r.returncode == 0 and "1 of 8 sentences were judged by the same agent" in o, "a sentence judged later by the writer keeps its own label: " + o[-900:]
     # a job ad is never evidence, even when the sentence cites it
-    r, o = build_with(good.replace('{source: cv, quote: "Ran A/B tests on subject lines"}', '{source: jd, quote: "Ran A/B tests on subject lines"}', 1),
+    r, o = build_with(good.replace("source: cv\n    quote: Ran A/B tests on subject lines", "source: jd\n    quote: Ran A/B tests on subject lines"),
                       lambda cv: (cv["sources"].update(jd="sources/jd-sample-market-senior-marketing-analyst.md"),
                                   cv["experience"][0]["bullets"][2].update(src="jd")))
     assert r.returncode == 1 and ("evidence rejected" in o or "no meaning review" in o), o[-600:]
@@ -1833,7 +1844,7 @@ def t_rev2():
     r = sb.cvb("review", "jordan-avery")
     o = r.stdout
     assert r.returncode == 1 and "1 to review" in o and "Prepared charts for client workshops" in o and "cites: cv" in o, o
-    assert "Junior Data Analyst, Kestrel Insights, Sep 2020 – Feb 2022" in o, "the lines a quote may come from are printed"
+    assert "added to an existing review" in o and yaml.safe_load((d / "review.yaml").read_text(encoding="utf-8"))["sentences"][-1]["by"] == "", "a later entry must say who judged it: " + o
     assert "reviewed_by: same-agent" in (d / "review.yaml").read_text(encoding="utf-8")
     a = sb.cvb("audit", "jordan-avery").stdout
     assert "Meaning review" in a and "1 not reviewed" in a and "Word-match tripwire" in a, a
@@ -1851,6 +1862,7 @@ def t_promo1():
     (d / "sources" / "answers.md").open("a", encoding="utf-8").write(
         f"\n- Before that, at {job['company']}: {old}, from January 2021 to February 2022.\n")
     cv["experience"][1]["roles"][0]["end"] = "Dec 2020"
+    cv["experience"][1]["src"] = "cv ans"
     (d / "sources" / "answers.md").open("a", encoding="utf-8").write("- The Kestrel Insights job ended in December 2020.\n")
     job["src"] = f"{job['src']} ans"
     job["roles"].append({"title": old, "start": "Jan 2021", "end": "Feb 2022"})
@@ -1907,6 +1919,8 @@ def t_promo1():
     r = sb.cvb("build", "jordan-avery")
     assert r.returncode == 1 and "the same sentence stands in two places" in r.stdout and f"as {old}" in r.stdout and f"as {new}" in r.stdout, out(r)
     job["bullets"].pop()
+    save_cv(d, cv)
+    sb.cvb("build", "jordan-avery", check=True)                                 # judged for the title it stands under
     # a bullet moved to another title is another claim: its review no longer counts
     sb.autoreview = False
     job["bullets"][0]["role"] = new
@@ -2109,11 +2123,37 @@ def t_py1():
         assert name in o and fix in o and "Fix:" in o, o
     assert "pillow" in env.WHY_PY and "3.11" in env.WHY_PY
     sb = Sandbox("PY1-bad-pin", fresh_cache=True)
-    lock = sb.skill / "assets" / "requirements.lock"
+    lock = sb.skill / "assets" / "requirements-hashes.lock"
+    good = lock.read_text(encoding="utf-8")
+    lock.write_text(re.sub(r"(typing_extensions==\S+ \\\n(?:\s+--hash=sha256:\w+ \\\n)*\s+--hash=sha256:)\w{64}", r"\g<1>" + "0" * 64, good), encoding="utf-8")
+    r = sb.cvb("setup", "--yes")
+    assert r.returncode == 7 and "not the one this skill was tested with" in out(r) and not any(sb.cache.glob("venv-*")), "a changed download must be refused: " + out(r)
+    lock.write_text(good, encoding="utf-8")
     lock.write_text(lock.read_text(encoding="utf-8").replace("pillow==13.0.0", "pillow==99.0.0"), encoding="utf-8")
     r = sb.cvb("setup", "--yes")
     assert r.returncode == 7 and "✗ pillow==99.0.0" in out(r) and "Fix:" in out(r) and not any(sb.cache.glob("venv-*")), out(r)
     return "missing build, full disk, timeout and company certificate each get their own fix; a real failed install named pillow==99.0.0"
+
+
+@test("SETUP1", 3, "Setup can't run twice at once, a killed one doesn't block the next, and the CV folder is for its owner only")
+def t_setup1():
+    import os
+    sb = Sandbox("SETUP1-lock", fresh_cache=True)
+    sb.cache.mkdir(parents=True)
+    (sb.cache / "setup.lock").write_text(str(os.getpid()))                      # this test's own process: alive
+    r = sb.cvb("setup", "--yes")
+    assert r.returncode == 8 and "already running" in out(r) and (sb.cache / "setup.lock").exists(), out(r)
+    from cvlib import env
+    (sb.cache / "setup.lock").write_text("999999")
+    assert env.running_setup(sb.cache / "setup.lock") is None, "a dead process must not block setup"
+    (sb.home / "cv-data").mkdir()
+    (sb.home / "cv-data").chmod(0o755)
+    sb.cvb("doctor")
+    assert sys.platform == "win32" or (sb.home / "cv-data").stat().st_mode & 0o077 == 0
+    pins = lambda t: {ln.split(" \\")[0].strip() for ln in t.splitlines() if ln.strip() and not ln.strip().startswith(("#", "--hash"))}      # noqa: E731
+    a, b = (pins((KIT / "assets" / f).read_text(encoding="utf-8")) for f in ("requirements.lock", "requirements-hashes.lock"))
+    assert a == b, a ^ b
+    return "second setup refused while the first runs; a dead one is ignored; ~/cv-data is 700; both package lists hold the same pins"
 
 
 @test("SCHOOL1", 11, "School results are left off unless the person asked: a warning until it's recorded as their choice")
@@ -2144,6 +2184,12 @@ def t_abbr1():
     m = sb.cvb("match", "jordan-avery", kw).stdout
     assert 'RLS → write "row-level security (RLS)" once' in m and 'Key Performance Indicators → write "Key Performance Indicators (KPIs)" once' in m, m
     assert "in CV (2): SQL, Excel" in m and "gap (1): ETL" in m, m
+    # letters that happen to fit are not a pair: only the usual meaning, or the one the ad itself gives
+    from cvlib.match import ad_pairs, other_form
+    text = "Checked accurate invoices and payroll records. Runs supplier quality reviews with vendors."
+    assert other_form(text, "AI", {}) is None and other_form(text, "PR", {}) is None, "accurate invoices (AI)"
+    pairs = ad_pairs("Experience of supplier quality reviews (SQR) and Azure DevOps.")
+    assert pairs == {"SQR": "supplier quality reviews"} and other_form(text, "SQR", pairs) == "supplier quality reviews (SQR)", pairs
     cv["skills"][-1]["items"] = "Key Performance Indicators (KPIs), row-level security (RLS)"
     save_cv(d, cv)
     m = sb.cvb("match", "jordan-avery", kw).stdout
@@ -2342,20 +2388,20 @@ def t_shape1():
 def t_years1():
     sb, d, cv = sample("YEARS1-words")
     original = cv["summary"]["text"]
-    assert "four years" in original
+    assert "six years" in original
     r = sb.cvb("build", "jordan-avery")
-    assert r.returncode == 0, "the real 'four years' builds: " + out(r)
+    assert r.returncode == 0, "the real 'six years' builds: " + out(r)
     for said in ("twelve years", "a decade", "twenty-five years", "seven plus years"):
-        cv["summary"]["text"] = original.replace("four years", said)
+        cv["summary"]["text"] = original.replace("six years", said)
         save_cv(d, cv)
         r = sb.cvb("build", "jordan-avery")
         assert r.returncode == 1 and "claims more than the job dates support" in r.stdout, (said, out(r))
-    cv["summary"]["text"] = original.replace("four years", "twelve years")
+    cv["summary"]["text"] = original.replace("six years", "twelve years")
     save_cv(d, cv)
     say(d, "- Jordan has twelve years of marketing analytics experience in total, counting freelance work before the first job listed.")
     r = sb.cvb("build", "jordan-avery")
     assert "claims more than the job dates" not in r.stdout, "what the person said counts: " + out(r)
-    return "four years builds; twelve years, a decade, twenty-five years and seven plus years are refused; twelve years passes once the person said it"
+    return "six years builds; twelve years, a decade, twenty-five years and seven plus years are refused; twelve years passes once the person said it"
 
 
 @test("YEARS2", 12, "Years of experience are the months worked: gaps don't count, overlapping jobs count once, year-only dates are not rounded up")
@@ -2399,6 +2445,341 @@ def stale_zip() -> list[str]:
                 out_.append(rel)
     out_ += [f"scripts/cvlib/{f.name}" for f in (KIT / "scripts" / "cvlib").glob("*.py") if f"scripts/cvlib/{f.name}" not in packed]
     return sorted(out_)
+
+
+# ── true CVs build, false ones don't (audit of 1.4.0) ────────────────────────
+def invent(sb, slug, name, files, cv, **profile):
+    """A made-up person with their own papers. `files`: {source key: text}."""
+    sb.cvb("new", slug, "--name", name, check=True)
+    d = sb.person(slug)
+    for k, text in files.items():
+        (d / "sources" / f"{k}.txt").write_text(text, encoding="utf-8")
+    cv = {"sources": {k: f"sources/{k}.txt" for k in files}, **cv}
+    save_cv(d, cv)
+    p = yaml.safe_load((d / "profile.yaml").read_text(encoding="utf-8"))
+    p.update({"target_role": "Developer", "target_region": "UK", **profile})
+    (d / "profile.yaml").write_text(yaml.safe_dump(p, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    return d, cv
+
+
+NETDEV = """Mohamed Mohamed
+Leeds, UK | 07700 900618 | mohamed.mohamed@example.com | www.linkedin.com/in/mohamed-mohamed-example | https://github.com/mohamed-mohamed-example/
+
+.NET Developer, TBC Bank, Leeds
+october 2021 - present
+- Moved the CI/CD pipelines to Azure DevOps, which cut release time by 40-50%.
+- Built C# and .NET services that handle 1,250,000 payments a month and run 24/7.
+- I trained three new starters in our coding standards.
+- Wrote booking pages for 4* and 5* hotels.
+
+Experience Designer, Our Lady of Lourdes Hospital, Leeds
+10/2019 - 09/2021
+- Designed the outpatient booking screens with GDPR in mind.
+
+BSc Computer Science, University of Leeds, Leeds, 2016 - 2019
+Skills: C#, .NET, PostgreSQL, JSON, Docker, GDPR
+"""
+
+
+def netdev(sb, name="Mohamed Mohamed", slug="netdev"):
+    cv = {"meta": {"name": name, "headline": ".NET Developer | C# and PostgreSQL in Leeds", "headline_src": "cv", "location": "Leeds, UK", "phone": "+44 7700 900618",
+                   "email": "mohamed.mohamed@example.com", "linkedin": "www.linkedin.com/in/mohamed-mohamed-example", "website": "https://github.com/mohamed-mohamed-example/"},
+          "summary": {"src": "cv", "text": ".NET developer who builds payment services in C# and .NET at a bank, after two years designing booking screens for a hospital."},
+          "experience": [
+              {"company": "TBC Bank", "location": "Leeds", "src": "cv", "roles": [{"title": ".NET Developer", "start": "Oct 2021", "end": "Present"}], "bullets": [
+                  {"src": "cv", "text": "Moved the CI/CD pipelines to Azure DevOps, which cut release time by 40–50%."},
+                  {"src": "cv", "text": "Built C# and .NET services that handle 1,250,000 payments a month and run 24/7."},
+                  {"src": "cv", "text": "Trained 3 new starters in the coding standards."},
+                  {"src": "cv", "text": "Wrote booking pages for 4* and 5* hotels."}]},
+              {"company": "Our Lady of Lourdes Hospital", "location": "Leeds", "src": "cv", "roles": [{"title": "Experience Designer", "start": "Oct 2019", "end": "Sep 2021"}],
+               "bullets": [{"src": "cv", "text": "Designed the *outpatient booking screens* with GDPR in mind."}]}],
+          "skills": [{"group": "Development", "src": "cv", "items": "C#, .NET, PostgreSQL, JSON, Docker"}],
+          "education": [{"degree": "BSc Computer Science", "school": "University of Leeds", "location": "Leeds", "start": "2016", "end": "2019", "src": "cv"}]}
+    return invent(sb, slug, name, {"cv": NETDEV.replace("Mohamed Mohamed", name)}, cv)
+
+
+@test("TRUE1", 3, "A completely true CV builds at the first try: .NET, University of Leeds in Leeds, 10/2019, 40–50%, 24/7, 4* hotels, a local phone number, an unusual employer name")
+def t_true1():
+    sb = Sandbox("TRUE1-dotnet")
+    sb.ensure_tools()
+    d, cv = netdev(sb)
+    r = sb.cvb("build", "netdev")
+    assert r.returncode == 0, "a true CV was refused: " + out(r)
+    txt = next((d / "output").glob("*.txt")).read_text(encoding="utf-8")
+    for want in ("Wrote booking pages for 4* and 5* hotels.", ".NET Developer | Oct 2021 – Present", "BSc Computer Science | 2016 – 2019", "github.com/mohamed-mohamed-example",
+                 "TBC Bank | Leeds", "- Built C# and .NET services that handle 1,250,000 payments a month and run 24/7."):
+        assert want in txt, (want, txt)
+    import pdfplumber
+    with pdfplumber.open(str(next((d / "output").glob("*.pdf")))) as pdf:
+        links = {h.get("uri") for h in pdf.pages[0].hyperlinks}
+    assert links == {"mailto:mohamed.mohamed@example.com", "https://www.linkedin.com/in/mohamed-mohamed-example", "https://github.com/mohamed-mohamed-example/"}, links
+    # every width of the contact line: an address is never broken over two lines
+    for n in range(4, 40, 3):
+        cv["meta"]["website"] = f"github.com/m-{'long-' * (n // 5)}{'x' * (n % 5)}name"
+        save_cv(d, cv)
+        (d / "sources" / "cv.txt").write_text(NETDEV + "\n" + cv["meta"]["website"], encoding="utf-8")
+        r = sb.cvb("build", "netdev", "--dry-run")
+        assert "MISSING" not in out(r), (cv["meta"]["website"], out(r))
+    return "12 things that 1.4.0 refused now build at once; the stars print, both links work, 12 contact lines of different length keep their addresses whole"
+
+
+@test("TRUE2", 3, "Everyday CV words, UK and US spelling: good words pass, the other country's spelling is named with its fix")
+def t_true2():
+    from cvlib import spelling
+    terms = "GDPR ISO JSON PostgreSQL backend dataset datasets webinar webinars onboarding upselling HACCP phlebotomy triage AutoCAD QuickBooks Kubernetes wireframes KPIs OKRs EBITDA fintech".split()
+    from spellchecker import SpellChecker
+    from cvlib.checks import wordfile
+    known, sp = wordfile(KIT / "assets" / "base-wordlist.txt"), SpellChecker(language="en")
+    assert not (bad := [w for w in terms if w.casefold() not in known and sp.unknown([w.casefold()])]), bad
+    good_us = "supervises advises merchandising enterprises exercises franchises premises promising revised advertising comprises crises".split()
+    good_uk = "defence paediatric counselling sizing resizing prize size seized program practise licence".split()
+    assert not [w for w in good_us if spelling.wrong(w, "en-US")] and not [w for w in good_uk if spelling.wrong(w, "en-GB")]
+    assert [spelling.wrong(w, "en-US") for w in ("organised", "behaviour", "programme", "paediatric", "modelling")] == ["organized", "behavior", "program", "pediatric", "modeling"]
+    assert [spelling.wrong(w, "en-GB") for w in ("organized", "behavior", "center", "counseling")] == ["organised", "behaviour", "centre", "counselling"]
+    assert "health" not in spelling.lower_words(["Worked for the World Health Organization."]) and "organization" not in spelling.lower_words(["Worked for the World Health Organization."])
+    sb, d, cv = sample("TRUE2-us")
+    p = yaml.safe_load((d / "profile.yaml").read_text())
+    p["spelling"] = "en-US"
+    (d / "profile.yaml").write_text(yaml.safe_dump(p, sort_keys=False))
+    cv["experience"][1]["bullets"][1]["text"] = "Prepared charts and slides for client workshops and organised them."
+    save_cv(d, cv)
+    r = sb.cvb("build", "jordan-avery")
+    assert r.returncode == 1 and "organised → organized" in r.stdout, out(r)
+    return "22 terms, 12 US and 11 UK words pass; 9 foreign spellings are named with the right one; names keep theirs"
+
+
+@test("FALSE1", 1, "A false fact is refused even when the reviewer calls it supported: wrong start date, wrong title, swapped employers, MA for BSc, invented headline, language, skill, earlier job, number")
+def t_false1():
+    sb = Sandbox("FALSE1-lies")
+    sb.ensure_tools()
+    d, cv = netdev(sb)
+    cv["experience_earlier"] = {"src": "cv", "text": "Shop Assistant, Harlow Books (2015–2016)"}
+    cv["languages"] = {"src": "cv", "text": "Arabic (native), English (fluent)"}
+    (d / "sources" / "cv.txt").write_text(NETDEV + "Shop Assistant, Harlow Books, 2015 - 2016\nLanguages: Arabic (native), English (fluent)\nLooking for a job as Engineering Manager. Leeds 2014.\n", encoding="utf-8")
+    save_cv(d, cv)
+    r = sb.cvb("build", "netdev")
+    assert r.returncode == 0, "the true one builds: " + out(r)
+    good_cv, good = (d / "cv.yaml").read_text(encoding="utf-8"), yaml.safe_load((d / "review.yaml").read_text(encoding="utf-8"))
+    sb.autoreview = False
+    from cvlib import content, data
+
+    def job(i, **kw):
+        return lambda c: c["experience"][i]["roles"][0].update(kw)
+    lies = {
+        "a start date from another line": job(0, start="2014"),
+        "the start date of another job": job(0, start="Oct 2019"),
+        "the title they are applying for": job(0, title="Engineering Manager"),
+        "swapped employers": lambda c: (c["experience"][0].update(company="Our Lady of Lourdes Hospital"), c["experience"][1].update(company="TBC Bank")),
+        "MA for BSc": lambda c: c["education"][0].update(degree="MA Computer Science"),
+        "another year for the degree": lambda c: c["education"][0].update(end="2021"),
+        "an invented headline": lambda c: c["meta"].update(headline="Chief Technology Officer | Cloud Strategy"),
+        "an invented language": lambda c: c["languages"].update(text="Arabic (native), English (fluent), German (fluent)"),
+        "an invented tool, first in its list": lambda c: c["skills"][0].update(items="Kubernetes, C#, .NET"),
+        "an invented ordinary skill": lambda c: c["skills"][0].update(items="C#, Negotiation, .NET"),
+        "an invented earlier job": lambda c: c["experience_earlier"].update(text="Branch Manager, Harlow Books (2015–2016)"),
+        "20 from 2020": lambda c: c["experience"][1]["bullets"][0].update(text="Designed the outpatient booking screens for 20 clinics with GDPR in mind."),
+        "a percentage nobody gave": lambda c: c["experience"][0]["bullets"][2].update(text="Trained 3% new starters in the coding standards."),
+        "a longer number": lambda c: c["experience"][0]["bullets"][1].update(text="Built C# and .NET services that handle 11,250,000 payments a month and run 24/7."),
+    }
+    wrong = []
+    for what, lie in lies.items():
+        c = yaml.safe_load(good_cv)
+        before = [f["fact"] for f in content.facts(c, STYLE())]
+        lie(c)
+        after = [f["fact"] for f in content.facts(c, STYLE())]
+        # the reviewer waves it through: the old entry's quotes, with "supported", under the new text
+        doc, was = yaml.safe_load(yaml.safe_dump(good)), dict(zip(after, before))
+        doc["facts"] = [{**next(e for e in good["facts"] if e["fact"] == was[f]), "fact": f} for f in after]
+        for k, e in enumerate(c["experience"]):
+            for n, b in enumerate(e["bullets"]):
+                old = yaml.safe_load(good_cv)["experience"][k]["bullets"][n]["text"]
+                if b["text"] != old:
+                    entry = next(x for x in good["sentences"] if x["sentence"] == old.replace("*", "").replace("4 and 5", "4* and 5*"))
+                    doc["sentences"].append({**entry, "sentence": b["text"]})
+        save_cv(d, c)
+        (d / "review.yaml").write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True), encoding="utf-8")
+        r = sb.cvb("build", "netdev")
+        if r.returncode == 0 or "Traceback" in out(r):
+            wrong.append((what, out(r)[-300:]))
+    assert not wrong, wrong
+    assert data.shape_problems(yaml.safe_load(good_cv)) == []
+    return f"{len(lies)} false facts, each marked 'supported' with real but wrong quotes: all refused"
+
+
+def STYLE():
+    from cvlib import data
+    return data.style_defaults()
+
+
+@test("SKILL1", 1, "A skill they turned down never prints; a skill they described in other words prints with the quote")
+def t_skill1():
+    sb = Sandbox("SKILL1-declined")
+    sb.ensure_tools()
+    d, cv = netdev(sb)
+    p = yaml.safe_load((d / "profile.yaml").read_text(encoding="utf-8"))
+    p["excluded_keywords"] = ["Docker"]
+    (d / "profile.yaml").write_text(yaml.safe_dump(p, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    r = sb.cvb("build", "netdev")
+    assert r.returncode == 1 and "'Docker' is on the CV" in r.stdout, "a declined skill printed: " + out(r)
+    cv["skills"][0]["items"] = "C#, .NET, Mentoring"
+    save_cv(d, cv)
+    r = sb.cvb("build", "netdev")
+    assert r.returncode == 1 and "skill 'Mentoring' is not in any source" in r.stdout, out(r)
+    doc = yaml.safe_load((d / "review.yaml").read_text(encoding="utf-8"))
+    e = next(x for x in doc["facts"] if x["fact"].startswith("Development: C#, .NET, Mentoring"))
+    e.update(verdict="supported", beyond="", evidence=[{"source": "cv", "quote": "Skills: C#, .NET, PostgreSQL"},
+                                                       {"source": "cv", "quote": "I trained three new starters in our coding standards.", "for": "Mentoring"}])
+    (d / "review.yaml").write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    r = sb.cvb("build", "netdev")
+    assert r.returncode == 0, "their own words back it: " + out(r)
+    return "declined Docker refused; 'Mentoring' refused without proof, printed with the quote"
+
+
+@test("PRIV1", 1, "A confidential name never prints, however it is typed: curly apostrophe, hyphen, plural, accent, inside a link or in the file's hidden keywords")
+def t_priv1():
+    sb = Sandbox("PRIV1-names")
+    sb.ensure_tools()
+    d, cv = netdev(sb)
+    original = yaml.safe_dump(cv, allow_unicode=True)
+    p = yaml.safe_load((d / "profile.yaml").read_text(encoding="utf-8"))
+    p["confidential"], p["never_on_cv"] = ["L'Oréal", "Project Kingfisher"], ["McDonald's"]
+    (d / "profile.yaml").write_text(yaml.safe_dump(p, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    base = "Designed the *outpatient booking screens* with GDPR in mind"
+    for hidden in ("for L’Oréal", "for L'OREAL", "in Project-Kingfisher", "in Project Kingfishers", "for McDonald’s", "for McDonalds"):
+        cv = yaml.safe_load(original)
+        cv["experience"][1]["bullets"][0]["text"] = f"{base} {hidden}."
+        save_cv(d, cv)
+        (d / "wordlist.txt").write_text("Oréal\nOREAL\nKingfisher\nKingfishers\nMcDonald\nMcDonalds\n", encoding="utf-8")
+        r = sb.cvb("build", "netdev")
+        assert r.returncode == 1 and "confidential / never-on-CV terms" in r.stdout, (hidden, out(r)[-700:])
+    for k, v in (("website", "github.com/mohamed/project-kingfisher"), ("pdf_keywords", "C#, Project Kingfisher")):
+        cv = yaml.safe_load(original)
+        cv["meta"][k] = v
+        save_cv(d, cv)
+        r = sb.cvb("build", "netdev")
+        assert r.returncode == 1 and "confidential / never-on-CV terms" in r.stdout, (k, out(r)[-700:])
+    cv = yaml.safe_load(original)
+    cv["meta"]["pdf_keywords"] = "C#, .NET, Kubernetes"
+    save_cv(d, cv)
+    r = sb.cvb("build", "netdev")
+    assert r.returncode == 1 and "Hidden keywords count as cheating" in r.stdout, out(r)
+    return "6 spellings, a link and the hidden keywords all refused; a keyword that isn't on the page is refused too"
+
+
+@test("PRIV2", 1, "Text, JSON and Word copies hold only what the last passed build held, and the photo leaves without its GPS position")
+def t_priv2():
+    from PIL import Image
+    sb, d, cv = sample("PRIV2-copies")
+    for fmt in ("txt", "json", "docx"):
+        r = sb.cvb("export", "jordan-avery", "--format", fmt)
+        assert r.returncode == 0, "right after a passed build: " + out(r)
+    j = json.loads((d / "output" / "resume.json").read_text(encoding="utf-8"))
+    assert "endDate" not in j["work"][0] and None not in j["work"][0].values(), "a current job has no end date, not an empty one: " + str(j["work"][0])
+    cv["experience"][0]["bullets"][0]["text"] = "Own reporting for Project Kingfisher, 4,000 campaigns."
+    save_cv(d, cv)
+    for fmt in ("txt", "json", "docx"):
+        r = sb.cvb("export", "jordan-avery", "--format", fmt)
+        assert r.returncode == 1 and "changed since" in r.stdout, (fmt, out(r))
+    assert not [f for f in (d / "output").glob("*") if f.suffix in (".txt", ".json") and "Kingfisher" in f.read_text(encoding="utf-8")]
+    im = Image.new("RGB", (1600, 2000), "#88aacc")
+    ex = Image.Exif()
+    ex[0x010F], ex[0x0110], ex[0x0132] = "PhoneMaker", "SecretPhone 9", "2026:01:02 03:04:05"
+    ex.get_ifd(0x8825).update({1: "N", 2: (53.0, 48.0, 0.0), 3: "W", 4: (1.0, 33.0, 0.0)})
+    im.save(d / "me.jpg", exif=ex)
+    assert b"SecretPhone" in (d / "me.jpg").read_bytes()
+    from cvlib import build
+    from pathlib import Path
+    clean = build.clean_photo(d / "me.jpg", Path(str(d)) / "clean")
+    with Image.open(clean) as c:
+        assert not dict(c.getexif()) and max(c.size) <= 900 and b"SecretPhone" not in clean.read_bytes()
+    (d / "bad.jpg").write_bytes(b"not a picture")
+    sb.cvb("style", "jordan-avery", "--set", "photo=bad.jpg")
+    r = sb.cvb("build", "jordan-avery", "--dry-run")
+    assert "Traceback" not in out(r) and "can't be read" in out(r), out(r)
+    return "all three copies refused after an unchecked change; GPS, phone model and date gone; a broken picture gets a plain message"
+
+
+@test("FAM1", 1, "A family can share a computer: father and son, one home phone; and one broken profile doesn't stop the others")
+def t_fam1():
+    sb = Sandbox("FAM1-family")
+    sb.ensure_tools()
+    netdev(sb, "Hassan Ali", "hassan")
+    d, cv = netdev(sb, "Omar Hassan Ali", "omar")
+    for k, v in (("email", "omar.ali@example.com"), ("linkedin", "linkedin.com/in/omar-ali-example")):
+        cv["meta"][k] = v
+    cv["meta"].pop("website")
+    cv["summary"]["text"] = ".NET developer who builds payment services at a bank."
+    for e in cv["experience"]:
+        e["bullets"] = [{"src": "cv", "text": "Trained 3 new starters."}, {"src": "cv", "text": "Moved the pipelines to Azure DevOps."}] if e["company"] == "TBC Bank" else []
+    (d / "sources" / "cv.txt").write_text(NETDEV.replace("Mohamed Mohamed", "Omar Hassan Ali").replace("mohamed.mohamed@", "omar.ali@").replace("www.linkedin.com/in/mohamed-mohamed", "linkedin.com/in/omar-ali"), encoding="utf-8")
+    save_cv(d, cv)
+    r = sb.cvb("build", "omar")
+    assert r.returncode == 1 and "hassan's phone number" in r.stdout and "shares_with: [hassan]" in r.stdout and "hassan's name" not in r.stdout, out(r)
+    p = yaml.safe_load((d / "profile.yaml").read_text(encoding="utf-8"))
+    p["shares_with"] = ["hassan"]
+    (d / "profile.yaml").write_text(yaml.safe_dump(p, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    r = sb.cvb("build", "omar")
+    assert r.returncode == 0, "after one yes: " + out(r)
+    (sb.person("hassan") / "cv.yaml").write_text("- just\n- a list\n", encoding="utf-8")
+    r = sb.cvb("build", "omar")
+    assert r.returncode == 0 and "Traceback" not in out(r) and "can't be read, so it wasn't compared" in r.stdout, out(r)
+    return "the shared phone asks once, then builds; the father's name inside the son's is fine; a broken profile is skipped with a note"
+
+
+@test("CONTACT1", 1, "Contact details must match whole: a phone with a digit missing, a shortened LinkedIn address and a cut email are refused")
+def t_contact1():
+    sb = Sandbox("CONTACT1-whole")
+    sb.ensure_tools()
+    d, cv = netdev(sb)
+    original = yaml.safe_dump(cv, allow_unicode=True)
+    for k, v in (("phone", "07700 90061"), ("phone", "+44 7700 900619"), ("linkedin", "linkedin.com/in/mohamed"), ("email", "med.mohamed@example.com"), ("website", "github.com/mohamed")):
+        cv = yaml.safe_load(original)
+        cv["meta"][k] = v
+        save_cv(d, cv)
+        r = sb.cvb("build", "netdev")
+        assert r.returncode == 1 and f"{k} {v} not found" in r.stdout, (k, v, out(r)[-500:])
+    return "5 near-misses refused"
+
+
+@test("VER1", 12, "Tailored versions: every printed command names the version, --tidy keeps reviews another version needs, two versions for one role get two files")
+def t_ver1():
+    sb = Sandbox("VER1-versions")
+    sb.ensure_tools()
+    d, cv = netdev(sb)
+    sb.cvb("build", "netdev", check=True)
+    for v, word in (("acme", "card"), ("birch", "loan")):
+        sb.cvb("variant", "netdev", "new", v, "--role", "Backend Developer", check=True)
+        f = d / "variants" / f"{v}.yaml"
+        doc = yaml.safe_load(f.read_text(encoding="utf-8"))
+        doc["override"] = {"summary": {"src": "cv", "text": f".NET developer at a bank who builds services in C# and .NET, looking at {word} payments."}}
+        f.write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    sb.autoreview = False
+    r = sb.cvb("build", "netdev", "--variant", "acme")
+    assert r.returncode == 1 and "cvb.py review netdev --variant acme" in r.stdout, "the exact command: " + out(r)
+    r = sb.cvb("review", "netdev")
+    assert "Nothing to review" in r.stdout and "--variant acme" in r.stdout, "the main CV is done, and the others are named: " + out(r)
+    sb.autoreview = True
+    p = yaml.safe_load((d / "profile.yaml").read_text(encoding="utf-8"))
+    p["output"] = {"mode": "single", "path": str(d / "out"), "file_name": "CV.pdf"}
+    (d / "profile.yaml").write_text(yaml.safe_dump(p, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    for v in ("acme", "birch"):
+        r = sb.cvb("build", "netdev", "--variant", v)
+        assert r.returncode == 0, out(r)
+    names = sorted(f.name for f in (d / "out").glob("*.pdf"))
+    assert names == ["CV_acme.pdf", "CV_birch.pdf"], names
+    before = (d / "review.yaml").read_text(encoding="utf-8")
+    sb.cvb("review", "netdev", "--tidy", check=True)
+    after = (d / "review.yaml").read_text(encoding="utf-8")
+    assert "card payments" in after and "loan payments" in after and before.count("sentence:") == after.count("sentence:"), "a review another version uses was deleted"
+    # a date corrected in the main CV must not stay wrong in a version with its own job list
+    f = d / "variants" / "acme.yaml"
+    doc = yaml.safe_load(f.read_text(encoding="utf-8"))
+    doc["override"]["experience"] = yaml.safe_load(yaml.safe_dump(cv["experience"]))
+    doc["override"]["experience"][1]["roles"][0]["end"] = "Oct 2021"
+    f.write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    r = sb.cvb("build", "netdev", "--variant", "acme")
+    assert r.returncode == 1 and "differs from the main CV" in r.stdout and "Sep 2021" in r.stdout, out(r)
+    return "commands carry --variant; tidy keeps both versions' reviews; CV_acme.pdf and CV_birch.pdf; a version whose dates differ from the main CV is refused"
 
 
 def parallel(jobs: int, only, argv) -> int:

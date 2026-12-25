@@ -22,7 +22,8 @@ from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Emu, Pt, RGBColor
 
-from . import data, paths
+from . import data, facts, paths
+from .pdftext import BOLD
 
 INK = "1A1A1A"
 CM = 72 / 2.54
@@ -57,12 +58,15 @@ class Para:
 
 def rich(text: str, **kw) -> list[Run]:
     """'plain *bold* plain' → runs."""
-    return [Run(t, bold=i % 2 == 1, **kw) for i, t in enumerate(re.sub(r"\s+", " ", str(text)).strip().split("*")) if t]
+    parts = BOLD.split(re.sub(r"\s+", " ", str(text)).strip())                 # the bold parts are the odd ones
+    return [Run(t, bold=i % 2 == 1, **kw) for i, t in enumerate(parts) if t]
 
 
 def paragraphs(cv: dict, st: dict) -> list[Para]:
     """What the template prints, in the same order (assets/template/cv.typ)."""
-    m, size, accent = cv["meta"], float(st["text_size"]), st["accent"].lstrip("#")
+    m = dict(cv["meta"], links={k: facts.link(cv["meta"][k]) for k in ("linkedin", "website") if cv["meta"].get(k)})
+    m.update({k: facts.address(m[k]) for k in m["links"]})
+    size, accent = float(st["text_size"]), st["accent"].lstrip("#")
     muted = "4D4D4D" if accent.upper() == INK else "4A5568"          # as in the template
     titles, out = st.get("titles") or {}, []
 
@@ -79,7 +83,7 @@ def paragraphs(cv: dict, st: dict) -> list[Para]:
     out.append(Para("name", [Run(m["name"], bold=True, size=21, color=accent)]))
     out.append(Para("headline", [Run(m["headline"], bold=True, size=11.5, color=muted)]))
     contact = [(m.get("location"), None), (m.get("phone"), None), (m.get("email"), f"mailto:{m.get('email')}"),
-               (m.get("linkedin"), f"https://www.{m.get('linkedin')}"), (m.get("website"), f"https://{m.get('website')}")]
+               (m.get("linkedin"), m["links"].get("linkedin")), (m.get("website"), m["links"].get("website"))]
     runs: list[Run] = []
     for text, url in contact:
         if text:

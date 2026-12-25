@@ -128,38 +128,58 @@ def is_abbr(kw: str) -> bool:
     return 2 <= len(kw.rstrip("s")) <= 6 and all(ABBR.match(p) and sum(c.isupper() for c in p) >= 2 for p in kw.split("/"))
 
 
-def initials(words: list[str]) -> str:
-    return "".join(w[0] for w in words if w.casefold() not in SMALL and w[:1].isalpha()).upper()
+# Short forms with one usual meaning on a CV. Guessing by first letters made "accurate invoices" out of AI.
+SHORT = {k.strip(): v.strip() for k, v in (x.split("=") for x in """AI=artificial intelligence|ML=machine learning|NLP=natural language processing|LLM=large language model|RLS=row-level security
+KPI=key performance indicator|OKR=objectives and key results|ETL=extract, transform, load|SQL=structured query language|BI=business intelligence|API=application programming interface
+CI/CD=continuous integration and continuous delivery|QA=quality assurance|UX=user experience|UI=user interface|SEO=search engine optimisation|SEM=search engine marketing|PPC=pay-per-click
+CRM=customer relationship management|ERP=enterprise resource planning|HR=human resources|PR=public relations|P&L=profit and loss|M&A=mergers and acquisitions|AML=anti-money laundering
+KYC=know your customer|VAT=value added tax|IFRS=international financial reporting standards|GAAP=generally accepted accounting principles|AP=accounts payable|AR=accounts receivable
+S&OP=sales and operations planning|WMS=warehouse management system|TMS=transport management system|GDPR=general data protection regulation|HSE=health, safety and environment
+H&S=health and safety|HACCP=hazard analysis and critical control points|EHR=electronic health record|EMR=electronic medical record|ICU=intensive care unit|CBT=cognitive behavioural therapy
+SEN=special educational needs|EAL=english as an additional language|CAD=computer-aided design|BIM=building information modelling|PLC=programmable logic controller|SLA=service level agreement
+SOP=standard operating procedure|RFP=request for proposal|SME=small and medium-sized enterprises|B2B=business-to-business|B2C=business-to-consumer|ROI=return on investment
+NPS=net promoter score|CSAT=customer satisfaction|A&E=accident and emergency|CPD=continuing professional development|IoT=internet of things|OOP=object-oriented programming
+TDD=test-driven development|MFA=multi-factor authentication|SSO=single sign-on|IAM=identity and access management|FP&A=financial planning and analysis""".replace("\n", "|").split("|"))}
 
 
-def long_form(text: str, abbr: str) -> str | None:
-    """The words in `text` whose initials spell `abbr`: 'row-level security' for RLS, 'Key Performance Indicators' for KPIs."""
-    want = abbr.rstrip("s").replace("/", "").replace("&", "").upper()
-    words = re.findall(r"[A-Za-z][A-Za-z']*|&", re.sub(r"[-/]", " ", text))
-    for n in range(len(want), len(want) + 3):
-        for i in range(len(words) - n + 1):
-            chunk = words[i:i + n]
-            if chunk[0].casefold() in SMALL or chunk[-1].casefold() in SMALL:
-                continue
-            if len(chunk) > 1 and initials(chunk) == want and any(len(w) > 3 for w in chunk):
-                m = re.search(r"(?<![A-Za-z])" + r"[\s/-]+".join(map(re.escape, chunk)) + r"(?![A-Za-z])", text)
-                return m.group(0) if m else " ".join(chunk)
-    return None
+def _plain(s: str) -> str:
+    return re.sub(r"[^a-z0-9&]+", " ", re.sub(r"(?<=\w)s\b", "", s.casefold().replace("isation", "ization").replace("behavioural", "behavioral").replace("modelling", "modeling"))).strip()
 
 
-def other_form(cv_text: str, kw: str, also_texts: list[str]) -> str | None:
-    """How to write the keyword both ways, when the CV has only the other form. None when it has both, or neither."""
-    if is_abbr(kw):
-        if has(cv_text, kw):
-            return None
-        full = long_form(cv_text, kw)
-        return f"{full} ({kw})" if full else None
-    abbr = initials(re.findall(r"[A-Za-z][A-Za-z']*", re.sub(r"[-/]", " ", kw)))
-    if len(abbr) < 2 or has(cv_text, kw):
+def ad_pairs(text: str) -> dict[str, str]:
+    """Pairs the job ad itself gives: "row-level security (RLS)" and "RLS (row-level security)"."""
+    out = {}
+    for m in re.finditer(r"((?:[A-Za-z][\w'&/-]*[ ,]+){1,7})\(([A-Z][A-Za-z&/]{1,6})\)", text):
+        words = re.findall(r"[A-Za-z][\w'&-]*", m[1])
+        letters = m[2].rstrip("s").replace("/", "").replace("&", "")
+        for n in range(1, len(words) + 1):                     # the shortest run before the bracket whose first letters spell it
+            chunk = words[-n:]
+            first = "".join(p[0] for w in chunk for p in re.split(r"[-/]", w) if p and p.casefold() not in SMALL).upper()
+            if first == letters.upper():
+                out[m[2].rstrip("s")] = " ".join(chunk)
+                break
+    for m in re.finditer(r"\b([A-Z][A-Za-z&/]{1,6})\s*\(([a-z][\w' &/-]{6,60})\)", text):
+        out[m[1].rstrip("s")] = m[2]
+    return out
+
+
+def other_form(cv_text: str, kw: str, pairs: dict[str, str]) -> str | None:
+    """How to write the keyword both ways, when the CV has only the other form. None when it has both, or neither, or the pair isn't certain."""
+    known = {**{k.upper(): v for k, v in SHORT.items()}, **{k.upper(): v for k, v in pairs.items()}}
+    if has(cv_text, kw):
         return None
-    for a in (abbr, abbr + "s"):
-        if re.search(r"(?<![A-Za-z])" + re.escape(a) + r"(?![A-Za-z])", cv_text):
-            return f"{kw} ({a})"
+    if is_abbr(kw):
+        full = known.get(kw.rstrip("s").upper())
+        if not full:
+            return None
+        body = r"[\s,/-]+".join(re.escape(w) + "s?" for w in re.findall(r"[A-Za-z]+", full))
+        m = re.search(r"(?<![A-Za-z])" + body + r"(?![A-Za-z])", re.sub(r"\s+", " ", cv_text), re.I)
+        return f"{m.group(0)} ({kw})" if m else None
+    for short, full in known.items():
+        if _plain(full) == _plain(kw):
+            for a in (short, short + "s"):
+                if m := re.search(r"(?<![A-Za-z])" + re.escape(a) + r"(?![A-Za-z])", cv_text, re.I if len(a) > 3 else 0):
+                    return f"{kw} ({m.group(0)})"
     return None
 
 
@@ -186,6 +206,7 @@ def match(person: str, kw_file: str, variant: str | None) -> int:
     excluded = {k.casefold() for k in P.profile.get("excluded_keywords") or []}
     rows = {"in CV": [], "in CV, different wording": [], "in CV, other form (write both once)": [], "supported, not in CV": [],
             "supported, different wording (read the passage)": [], "gap": [], "excluded by person": []}
+    pairs = ad_pairs(f.read_text(encoding="utf-8", errors="ignore"))
     cv_st, src_st = stems(cv_text), stems(src_text)
     for kw in keywords:
         kw = str(kw)
@@ -193,7 +214,7 @@ def match(person: str, kw_file: str, variant: str | None) -> int:
             rows["excluded by person"].append(kw)
         elif has(cv_text, kw):
             rows["in CV"].append(kw)
-        elif (both := other_form(cv_text, kw, [])):
+        elif (both := other_form(cv_text, kw, pairs)):
             rows["in CV, other form (write both once)"].append(f"{kw} → write \"{both}\" once")
         elif near(cv_st, kw) or any(has(cv_text, a) for a in also.get(kw.casefold(), [])):
             rows["in CV, different wording"].append(kw)
