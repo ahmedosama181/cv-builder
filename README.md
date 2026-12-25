@@ -38,6 +38,7 @@ Prefer plugins? Type this in Claude Code instead (use one way, not both):
 ```text
 /plugin install cv-builder --marketplace ahmedosama181/cv-builder
 ```
+It comes straight from this GitHub page. It isn't in Claude's own plugin marketplace, so searching there won't find it. As a plugin, its command is `/cv-builder:cv-builder`.
 Claude doesn't update plugins from other makers by itself. To switch that on: `/plugin` → **Marketplaces** → cv-builder → turn on auto-update.
 
 <details>

@@ -3,7 +3,7 @@
 Versions follow [Semantic Versioning](https://semver.org): the last number is a fix, the middle one a new feature, the
 first one a change that needs action from you. The current version is in the `VERSION` file.
 
-## 1.5.0 (unreleased)
+## 1.5.0 (2026-12-25)
 A full review of the skill found that its checks refused some true CVs and let some false facts through. This version fixes both. **After updating, each CV needs its jobs, degrees,
 headline, skills and languages judged once** (Claude does it at the next build).
 

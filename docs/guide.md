@@ -127,6 +127,7 @@ The skill is free and open source. It uses your own Claude plan, and building a 
 ## Troubleshooting
 | Problem | Try |
 |---|---|
+| `/cv-builder` isn't found, and you installed the plugin | Type `/cv-builder:cv-builder`, or just ask for a CV. It isn't in Claude's own marketplace: it is installed from this GitHub page |
 | `/cv-builder` isn't found | Check that `~/.claude/skills/cv-builder/SKILL.md` exists (not one folder deeper), then start a new session |
 | "Python is missing or too old" | Install Python from [python.org](https://www.python.org/downloads/), then quit and reopen Claude |
 | Setup fails | It names the package that stopped it and a one-line fix. Nothing half-installed is kept, so you can just try again |

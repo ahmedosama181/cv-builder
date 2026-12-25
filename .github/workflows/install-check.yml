@@ -40,3 +40,11 @@ jobs:
           python "$HOME/.claude/skills/cv-builder/scripts/cvb.py" doctor
           if ($LASTEXITCODE -ne 3) { exit 1 }
           exit 0
+      - name: As a plugin, with the command from the README
+        if: runner.os == 'Linux'
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude $(grep -m1 '^/plugin install ' README.md | tr -d '/')
+          claude plugin list | tee plugins.txt
+          grep -q "cv-builder@cv-builder" plugins.txt
+          grep -q "Version: $(cat VERSION)" plugins.txt
