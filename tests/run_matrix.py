@@ -1884,6 +1884,10 @@ def t_promo1():
     order = [new, job["company"], *mine, old, job["company"], theirs, cv["experience"][1]["roles"][0]["title"]]
     sb.cvb("export", "jordan-avery", "--format", "docx", check=True)
     word = "\n".join(p.text for p in Document(str(next((d / "output").glob("*.docx")))).paragraphs)
+    assert f"{job['company']}\t|\t" in word and f"{new}\t|\t" in word, "Word: title and date, or employer and city, are not separate pieces"
+    word = word.replace("\t|\t", " ")
+    raw = extract_text(str(pdf))                                             # the date and the city stay on the line of their title and employer
+    assert f"{new} {job['roles'][0]['start']}" in plain(raw) and f"{job['company']} {job['location']}" in plain(raw), raw[:900]
     for name, text in (("pdfminer", extract_text(str(pdf))), ("pdfium", "\n".join(p.get_textpage().get_text_bounded() for p in pdfium.PdfDocument(str(pdf)))), ("Word", word)):
         t, pos = plain(text), 0
         pos = t.index("EXPERIENCE")

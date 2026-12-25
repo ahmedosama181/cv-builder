@@ -49,6 +49,7 @@ class Run:
 class Para:
     def __init__(self, kind: str, runs: list[Run], right: list[Run] | None = None, **kw):
         self.kind, self.runs, self.right = kind, runs, right or []
+        self.right_x: float | None = None            # where `right` starts on the same line; None: it starts a new line
         self.keep = kw.get("keep", False)            # stay on the page with the next paragraph
         self.lines: list[tuple[int, float, float]] = []    # (page, baseline, x) of each printed line
         self.rule = None
@@ -203,8 +204,9 @@ def measure(pdf: Path, paras: list[Para]) -> dict:
                 elif SAME.get(t, t) != SAME.get(ch, ch):
                     raise WordError(f"the PDF has {t!r} where the CV has {ch!r} (near {r.text[:50]!r})")
                 if not p.lines or (page, round(base, 1)) != (p.lines[-1][0], round(p.lines[-1][1], 1)):
-                    if r not in p.right:
-                        p.lines.append((page, base, x0))
+                    p.lines.append((page, base, x0))
+                elif p.right and r is p.right[0] and p.right_x is None and not fixed:
+                    p.right_x = x0
                 printed.append((r, len(fixed), x0, x1, len(p.lines)))
                 fixed.append(t)                           # the printed character: curly quotes as in the PDF
                 i, k = i + 1, k + 1
@@ -298,7 +300,6 @@ def write(cv: dict, st: dict, pdf: Path, dest: Path, photo: Path | None = None) 
     s.left_margin = s.right_margin = Emu(round(MX * 12700))
     s.top_margin, s.bottom_margin = Emu(round(TOP * 12700)), Emu(round((1.4 * CM - 4) * 12700))
     s.header_distance = s.footer_distance = Emu(round(0.5 * CM * 12700))
-    width = geo["size"][0] - 2 * MX
     _styles(doc, font, size, st)
     num = _bullet_list(doc, font)
 
@@ -332,8 +333,12 @@ def write(cv: dict, st: dict, pdf: Path, dest: Path, photo: Path | None = None) 
         for r in p.runs:
             _run(par, r, font)
         if p.right:
-            f.tab_stops.add_tab_stop(Pt(_twips(width) / 20), WD_TAB_ALIGNMENT.RIGHT)
-            par.add_run("\t")
+            if p.right_x is None:
+                par.add_run().add_break()
+            else:                                        # tabs around the bar, so title and date stay two separate pieces for readers
+                f.tab_stops.add_tab_stop(Pt(_twips(p.right_x - 0.4 * p.right[0].size - MX) / 20), WD_TAB_ALIGNMENT.CENTER)
+                f.tab_stops.add_tab_stop(Pt(_twips(p.right_x - MX) / 20), WD_TAB_ALIGNMENT.LEFT)
+                _run(par, Run("\t|\t", size=p.right[0].size, color=p.right[0].color), font)
             for r in p.right:
                 _run(par, r, font)
         last_page, last, _ = p.lines[-1]
@@ -527,6 +532,7 @@ def _embed_fonts(doc, font: str, used: set[tuple[bool, bool]]) -> None:
 def plain_text(path: Path) -> str:
     """The Word file's text, paragraph by paragraph, as a parser reads it (links included)."""
     doc = Document(io.BytesIO(Path(path).read_bytes()))
-    return "\n".join("".join(t.text or "" if t.tag == qn("w:t") else "-" if t.tag == qn("w:noBreakHyphen") else " " for t in
+    return "\n".join("".join(t.text or "" if t.tag == qn("w:t") else {qn("w:noBreakHyphen"): "-", qn("w:tab"): "\t"}.get(t.tag, " ") for t in
                              p._p.iter(qn("w:t"), qn("w:tab"), qn("w:br"), qn("w:noBreakHyphen")) if t.getparent().tag != qn("w:tabs"))
+                     .replace("\t|\t", " ").replace("\t", " ")              # the bar between title and date is drawn in the PDF, not text
                      for p in doc.paragraphs)

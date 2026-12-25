@@ -84,15 +84,22 @@
 #md(cv.summary.text)
 ]
 
-// A place stands at the right edge, never joined to the employer or school: parsers take joined text as one name.
-#let at-place(name, place) = [#text(fill: muted, name)#if place != "" [ #h(1fr) #text(fill: muted, place)]]
+// A date follows its title, and a place follows its employer or school, on the same line. At the right edge some PDF readers move them
+// to another job or section. The bar is drawn, not typed: with a typed " | " OpenResume reads title and date, or employer and city, as one name.
+// When both don't fit on one line, the second part starts a new line, without a bar.
+#let bar = [#h(0.4em)#box(width: 0pt, height: 0pt, place(dy: -0.72em, line(angle: 90deg, length: 0.88em, stroke: 0.6pt + muted)))#h(0.4em)]
+#let beside(name, more) = if more == none { name } else {
+  let one-line = [#name#bar#box(more)]
+  context if measure(one-line).width <= page.width - 3.4cm { one-line } else [#name \ #more]
+}
+#let at-place(name, place) = text(fill: muted, beside(name, if place != "" { place }))
 #let place(e) = (e.at("location", default: none), e.at("mode", default: none)).filter(x => x != none).join(" | ", default: "")
 
 // One entry per job title, each with its own dates, employer and bullets. A promotion is two entries, because parsers
 // expect one title, one employer and one date range per job. `cvb.py` splits the titles before the CV gets here (data.entries).
 #let job-block(i, e, bullets) = block(breakable: false, above: if i == 0 { 0em } else { sp.job }, below: 0.4em)[
   #block(sticky: true, below: sp.meta)[
-    #text(weight: "bold", size: 10.6pt, e.title) #h(1fr) #text(weight: "bold", fill: muted, dates(e)) \
+    #beside(text(weight: "bold", size: 10.6pt, e.title), text(weight: "bold", fill: muted, dates(e))) \
     #at-place(e.company, place(e))
     #if e.at("note", default: none) != none [ \ #text(style: "italic", fill: muted, e.note)]
   ]
@@ -128,7 +135,7 @@
   == #title("projects", "Projects")
   #for p in cv.projects {
     block(above: 0.8em, below: 0.4em)[
-      #text(weight: "bold", p.name) #h(1fr) #text(fill: muted, p.at("date", default: "")) \
+      #beside(text(weight: "bold", p.name), if p.at("date", default: "") != "" { text(fill: muted, p.date) }) \
       #for b in p.at("bullets", default: ()) [- #md(b.text)
       ]
     ]
@@ -149,7 +156,8 @@
     #set par(leading: 0.7em)
     #let start = ed.at("start", default: none)
     #let end = ed.at("end", default: "")
-    #text(weight: "bold", ed.degree) #h(1fr) #text(weight: "bold", fill: muted, if start == none or start == "" { end } else { start + " – " + end }) \
+    #let when = if start == none or start == "" { end } else { start + " – " + end }
+    #beside(text(weight: "bold", ed.degree), if when != "" { text(weight: "bold", fill: muted, when) }) \
     #at-place(ed.school, place(ed)) \
     #ed.at("details", default: "")
     #for b in ed.at("bullets", default: ()) [- #md(b.text)

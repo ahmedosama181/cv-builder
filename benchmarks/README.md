@@ -140,8 +140,10 @@ its PDF reading is swapped for a Node version. `benchmarks/ats/score.py` builds 
 ([ats-openresume-1.3.0.json](results/ats-openresume-1.3.0.json)). How to run it is at the top of that file.
 
 **It changed the layout.** A promotion used to print as two titles over one employer line and one list of bullets. OpenResume took a title for the employer and lost the
-real one, and it read the employer and city as one field ("Larkmoor Logistics Ltd | Nottingham"). Now each title is its own entry, the city stands at the right
-edge, and the gap between jobs is slightly larger, because this parser finds a new job by the gap.
+real one, and it read the employer and city as one field ("Larkmoor Logistics Ltd | Nottingham"). Now each title is its own entry, and the gap between jobs is
+slightly larger, because this parser finds a new job by the gap. Dates and cities first stood at the right edge, where pdfminer moved some of them to another
+job or section. They now follow the title and the employer, with a bar that is drawn, not typed: with a typed " | " OpenResume read 0 of 14 titles, employers
+and dates; with the drawn bar the scores are the ones below.
 
 | CV | Titles printed | Employer | Title | Dates | Own bullets | School | Name | Email | Phone | Place |
 |---|---|---|---|---|---|---|---|---|---|---|
