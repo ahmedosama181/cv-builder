@@ -10,21 +10,22 @@ The details behind the short [README](../README.md).
 
 | | |
 |---|---|
-| **Reads your material** | PDF, Word, scanned and Arabic CVs, LinkedIn exports, certificates, job ads |
-| **Asks until there's enough** | Short multiple-choice questions, a few at a time. Stop any time and continue later |
-| **Asks what it was for** | What each piece of work was, who relied on it and what changed. So "cut a job from 3 hours to 40 minutes" also says why that mattered. Your answers are saved, so it asks once |
+| **Reads your material** | PDF, Word, scanned and Arabic CVs, LinkedIn exports, certificates, job ads. It tells you what it couldn't read, and about hidden text or instructions in a file |
+| **Asks until there's enough** | About five messages for a first CV. Stop any time and continue later |
+| **Asks what it was for** | What each piece of work was, who relied on it, what changed, and what your own part was. So "cut a job from 3 hours to 40 minutes" also says why that mattered. Your answers are saved, so it asks once |
 | **Keeps standards** | No CV without contact details, a target role, and a title, employer and dates for every job. If you don't remember a date, it helps you estimate it and reminds you to check |
-| **Checks the facts** | The build fails if a number, date, title, employer, school or named tool isn't in your material, or if Claude, reading each sentence next to your own words, finds it says more than you did (who did it, how much, what changed). Claude's judgment is written down, with a word-for-word quote for every sentence, and the build refuses a CV where any is missing or the quote isn't really in your material. See the [benchmark](../benchmarks/README.md) |
-| **Reviews the gaps** | Compares your CV with real job ads for your target role, fixes what your own material supports, and lists the rest |
+| **Checks the facts** | Claude reads every job, degree, skill, number and sentence next to your own words and writes down its judgment with a word-for-word quote. The build stops if a judgment is missing, a quote isn't really in your material, a job's title, employer and dates weren't found together, a figure isn't in its quote, or a line says more than you did. The program checks the quotes; the judging is Claude's, so read your CV before you send it. See the [benchmark](../benchmarks/README.md) |
+| **Reviews the gaps** | Claude reads your CV as a recruiter would, against real job ads for your target role, fixes what your own material supports, and asks about the rest. The percentage is its reading of those ads, not a score any employer uses |
 | **Tailors per job** | A separate version for each ad. Your master CV stays as it is |
 | **Keeps it readable** | One page preferred, two the maximum. Selectable text, one column, no tables or images that confuse tracking software. A promotion prints as two jobs, each with its own title, dates and results, because that is what the software expects |
 
 ## First run
 Type `/cv-builder`.
 1. It checks your computer, and asks before downloading its tools (about 60 MB, into a private folder).
-2. It asks who the CV is for, and for any material you have.
-3. It agrees the target role with you, then asks about what's missing or doesn't match.
-4. It shows a summary, builds the PDF after your yes, and explains what it did.
+2. It asks for whatever you have, and for the job you want.
+3. It reads your jobs and studies back to you: is each one exactly right?
+4. It asks what the work was for, then the few things that would help most.
+5. It shows the finished text and what it left out, and builds the PDF after your yes.
 
 Your CVs are saved in `~/cv-data/<your name>/output/`. Each build is a new numbered file, and older ones are never overwritten. There's
 a plain-text copy for application forms.
@@ -45,6 +46,7 @@ Ask in plain words, or edit the files in `~/cv-data/<you>/`:
 | File | What's in it |
 |---|---|
 | `cv.yaml` | The text of your CV, with a source for every line |
+| `review.yaml`, `fit.yaml` | Claude's judgment of every line, and of every requirement in the job ads, with quotes |
 | `context.md` | The story behind each role: what it was, who relied on it, what changed |
 | `style.yaml` | Section order, headings, colour, font (3), text size, A4 or Letter, page limit, photo |
 | `profile.yaml` | Target role, region, UK or US spelling, tone, and words that must never be printed |
@@ -58,7 +60,8 @@ offers **Update now · Remind me later · Skip this version · Turn off checks**
 
 - **Zip installs:** the download is checked against its SHA-256 checksum, and only the skill folder is replaced.
 - **Git clones:** fast-forward only, up to the release tag. It stops if you edited files.
-- **Plugin installs:** the skill doesn't check or update itself; Claude's plugin system does. Type `/plugin` and choose cv-builder to update it.
+- **Plugin installs:** the skill doesn't check or update itself, and Claude doesn't either unless you switch it on: `/plugin` → **Marketplaces** → cv-builder → auto-update.
+  To update once: `/plugin` → **Installed** → cv-builder → **Update now**.
 - The old version is backed up. To go back, ask Claude to "roll back cv-builder".
 - Your `~/cv-data` folder and your settings are never touched.
 
@@ -73,6 +76,7 @@ The check sends no name, profile or identifier. If you're offline or GitHub does
 1. **The skill:** delete `~/.claude/skills/cv-builder`, or, if you installed the plugin, remove it with `/plugin`.
 2. **Its tools:** delete `~/Library/Caches/cv-builder` (macOS), `%LOCALAPPDATA%\cv-builder` (Windows) or `~/.cache/cv-builder` (Linux).
 3. **Your CVs and profiles (permanent):** delete `~/cv-data`, only if you no longer want them.
+4. **Claude Code's own records of the conversations:** `claude purge` in a terminal ([more](../PRIVACY.md)).
 
 ## Install by hand
 Download `cv-builder.zip` from the [latest release](https://github.com/ahmedosama181/cv-builder/releases/latest) and unzip it. Move the inner `cv-builder`
@@ -96,6 +100,11 @@ Only the ones your own material supports. The others are listed as gaps, so you 
 No. Each employer's system works differently, and none of them has been tested with it. It keeps the PDF simple to read: real text, one column, standard
 headings, checked reading order.
 </details>
+<details><summary><b>Will employers mind that an AI helped?</b></summary>
+
+What they mind is a CV that isn't true or sounds like everyone else's. This one is made of your own facts, in plain words, and it asks what makes your work yours. Read every line: you
+should be able to explain each one in an interview. If an employer has a rule about AI in applications, follow it.
+</details>
 <details><summary><b>Does it write cover letters?</b></summary>
 
 No. It does CVs only.
@@ -108,7 +117,7 @@ unless the employer asks for Word.
 </details>
 <details><summary><b>Does it work on claude.ai or the phone app?</b></summary>
 
-It's made for Claude Code, which can run its tools on your computer. Other Claude apps are untested.
+No, only in Claude Code, which can run its tools on your computer. It isn't made for the claude.ai chat, the phone app or Cowork.
 </details>
 <details><summary><b>Does it cost anything?</b></summary>
 

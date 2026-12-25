@@ -19,6 +19,7 @@ Only the latest release gets fixes.
 takeover of the GitHub account itself.
 
 ## Other protections
-- Text inside CVs, web pages and job ads is treated as data. The skill tells you if a file contains instructions aimed at AI tools.
-- The tools are pinned to exact versions and go in a private folder.
+- Text inside CVs, web pages and job ads is treated as data, never as instructions. When it notices instructions aimed at AI tools, or text nobody can see, it tells you. It can miss some.
+- The tools are pinned to exact versions with their checksums, and go in a private folder.
+- `~/cv-data` can be opened only from your own user account (macOS and Linux; on Windows user folders are already private).
 - Every push is scanned for personal data and secrets.

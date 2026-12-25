@@ -11,7 +11,8 @@ import yaml
 
 from . import context, data, evidence, paths
 
-STAGES = ["materials", "reading", "target", "research", "questions", "style", "confirm", "build", "done"]
+STAGES = ["materials", "reading", "research", "facts", "story", "questions", "confirm", "build", "done"]
+OLD_STAGES = {"target": "research", "style": "questions"}                   # before 1.5
 
 
 def show_decisions(prof: dict, indent: str = "") -> None:
@@ -116,6 +117,7 @@ def onboard(person: str, stage: str | None, note: str | None, done: bool) -> int
         return 2
     ob = data.load_yaml(f, {}) or {}
     if stage:
+        stage = OLD_STAGES.get(stage, stage)
         if stage not in STAGES:
             print(f"✗ stage must be one of {STAGES}")
             return 2

@@ -221,12 +221,35 @@ def skill_quotes(P: data.Person, piece) -> set[str]:
             and x.get("source") in cited and len(squash(x.get("quote")).split()) >= 3 and squash(x.get("quote")) in pool.get(x["source"], "")}
 
 
+def _only_title(P: data.Person):
+    """{sentence: the one title its employer had in the last build}, read when first needed. After a promotion, an old bullet that stays under its old title was
+    already judged for that title."""
+    memo: dict[str, str] = {}
+    done = []
+
+    def get() -> dict[str, str]:
+        if not done:
+            done.append(True)
+            from . import build
+            last = build.last_build(P)
+            old = data.load_yaml(last[1], {}) if last and last[1].is_file() else {}
+            for sec in ("experience", "volunteering"):
+                for e in (old or {}).get(sec) or []:
+                    if len(data.roles(e)) == 1:
+                        for b in e.get("bullets") or []:
+                            for u in support.SENTENCE.split(norm(str(b.get("text") or ""))):
+                                memo[squash(u)] = str(data.roles(e)[0].get("title"))
+        return memo
+    return get
+
+
 def verify(P: data.Person) -> dict:
     """Judge nothing: check that the agent's judgment is complete, consistent and anchored in the sources."""
     doc = load(P)
     entries, done = _entries(doc, "sentences", "sentence"), _entries(doc, "facts", "fact")
     pool = _pool(P)
     rows, frows = sentences(P), fact_rows(P)
+    before = _only_title(P)
     res = {"rows": rows, "facts": frows, "missing": [], "missing_facts": [], "problems": [], "refused": [], "ok": 0, "facts_ok": 0,
            "by": doc.get("reviewed_by"), "same": 0, "orphans": 0, "disagree": []}
     if doc and doc.get("reviewed_by") not in BY:
@@ -266,7 +289,7 @@ def verify(P: data.Person) -> dict:
         if bad := [f"`{k}` must be one of {list(allowed)}" for k, allowed in RUBRIC.items() if e.get(k) not in allowed]:
             res["problems"].append(f"review incomplete {label}: " + "; ".join(bad))
             continue
-        if r["role"] and not data.same_title(e.get("role"), r["role"]):
+        if r["role"] and not data.same_title(e.get("role") or before().get(squash(s)), r["role"]):
             res["problems"].append(f"review is for another job title {label}: it was judged for `role: {e.get('role') or 'none'}`, but the CV prints it under "
                                    f"{r['role']}. Judge it again for that title and set its `role`")
             continue

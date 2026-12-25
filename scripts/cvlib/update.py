@@ -41,9 +41,9 @@ KEEP_BACKUPS = 3
 HOSTS = ("github.com", "api.github.com", "raw.githubusercontent.com", "objects.githubusercontent.com",
          "release-assets.githubusercontent.com", "codeload.github.com")
 VERSION_RE = re.compile(r"v?(\d{1,4})\.(\d{1,4})\.(\d{1,4})")
-PLUGIN_NOTE = ("PLUGIN: this copy was installed as a Claude plugin, so Claude updates it, not this tool. "
-               "Nothing was checked or changed.\n  To update: type /plugin, open the installed plugins, choose cv-builder "
-               "and update it.")
+PLUGIN_NOTE = ("PLUGIN: this copy was installed as a Claude plugin, so Claude's plugin system updates it, not this tool. "
+               "Nothing was checked or changed.\n  To update now: type /plugin, open Installed, choose cv-builder, Update now.\n"
+               "  Automatic updates are off for plugins from other makers. To turn them on: /plugin, Marketplaces, cv-builder, auto-update.")
 OFF = {"0", "off", "false", "no", "never"}
 
 

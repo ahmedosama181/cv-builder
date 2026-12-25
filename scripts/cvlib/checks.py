@@ -52,22 +52,6 @@ WEAK_PHRASES = [
 ]
 
 
-VERB_BASES = """lead build design deliver develop create launch manage own drive cut reduce increase grow improve automate
-analyse analyze implement introduce negotiate mentor coach train teach win secure save streamline standardise standardize
-partner present run organise organize coordinate produce write publish research model support resolve handle serve
-translate prepare plan establish scale migrate optimise optimize ship engineer architect audit assess advise close sell
-recruit hire contribute collaborate facilitate conduct achieve generate expand transform redesign rebuild monitor maintain
-operate oversee direct supervise treat care administer assist prioritise prioritize restructure acquire collect clean
-engage restructure deploy test review define shape set start found co-found pioneer spearhead champion influence
-convert lower raise boost accelerate consolidate centralise centralize integrate map identify forecast budget source
-procure schedule allocate cook wash feed drive accompany remind restock stock fix repair sew paint plant pack sort answer greet welcome help support evaluate validate verify document report track measure quantify inspect examine diagnose
-nurse counsel guide tutor lecture edit curate design illustrate photograph film compose perform record
-deputise deputize cover chair take step act audit""".split()
-IRREGULAR = {"led", "built", "ran", "won", "taught", "wrote", "drove", "grew", "cut", "sold", "made", "set", "began",
-             "oversaw", "brought", "bought", "held", "kept", "met", "spoke", "took", "gave", "chose", "rebuilt",
-             "co-led", "co-founded", "founded", "shipped", "took", "stood", "sat"}
-
-
 def has_number(text: str) -> bool:
     """A real figure: years and digits inside product or grade names (S/4HANA, GA4, B2, Analytics 4) don't count."""
     t = re.sub(r"(?<!\d)(?:19|20)\d\d(?!\d)", "", text.replace("*", ""))
@@ -76,15 +60,7 @@ def has_number(text: str) -> bool:
     return re.search(r"\d", t) is not None
 
 
-def strong_opening(first: str) -> bool:
-    w = first.casefold().strip("*.,;:")
-    if w in IRREGULAR:
-        return True
-    for b in VERB_BASES:
-        stem = b[:-1] if b.endswith("e") else b
-        if w in (b, b + "s", b + "es", b + "d", b + "ed", stem + "ed", stem + "ing", b[:-1] + "ied", b + b[-1] + "ed"):
-            return True
-    return False
+DUTY = ("responsible for", "duties include", "tasked with", "helped with", "worked on", "involved in", "assisted with", "participated in")
 
 
 class Result:
@@ -547,7 +523,6 @@ def _writing(c: Check) -> None:
     if weak:
         R.warn(f"weak or overused phrases: {weak} (prefer concrete verbs and results)")
     with_num = sum(1 for b in bullets if has_number(b))
-    strong = sum(1 for b in bullets if norm(b) and strong_opening(norm(b).split(" ")[0]))
     if long_b := [norm(b) for b in bullets if len(norm(b)) > 230]:
         R.warn(f"{len(long_b)} bullet(s) longer than 2 lines; split or trim: " + " | ".join(f"\"{b[:50]}…\"" for b in long_b[:4]))
     limit = int(c.st.get("page_limit") or 2)
@@ -555,7 +530,7 @@ def _writing(c: Check) -> None:
         "pages": f"{c.info['pages']}/{limit}",
         "bullets": len(bullets),
         "bullets_with_a_number": f"{with_num}/{len(bullets)}",
-        "bullets_with_a_strong_opening": f"{strong}/{len(bullets)}",
+        "bullets_that_open_like_a_duty": sum(1 for b in bullets if norm(b).casefold().startswith(DUTY)),
         "weak_phrases": len(weak),
     }
 

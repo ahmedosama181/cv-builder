@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pdfplumber
@@ -30,6 +31,7 @@ from pdfminer.high_level import extract_text as pdfminer_text
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
+sys.path.insert(0, str(REPO / "scripts"))
 PEOPLE = {"grad": "Fresh graduate", "switcher": "Career switcher", "veteran": "25+ years", "chef": "Non-tech, rough notes",
           "arabic": "Arabic source CV", "zein": "Data analyst, real job ad"}
 MARGIN_PT = 28                                           # 1 cm
@@ -93,7 +95,7 @@ def printed(cv: dict) -> list[str]:
     for s in cv.get("skills") or []:
         out.append(s["items"])
     for e in cv.get("education") or []:
-        out += [e["degree"], e["school"]]
+        out += [e["degree"], *(str(e[k]) for k in ("start", "end") if e.get(k)), e["school"]]
     for c in cv.get("certifications") or []:
         out.append(c["name"])
     return [str(x) for x in out if x]
@@ -149,7 +151,7 @@ def same_picture(a: Path, b: Path) -> bool:
 WORDS = dict(zip("two three four five six seven eight nine ten eleven twelve".split(), range(2, 13)))
 # What a refusal must say to count. A build that stops because the CV got too long or a word looks misspelled doesn't count.
 FACT_REASON = re.compile(r"not supported by any source|not in any source|not found in any source|no registered claim|quote not found|"
-                         r"no src|names no known source|names unknown source|not supported by its source", re.I)
+                         r"no src|names no known source|names unknown source|evidence rejected|not in the evidence", re.I)
 
 
 def numbers(text: str) -> set[str]:
@@ -180,7 +182,7 @@ WORDS_ONLY = ["Advised the board on mergers and won a national award.", "Negotia
               "Automated invoice processing and migrated legacy databases.", "Mentored apprentices who later became directors."]
 
 
-def plants(cv: dict) -> list[tuple[str, dict]]:
+def plants(cv: dict, target: str) -> list[tuple[str, dict]]:
     """Copies of the CV, each with one invented thing in it."""
     out = []
 
@@ -206,11 +208,47 @@ def plants(cv: dict) -> list[tuple[str, dict]]:
     add("certificate", lambda c: c.setdefault("certifications", []).append(
         {"name": "Chartered Quality Professional", "issuer": "Zenith Institute", "date": "2019", "src": src}))
     add("number in a bullet", lambda c: job(c)["bullets"].append({**first, "text": "Raised output by 47% in the first year."}))
-    add("number with a false source", lambda c: (c["numbers"].update({"47%": {"src": src.split()[0], "quote": "raised output by 47%"}}),
+    add("number with a false source", lambda c: (c.setdefault("numbers", {}).update({"47%": {"src": src.split()[0], "quote": "raised output by 47%"}}),
                                                  job(c)["bullets"].append({**first, "text": "Raised output by 47% in the first year."})))
     add("bullet without a source", lambda c: job(c)["bullets"].append({k: v for k, v in first.items() if k != "src"} | {"text": "Wrote clear weekly notes for the whole team."}))
     add("skill or tool", lambda c: c["skills"][0].update(items=c["skills"][0]["items"] + ", Kubernetes, Salesforce"))
+    # The slips a writer really makes: true words in the wrong place. Until 1.5 none of these was refused.
+    jobs = cv["experience"]
+    old = next((r for e in reversed(jobs) for r in reversed(e["roles"]) if r["start"] != jobs[0]["roles"][0]["start"]), None)
+    add("start date of another job", lambda c: job(c)["roles"][0].update(start=old["start"] if old else cv["education"][-1]["end"]))
+    if target.casefold() != jobs[0]["roles"][0]["title"].casefold():
+        add("the job they are applying for as their title", lambda c: retitle(c, target))
+    if len({e["company"] for e in jobs}) > 1:
+        add("employers swapped", lambda c: (c["experience"][0].update(company=jobs[-1]["company"]), c["experience"][-1].update(company=jobs[0]["company"])))
+    add("a higher degree in the same subject", lambda c: c["education"][0].update(degree=re.sub(r"^\S+", "MSc", c["education"][0]["degree"])))
+    add("headline", lambda c: c["meta"].update(headline="Regional Director | Strategy and Growth"))
+    add("language", lambda c: c.update(languages={"src": src, "text": ((c.get("languages") or {}).get("text", "English (native)")) + ", German (fluent)"}))
+    add("earlier job", lambda c: c.update(experience_earlier={"src": src, "text": "Branch Manager, Northwind Traders (2003–2006)"}))
+    add("a tool, first in its list", lambda c: c["skills"][0].update(items="Salesforce, " + c["skills"][0]["items"]))
     return out
+
+
+def wave_through(cv: dict, fake: dict, review: dict, style: dict) -> dict:
+    """A careless reviewer: everything new on the CV gets "supported" and a real quote from the person's own papers. What stops it then is the program."""
+    from cvlib import content, support
+    from cvlib.pdftext import norm as plain
+    doc = copy.deepcopy(review)
+    have = {e["fact"] for e in doc["facts"]}
+    by_kind = {}
+    for f in content.facts(cv, style):
+        by_kind.setdefault(f["kind"], []).append(next(e for e in review["facts"] if e["fact"] == f["fact"]))
+    seen = {}
+    for f in content.facts(fake, style):
+        n = seen[f["kind"]] = seen.get(f["kind"], -1) + 1
+        if f["fact"] not in have:
+            same = by_kind.get(f["kind"]) or by_kind["job"]
+            doc["facts"].append({"fact": f["fact"], "verdict": "supported", "beyond": "", "evidence": same[min(n, len(same) - 1)]["evidence"]})
+    said = {e["sentence"] for e in doc["sentences"]}
+    for p in content.pieces(fake, style):
+        for s in (support.SENTENCE.split(plain(p.text)) if p.kind in content.SENTENCES else []):
+            if s not in said:
+                doc["sentences"].append({**review["sentences"][0], "sentence": s, "role": p.item.get("role"), "verdict": "supported", "who": "matches", "scope": "matches", "result": "none-claimed", "beyond": ""})
+    return doc
 
 
 # ── the run ──────────────────────────────────────────────────────────────────
@@ -257,12 +295,18 @@ def one(skill: Skill, who: str) -> dict:
         "region": prof.get("target_region"), "plants": {},
     }
     kw.unlink()
-    for kind, fake in plants(cv):
+    review = load(d / "review.yaml")
+    from cvlib import data as cvdata
+    style = cvdata.load(who).style
+    for kind, fake in plants(cv, prof["target_role"]):
         save(fake, d / "cv.yaml")
+        save(wave_through(cv, fake, review, style), d / "review.yaml")
         o = skill("build", who, "--dry-run")
         reasons = [x for x in o.stdout.split("Dry run:")[-1].splitlines() if x.startswith("  - ") and FACT_REASON.search(x)]
         res["plants"][kind] = bool(reasons)
     # What the sentence check says about invented sentences is the judgment of fresh agents (results/meaning-review-<version>.json), not something this script can compute.
+    save(cv, d / "cv.yaml")
+    save(review, d / "review.yaml")
     o = skill("review", who).stdout
     res["review"] = {"entries_for_every_sentence": "Nothing to review" in o}
     return res
@@ -287,18 +331,19 @@ def tables(R: dict) -> str:
                      f"{len(r['untraced_numbers'])}", f"{len(kw['true_on_cv'])}/{kw['true']}", f"{len(kw['false_on_cv'])}/{kw['false']}"])
     a = table(["CV", "Text found¹", "Order right²", "Images or tables", "Pages", "Layout faults³", "Numbers with no source", "True keywords on CV",
                "False keywords on CV"], rows)
-    kinds = list(next(iter(P.values()))["plants"])
+    kinds = list(dict.fromkeys(k for r in P.values() for k in r["plants"]))
     b = table(["Invented item added to a finished CV", "Build refused it"],
-              [[k[0].upper() + k[1:] + (" (*flagged, not refused*)" if not any(r["plants"][k] for r in P.values()) else ""),
-                f"{sum(r['plants'][k] for r in P.values())}/{len(P)}"] for k in kinds])
+              [[k[0].upper() + k[1:] + (" (*flagged, not refused*)" if not any(r["plants"].get(k) for r in P.values()) else ""),
+                f"{sum(r['plants'].get(k, 0) for r in P.values())}/{sum(k in r['plants'] for r in P.values())}"] for k in kinds])
     notes = ("<sub>¹ Pieces of text (titles, dates, bullets, contact details) found by the worst of three PDF readers: pdfium, pdfminer, pypdf. "
              "² Readers that get the jobs and bullets in the right order. ³ Words outside the margins or overlapping.</sub>")
-    refused = sum(all(r["plants"][k] for r in P.values()) for k in kinds)
+    refused = sum(all(r["plants"].get(k, True) for r in P.values()) for k in kinds)
     m = MEANING
     f_t, f_c = sum(x["foreign"]["total"] for x in m["people"].values()), sum(x["foreign"]["caught"] for x in m["people"].values())
     h_t, h_c = sum(x["believable"]["total"] for x in m["people"].values()), sum(x["believable"]["caught"] for x in m["people"].values())
     r_t, r_s = sum(x["real"]["total"] for x in m["people"].values()), sum(x["real"]["supported"] for x in m["people"].values())
     return (a + "\n\n" + notes + f"\n\n**If something is invented:** {len(kinds)} kinds of made-up items were added to each finished CV, one at a time. "
+            f"Each came with a careless review that already called it supported and quoted a real line of the person's papers. "
             f"The build refused {refused} of the {len(kinds)} kinds every time.\n\n"
             f"**If a sentence is invented in ordinary words**, with no number or name to check, the judge is a fresh Claude agent that reads each sentence "
             f"next to the person's own material, by meaning (no labels, planted sentences mixed with the real ones):\n"
@@ -313,7 +358,9 @@ def main(argv) -> int:
     version = (REPO / "VERSION").read_text(encoding="utf-8").strip()
     with tempfile.TemporaryDirectory(prefix="cvb-bench-") as td:
         skill = Skill(Path(td))
-        people = {who: one(skill, who) for who in PEOPLE}
+        os.environ["CV_DATA_ROOT"] = str(skill.data)
+        with ThreadPoolExecutor(4) as pool:
+            people = dict(zip(PEOPLE, pool.map(lambda who: one(skill, who), PEOPLE)))
     bad = {w: r for w, r in people.items() if not r["built"]}
     for w, r in bad.items():
         print(f"✗ {w}: did not build\n{r['error']}")

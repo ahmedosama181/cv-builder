@@ -77,18 +77,8 @@ def evidence_text(f: Path) -> str:
         t = LOG_HEADER.sub("", t)
     if f.name == "context.md":                       # the questions' own words are not the person's
         t = re.sub(r"\A.*?(?=^## |\Z)", "", t, flags=re.S | re.M)
-        t = re.sub(r"^(\s*[-*]\s*)(?:\*\*)?(?:What it was|Who relied on it|What changed)\s*:?(?:\*\*)?\s*:?", r"\1", t, flags=re.I | re.M)
+        t = re.sub(r"^(\s*[-*]\s*)(?:\*\*)?(?:What it was|Who relied on it|What changed|Your part)\s*:?(?:\*\*)?\s*:?", r"\1", t, flags=re.I | re.M)
     return NOT_EVIDENCE.sub("", t)
-
-
-def asked_lines(f: Path) -> dict[str, list[str]]:
-    """Questions already put to the person without a usable answer: {"skipped": [...], "no": [...]}."""
-    out: dict[str, list[str]] = {"skipped": [], "no": []}
-    if f.is_file():
-        for m in NOT_EVIDENCE.finditer(f.read_text(encoding="utf-8", errors="ignore")):
-            ln = m.group(0)
-            out["no" if re.search(r"\[(?:no|declined)\]|declined\W*$", ln, re.I) else "skipped"].append(ln)
-    return out
 
 
 def resolve(P, file: str) -> Path:

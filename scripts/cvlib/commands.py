@@ -85,6 +85,15 @@ def dispatch(cmd: str, args: list[str]) -> int:
             a = ap.parse_args(args)
             from . import gaps
             return gaps.gaps(a.person, a.market_file, a.variant)
+        if cmd == "answer":
+            ap.add_argument("person")
+            ap.add_argument("rest", nargs="+", help="<id> [<id> …] yes|no|skip [\"their words\"]")
+            a = ap.parse_args(args)
+            at = next((i for i, x in enumerate(a.rest) if x in ("yes", "no", "skip")), 0)
+            if not at:
+                ap.error("give the question id(s), then yes, no or skip")
+            from . import gaps
+            return gaps.answer(a.person, a.rest[:at], a.rest[at], " ".join(a.rest[at + 1:]))
         if cmd == "variant":
             ap.add_argument("person")
             ap.add_argument("action", choices=["new", "list"])

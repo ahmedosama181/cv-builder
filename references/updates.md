@@ -5,7 +5,8 @@ the computer is offline or when GitHub doesn't answer. Never mention a check tha
 CV work for it.
 
 **Plugin installs** (the skill's folder is inside Claude's `plugins` folder): there is no check and no self-update, because Claude's plugin
-system updates it. If the user asks, `check-update` prints a `PLUGIN:` note: tell them to update it with `/plugin`.
+system does that, and for plugins from other makers automatic updates are **off** until the user turns them on: `/plugin` → **Marketplaces** → cv-builder → auto-update.
+To update once: `/plugin` → **Installed** → cv-builder → **Update now**. If they ask, `check-update` prints a `PLUGIN:` note with these steps.
 
 ## When the doctor (or `check-update`) prints an `UPDATE:` block
 Send **one short message**, then ask once (AskUserQuestion if available). Example:

@@ -24,7 +24,8 @@ environment that `setup` creates, so the user's own Python packages are never to
   audit <person> [--variant v]   every sentence, its meaning review, and the closest passage in the person's own material
   build <person> [--variant v] [--dry-run]   compile, check, save a new version (dry run: measure only)
   match <person> <keywords-file> [--variant v]   keyword coverage: in CV / supported / gap
-  gaps <person> [<market-file>] [--variant v]    CV gap review against the role's ads: ranked fixes + questions
+  gaps <person> [<market-file>] [--variant v]    CV gap review against the role's ads: what to judge, then ranked fixes + questions
+  answer <person> <id>... yes|no|skip ["their words"]   log the answer to a gap question, so it isn't asked again
   style <person> [--options | --check | --recommend | --set k=v ... ] [--variant v]
   variant <person> new <slug> --role "..." [--region "..."] [--jd sources/x.md] | list
   diff <person> [--variant v]    what changed since the last build (YAML paths)

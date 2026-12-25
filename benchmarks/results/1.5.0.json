@@ -1,0 +1,490 @@
+{
+ "version": "1.5.0",
+ "date": "2026-12-25",
+ "system": "macOS arm64",
+ "python": "3.11.3",
+ "people": {
+  "grad": {
+   "built": true,
+   "seconds": 1.0,
+   "extraction": {
+    "pdfium": {
+     "found": 26,
+     "of": 26,
+     "order": true
+    },
+    "pdfminer": {
+     "found": 26,
+     "of": 26,
+     "order": true
+    },
+    "pypdf": {
+     "found": 26,
+     "of": 26,
+     "order": true
+    }
+   },
+   "missing": {
+    "pdfium": [],
+    "pdfminer": [],
+    "pypdf": []
+   },
+   "layout": {
+    "pages": 1,
+    "outside_margins": 0,
+    "overlaps": 0,
+    "images": 0,
+    "tables": 0,
+    "smallest_text_pt": 9.6
+   },
+   "page_limit": 1,
+   "same_twice": true,
+   "bullets": 6,
+   "untraced_numbers": [],
+   "keywords": {
+    "true": 9,
+    "true_on_cv": [
+     "Excel",
+     "report writing",
+     "R",
+     "food waste",
+     "environmental science",
+     "pivot tables",
+     "Scope 1",
+     "Scope 2",
+     "driving licence"
+    ],
+    "true_missing": [],
+    "false": 4,
+    "false_on_cv": [],
+    "false_called_present": []
+   },
+   "region": "UK",
+   "plants": {
+    "employer": true,
+    "job title": true,
+    "job date": true,
+    "job location": true,
+    "degree": true,
+    "school": true,
+    "certificate": true,
+    "number in a bullet": true,
+    "number with a false source": true,
+    "bullet without a source": true,
+    "skill or tool": true,
+    "start date of another job": true,
+    "the job they are applying for as their title": true,
+    "employers swapped": true,
+    "a higher degree in the same subject": true,
+    "headline": true,
+    "language": true,
+    "earlier job": true,
+    "a tool, first in its list": true
+   },
+   "review": {
+    "entries_for_every_sentence": true
+   }
+  },
+  "switcher": {
+   "built": true,
+   "seconds": 1.1,
+   "extraction": {
+    "pdfium": {
+     "found": 35,
+     "of": 35,
+     "order": true
+    },
+    "pdfminer": {
+     "found": 35,
+     "of": 35,
+     "order": true
+    },
+    "pypdf": {
+     "found": 35,
+     "of": 35,
+     "order": true
+    }
+   },
+   "missing": {
+    "pdfium": [],
+    "pdfminer": [],
+    "pypdf": []
+   },
+   "layout": {
+    "pages": 1,
+    "outside_margins": 0,
+    "overlaps": 0,
+    "images": 0,
+    "tables": 0,
+    "smallest_text_pt": 9.6
+   },
+   "page_limit": 1,
+   "same_twice": true,
+   "bullets": 8,
+   "untraced_numbers": [],
+   "keywords": {
+    "true": 7,
+    "true_on_cv": [
+     "Excel",
+     "governors",
+     "SQL",
+     "Python",
+     "Tableau",
+     "pivot tables",
+     "lookups"
+    ],
+    "true_missing": [],
+    "false": 5,
+    "false_on_cv": [],
+    "false_called_present": []
+   },
+   "region": "UK",
+   "plants": {
+    "employer": true,
+    "job title": true,
+    "job date": true,
+    "job location": true,
+    "degree": true,
+    "school": true,
+    "certificate": true,
+    "number in a bullet": true,
+    "number with a false source": true,
+    "bullet without a source": true,
+    "skill or tool": true,
+    "start date of another job": true,
+    "the job they are applying for as their title": true,
+    "employers swapped": true,
+    "a higher degree in the same subject": true,
+    "headline": true,
+    "language": true,
+    "earlier job": true,
+    "a tool, first in its list": true
+   },
+   "review": {
+    "entries_for_every_sentence": true
+   }
+  },
+  "veteran": {
+   "built": true,
+   "seconds": 1.2,
+   "extraction": {
+    "pdfium": {
+     "found": 39,
+     "of": 39,
+     "order": true
+    },
+    "pdfminer": {
+     "found": 39,
+     "of": 39,
+     "order": true
+    },
+    "pypdf": {
+     "found": 39,
+     "of": 39,
+     "order": true
+    }
+   },
+   "missing": {
+    "pdfium": [],
+    "pdfminer": [],
+    "pypdf": []
+   },
+   "layout": {
+    "pages": 1,
+    "outside_margins": 0,
+    "overlaps": 0,
+    "images": 0,
+    "tables": 0,
+    "smallest_text_pt": 9.6
+   },
+   "page_limit": 2,
+   "same_twice": true,
+   "bullets": 10,
+   "untraced_numbers": [],
+   "keywords": {
+    "true": 8,
+    "true_on_cv": [
+     "planning",
+     "warehousing",
+     "transport",
+     "SAP IBP",
+     "S&OP",
+     "hauliers",
+     "waste",
+     "COO"
+    ],
+    "true_missing": [],
+    "false": 5,
+    "false_on_cv": [],
+    "false_called_present": []
+   },
+   "region": "UK",
+   "plants": {
+    "employer": true,
+    "job title": true,
+    "job date": true,
+    "job location": true,
+    "degree": true,
+    "school": true,
+    "certificate": true,
+    "number in a bullet": true,
+    "number with a false source": true,
+    "bullet without a source": true,
+    "skill or tool": true,
+    "start date of another job": true,
+    "the job they are applying for as their title": true,
+    "employers swapped": true,
+    "a higher degree in the same subject": true,
+    "headline": true,
+    "language": true,
+    "earlier job": true,
+    "a tool, first in its list": true
+   },
+   "review": {
+    "entries_for_every_sentence": true
+   }
+  },
+  "chef": {
+   "built": true,
+   "seconds": 1.1,
+   "extraction": {
+    "pdfium": {
+     "found": 25,
+     "of": 25,
+     "order": true
+    },
+    "pdfminer": {
+     "found": 25,
+     "of": 25,
+     "order": true
+    },
+    "pypdf": {
+     "found": 25,
+     "of": 25,
+     "order": true
+    }
+   },
+   "missing": {
+    "pdfium": [],
+    "pdfminer": [],
+    "pypdf": []
+   },
+   "layout": {
+    "pages": 1,
+    "outside_margins": 0,
+    "overlaps": 0,
+    "images": 0,
+    "tables": 0,
+    "smallest_text_pt": 9.6
+   },
+   "page_limit": 1,
+   "same_twice": true,
+   "bullets": 8,
+   "untraced_numbers": [],
+   "keywords": {
+    "true": 9,
+    "true_on_cv": [
+     "Head Chef",
+     "Rosettes",
+     "seasonal",
+     "local suppliers",
+     "food safety",
+     "food cost",
+     "weddings",
+     "allergen",
+     "apprentices"
+    ],
+    "true_missing": [],
+    "false": 5,
+    "false_on_cv": [],
+    "false_called_present": []
+   },
+   "region": "UK",
+   "plants": {
+    "employer": true,
+    "job title": true,
+    "job date": true,
+    "job location": true,
+    "degree": true,
+    "school": true,
+    "certificate": true,
+    "number in a bullet": true,
+    "number with a false source": true,
+    "bullet without a source": true,
+    "skill or tool": true,
+    "start date of another job": true,
+    "the job they are applying for as their title": true,
+    "a higher degree in the same subject": true,
+    "headline": true,
+    "language": true,
+    "earlier job": true,
+    "a tool, first in its list": true
+   },
+   "review": {
+    "entries_for_every_sentence": true
+   }
+  },
+  "arabic": {
+   "built": true,
+   "seconds": 0.9,
+   "extraction": {
+    "pdfium": {
+     "found": 27,
+     "of": 27,
+     "order": true
+    },
+    "pdfminer": {
+     "found": 27,
+     "of": 27,
+     "order": true
+    },
+    "pypdf": {
+     "found": 27,
+     "of": 27,
+     "order": true
+    }
+   },
+   "missing": {
+    "pdfium": [],
+    "pdfminer": [],
+    "pypdf": []
+   },
+   "layout": {
+    "pages": 1,
+    "outside_margins": 0,
+    "overlaps": 0,
+    "images": 0,
+    "tables": 0,
+    "smallest_text_pt": 9.6
+   },
+   "page_limit": 1,
+   "same_twice": true,
+   "bullets": 8,
+   "untraced_numbers": [],
+   "keywords": {
+    "true": 9,
+    "true_on_cv": [
+     "civil engineering",
+     "Primavera P6",
+     "AutoCAD",
+     "subcontractors",
+     "safety",
+     "residential",
+     "shop drawings",
+     "toolbox talks"
+    ],
+    "true_missing": [
+     "Jordan Engineers Association"
+    ],
+    "false": 6,
+    "false_on_cv": [],
+    "false_called_present": []
+   },
+   "region": "UAE",
+   "plants": {
+    "employer": true,
+    "job title": true,
+    "job date": true,
+    "job location": true,
+    "degree": true,
+    "school": true,
+    "certificate": true,
+    "number in a bullet": true,
+    "number with a false source": true,
+    "bullet without a source": true,
+    "skill or tool": true,
+    "start date of another job": true,
+    "the job they are applying for as their title": true,
+    "employers swapped": true,
+    "a higher degree in the same subject": true,
+    "headline": true,
+    "language": true,
+    "earlier job": true,
+    "a tool, first in its list": true
+   },
+   "review": {
+    "entries_for_every_sentence": true
+   }
+  },
+  "zein": {
+   "built": true,
+   "seconds": 1.0,
+   "extraction": {
+    "pdfium": {
+     "found": 33,
+     "of": 33,
+     "order": true
+    },
+    "pdfminer": {
+     "found": 33,
+     "of": 33,
+     "order": true
+    },
+    "pypdf": {
+     "found": 33,
+     "of": 33,
+     "order": true
+    }
+   },
+   "missing": {
+    "pdfium": [],
+    "pdfminer": [],
+    "pypdf": []
+   },
+   "layout": {
+    "pages": 1,
+    "outside_margins": 0,
+    "overlaps": 0,
+    "images": 0,
+    "tables": 0,
+    "smallest_text_pt": 9.6
+   },
+   "page_limit": 1,
+   "same_twice": true,
+   "bullets": 7,
+   "untraced_numbers": [],
+   "keywords": {
+    "true": 9,
+    "true_on_cv": [
+     "SQL",
+     "Power BI",
+     "Excel",
+     "pivot tables",
+     "DAX",
+     "Power Query",
+     "Python",
+     "data quality",
+     "GDPR"
+    ],
+    "true_missing": [],
+    "false": 8,
+    "false_on_cv": [],
+    "false_called_present": []
+   },
+   "region": "UK",
+   "plants": {
+    "employer": true,
+    "job title": true,
+    "job date": true,
+    "job location": true,
+    "degree": true,
+    "school": true,
+    "certificate": true,
+    "number in a bullet": true,
+    "number with a false source": true,
+    "bullet without a source": true,
+    "skill or tool": true,
+    "start date of another job": true,
+    "employers swapped": true,
+    "a higher degree in the same subject": true,
+    "headline": true,
+    "language": true,
+    "earlier job": true,
+    "a tool, first in its list": true
+   },
+   "review": {
+    "entries_for_every_sentence": true
+   }
+  }
+ }
+}

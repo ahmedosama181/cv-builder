@@ -37,7 +37,9 @@ then restart Claude and type /cv-builder), and stop there. Don't create a profil
 | Message | Meaning and fix |
 |---|---|
 | `NEEDS_SETUP` | Normal on first use. Ask, then run `CVB setup --yes` (about a 60 MB download; about 200 MB on disk, in the user's cache folder) |
-| `NEEDS_SETUP_OFFLINE` | No internet. Setup and research need it; building an existing CV doesn't once the tools are installed |
+| "No internet connection" (setup) | Setup and research need it; building an existing CV doesn't once the tools are installed. Behind a company proxy, set `HTTPS_PROXY` first |
+| "Setup is already running" | It takes minutes and may have moved to the background. Wait, then run doctor. Never start it twice |
+| "not the one this skill was tested with" | A downloaded package didn't match its checksum and was refused. Try another network; if it repeats, report it on GitHub |
 | "An earlier install did not finish" | Setup was interrupted. `setup --yes` deletes the half-finished folder and starts clean |
 | "Tools are installed but broken" | Run `CVB setup --yes` again (after a yes) |
 | "This Python is the ARM64 build" | Windows on ARM: install x64 Python (above) |
@@ -53,7 +55,11 @@ then restart Claude and type /cv-builder), and stop there. Don't create a profil
 | "the character(s) … are not in the font" | Emoji or a non-Latin script in the text. Use Latin spelling, or remove the emoji |
 | "N pages (limit M)" | Cut using the suggestions printed. Ask the person what to drop. Past 2 pages, warn them that 2 is the maximum; set `page_limit=3` only if they insist. Never shrink the text below 9.5pt |
 | "unknown words" | Fix typos. Add real names (people, employers, tools) to the person's `wordlist.txt` |
-| "number 'X' has no registered claim" | Add it to `numbers:` with a word-for-word quote, or remove the number |
+| "number(s) not in the evidence" | The quotes of that line don't state the figure, whole and with its unit. Quote the words where the person says it, or take the number out |
+| "N fact(s) … have no review yet" | New since 1.5: jobs, degrees, skills, the headline and languages need a quote too. `CVB review <person>`, then fill in `facts:` |
+| "no single quote shows this title and employer together" | Quote the lines where they stand side by side. If there are none, ask the person and log the answer in one line |
+| "differs from the main CV" | A version has its own copy of a job with other dates. Correct the wrong one |
+| "skill 'X' is not in any source" | Log it if they said it, take it out, or add their own words as a quote with `for: X` |
 | "N sentence(s) have no meaning review yet" | New or edited sentences. Run `CVB review <person>`, judge each one against the person's material, fill in `review.yaml` (`standards.md` → Meaning review) |
 | "not supported by its source (review says stretched / unsupported)" | Your own review says the sentence goes beyond what they said. Cut it, say it as they said it, or ask them and log the answer |
 | "evidence rejected …" / "review incomplete …" / "review contradicts itself …" | The quote isn't in a source the sentence cites (or is from a job ad), a field is missing, or "supported" has something in `beyond` or a "not-stated". Fix the entry; never loosen the verdict to pass |
@@ -61,7 +67,7 @@ then restart Claude and type /cv-builder), and stop there. Don't create a profil
 | "review is for another job title" | The bullet moved to another title after it was reviewed. Judge it again for that title and set the entry's `role` |
 | "Build it again first" (Word export) | The Word copy is made only from the last PDF that passed the checks |
 | "date … not found in any source" | Ask the person; log the answer in `answers.md` |
-| "leak: …'s email" | Another person's data got into this profile. Remove it; never copy between profiles |
+| "leak: …'s email" | Another person's data got into this profile. Remove it; never copy between profiles. Family with one phone or name: ask once, then `shares_with:` |
 | "'…' is not a style setting" | A typo in `style --set`. The message names the real settings ("colour" is `accent`). Nothing was saved |
 | "style setting '…' does nothing" | `style.yaml` holds a key the build doesn't know, so the look isn't what the person thinks. Fix the name or remove it |
 
